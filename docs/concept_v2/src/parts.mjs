@@ -1,5 +1,6 @@
 // 게임에 들어가는 그림을 이름(ID)별 PNG로 굽는다. 이 폴더의 사본 옆에 engine과 galmuri를 둔 뒤(PLAN.md 참고):
 //   node parts.mjs out check   낚시터. strip.mjs를 부품으로 나누고, 다시 합쳐 시안과 같은지 확인한다
+//   node angler.mjs out        낚시꾼(고양이 귀). strip.mjs의 밀짚모자 낚시꾼은 이제 쓰지 않는다
 //   node fishparts.mjs out     물고기 12종
 //   node sfx.mjs <소리 폴더>    효과음
 //   node uiparts.mjs out       소품, 아이콘, 팝업 틀, 단추, 고리
@@ -36,8 +37,6 @@ for(const[k,p]of Object.entries(S)){const b=bounds(p.c,...waves[k]??[]);waves[k]
 { // 수조를 접었을 때만 보이는 땅 끝
  const e=L(keep(G,(x,y)=>x>149+Math.max(0,(H-9-y))*.7&&x<158));edge({e},over(keep(all,x=>x>157),e.src));save('ground_edge',e.c,bounds(e.c))}
 const A=pose(0),B=pose(1);
-const C=pose(1,0,1);
-{const r=bounds(A.angler.c,B.angler.c);save('angler_happy',C.angler.c,r);save('angler',A.angler.c,r);save('angler_pull',B.angler.c,r)}
 {const Q=RODS.map((_,i)=>[pose(0,i).rod,pose(1,i).rod]),r=bounds(...Q.flat().map(p=>p.c));Q.forEach(([a,b],i)=>{save('rod_'+i,a.c,r);save(`rod_${i}_pull`,b.c,r)})}
 save('line',A.line.c,bounds(A.line.c));save('line_pull',B.line.c,bounds(B.line.c));save('bobber',A.bobber.c,bounds(A.bobber.c));
 // 밤에만 켜지는 것: 등불의 불빛, 수조 위쪽의 어두운 공기(4줄)
