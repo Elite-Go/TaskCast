@@ -74,11 +74,14 @@ public class FishingTests
     [Test]
     public void 영도를_넘는_구간도_가운데가_완벽()
     {
-        Hook("moonwhale");
-        for (int i = 0; i < 100 && game.Angle(game.zoneFrom) < game.Angle(game.zoneTo); i++)
+        // 첫 타격 뒤에 나오는 구간이 0도에 걸치는 배치를 찾는다.
+        for (int i = 0; i <= 100; i++)
         {
-            roll = i % 10 / 10f;
+            game = Start();
+            Hook("moonwhale");
+            roll = i / 100f;
             game.Click(Mid);
+            if (game.Angle(game.zoneFrom) > game.Angle(game.zoneTo)) break;
         }
         Assert.Greater(game.Angle(game.zoneFrom), game.Angle(game.zoneTo), "0도를 넘는 구간이 나와야 한다");
         judge = null;

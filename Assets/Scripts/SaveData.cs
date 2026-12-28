@@ -46,7 +46,7 @@ public class SaveData
     /// 판매/보관을 고르기 전에 꺼도 잃지 않도록 저장한다.
     public Catch pending = new();
     public bool folded;
-    public int windowLeft = int.MaxValue;
+    public int windowLeft = 1_000_000; // 처음에는 오른쪽 끝
 
     public bool HasPending => !string.IsNullOrEmpty(pending?.fish);
 

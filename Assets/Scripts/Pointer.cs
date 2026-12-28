@@ -1,0 +1,75 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+
+/// 마우스를 uGUI에 전달하고, 그림이 없는 곳에서는 창을 클릭 통과 상태로 바꾼다.
+/// 기본 입력 모듈은 통과 상태에서 멈춘 커서 위치를 쓰므로 직접 처리한다.
+public class Pointer : MonoBehaviour
+{
+    /// 지금 처리 중인 누름이 실제로 일어난 시각 (Time.realtimeSinceStartupAsDouble 기준).
+    public static double EventTime { get; private set; }
+
+    readonly Queue<(bool down, double time)> edges = new();
+    readonly List<RaycastResult> hits = new();
+    InputAction button;
+    PointerEventData data;
+    GameObject pressed, dragged;
+
+    void OnEnable()
+    {
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        data = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+        button = new InputAction(binding: "<Mouse>/leftButton");
+        button.started += c => edges.Enqueue((true, c.time));
+        button.canceled += c => edges.Enqueue((false, c.time));
+        button.Enable();
+    }
+
+    void OnDisable() => button.Dispose();
+
+    void Update()
+    {
+        var position = DesktopWindow.Cursor();
+        data.delta = position - data.position;
+        data.position = position;
+        hits.Clear();
+        EventSystem.current.RaycastAll(data, hits);
+        var top = hits.Count > 0 ? hits[0].gameObject : null;
+        data.pointerCurrentRaycast = hits.Count > 0 ? hits[0] : default;
+
+        // 놓기보다 먼저 처리해야 마지막 이동이 빠지지 않는다.
+        if (dragged && data.delta != Vector2.zero) ExecuteEvents.Execute(dragged, data, ExecuteEvents.dragHandler);
+        while (edges.TryDequeue(out var e))
+        {
+            EventTime = e.time;
+            if (e.down) Press(top);
+            else Release(top);
+        }
+        DesktopWindow.SetClickThrough(!top && !pressed);
+    }
+
+    void Press(GameObject top)
+    {
+        if (!top) return;
+        data.pressPosition = data.position;
+        data.pointerPressRaycast = data.pointerCurrentRaycast;
+        pressed = top;
+        ExecuteEvents.ExecuteHierarchy(top, data, ExecuteEvents.pointerDownHandler);
+        dragged = ExecuteEvents.GetEventHandler<IDragHandler>(top);
+        if (dragged) ExecuteEvents.Execute(dragged, data, ExecuteEvents.beginDragHandler);
+    }
+
+    void Release(GameObject top)
+    {
+        if (pressed)
+        {
+            ExecuteEvents.ExecuteHierarchy(pressed, data, ExecuteEvents.pointerUpHandler);
+            var click = ExecuteEvents.GetEventHandler<IPointerClickHandler>(pressed);
+            if (click && top && click == ExecuteEvents.GetEventHandler<IPointerClickHandler>(top))
+                ExecuteEvents.Execute(click, data, ExecuteEvents.pointerClickHandler);
+        }
+        if (dragged) ExecuteEvents.Execute(dragged, data, ExecuteEvents.endDragHandler);
+        pressed = dragged = null;
+    }
+}

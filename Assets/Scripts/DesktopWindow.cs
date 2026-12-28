@@ -18,7 +18,6 @@ public static class DesktopWindow
     static float nextFullscreenCheck;
 
     public static int Left => left;
-    public static int WorkHeight => WorkArea(left).Height;
 
     public static void Open(int savedLeft, int w, int h)
     {
@@ -123,7 +122,6 @@ public static class DesktopWindow
 #else
     static int left;
     public static int Left => left;
-    public static int WorkHeight => 1080;
     public static void Open(int savedLeft, int w, int h) => left = savedLeft;
     public static void Follow(int foldedLeft) { }
     public static void MoveBy(int dx) => left += dx;
