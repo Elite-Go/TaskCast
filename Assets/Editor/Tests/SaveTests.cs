@@ -129,10 +129,11 @@ public class SaveTests
     [Test]
     public void 범위를_벗어난_값은_바로잡는다()
     {
-        File.WriteAllText(path, "{\"version\":1,\"coins\":-5,\"damage\":99,\"reel\":-1,\"rod\":\"x\",\"tanks\":[9],"
+        File.WriteAllText(path, "{\"version\":1,\"coins\":-5,\"damage\":99,\"reel\":-1,\"scale\":9,\"rod\":\"x\",\"tanks\":[9],"
             + "\"kept\":[{\"fish\":\"nope\"},{\"fish\":\"carp\",\"tank\":7,\"quality\":9}]}");
         var s = SaveData.Load(path, data);
         Assert.AreEqual((0, 9, 0, "rod_0", 2), (s.coins, s.damage, s.reel, s.rod, s.tanks[0]));
+        Assert.AreEqual(3, s.scale);
         Assert.AreEqual(1, s.kept.Count);
         Assert.AreEqual((0, 2), (s.kept[0].tank, s.kept[0].quality));
     }

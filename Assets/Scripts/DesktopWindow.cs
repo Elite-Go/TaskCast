@@ -69,6 +69,8 @@ public static class DesktopWindow
 
     public static void MoveBy(int dx) => left += dx;
 
+    public static void Resize(int w, int h) => (width, height) = (w, h);
+
     public static void Minimize() => ShowWindow(hwnd, 6);
 
     /// 켜면 클릭이 뒤 프로그램으로 간다.
@@ -125,6 +127,7 @@ public static class DesktopWindow
     public static void Open(int savedLeft, int w, int h) => left = savedLeft;
     public static void Follow(int foldedLeft) { }
     public static void MoveBy(int dx) => left += dx;
+    public static void Resize(int w, int h) { }
     public static void Minimize() { }
     public static void SetClickThrough(bool on) { }
     public static Vector2 Cursor() => UnityEngine.InputSystem.Mouse.current?.position.ReadValue() ?? Vector2.zero;

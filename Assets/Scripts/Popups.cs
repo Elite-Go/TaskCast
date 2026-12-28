@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// 이정표가 여는 팝업 3개. 한 번에 하나만 열리고, 상태가 바뀌면 통째로 다시 그린다.
+/// 이정표가 여는 팝업 3개와 설정. 한 번에 하나만 열리고, 상태가 바뀌면 통째로 다시 그린다.
 public class Popups
 {
     const int W = 262;
@@ -22,7 +22,7 @@ public class Popups
         this.root = root;
     }
 
-    /// 0은 낚시(닫기), 1 아쿠아리움, 2 도감, 3 상점.
+    /// 0은 낚시(닫기), 1 아쿠아리움, 2 도감, 3 상점, 4 설정.
     public void Toggle(int tab)
     {
         open = tab == open ? 0 : tab;
@@ -40,6 +40,11 @@ public class Popups
     {
         Ui.Clear(root);
         if (open == 0) return;
+        if (open == 4)
+        {
+            Settings();
+            return;
+        }
         string[] art = { "", "popup_tank", "popup_dex", "popup_shop" }, title = { "", "아쿠아리움", "도감", "상점" };
         Ui.Img(root, "tail", 128, -6);
         Ui.Img(root, art[open], 0, 0);
@@ -51,6 +56,24 @@ public class Popups
     }
 
     void Header(string text) => Ui.Label(root, text, 100, 184, W - 120, 9, TextAnchor.MiddleRight);
+
+    // ---- 설정. 수조를 접어도 쓸 수 있게 연못 쪽에 뜬다.
+
+    void Settings()
+    {
+        var box = Ui.Group(root, "Settings", 158);
+        Ui.Img(box, "tail", 24, -6);
+        Ui.Img(box, "popup_settings", 0, 0);
+        Ui.Label(box, "설정", 8, 62, 60, 11);
+        Ui.Btn(Ui.Img(box, "btn_close", 88, 63), Close);
+        Ui.Label(box, "크기", 10, 38, 24);
+        for (int i = 1; i <= 3; i++)
+        {
+            int scale = i;
+            Ui.Btn(box, "x" + i, 14 + i * 21, 37, 20, 15, () => game.SetScale(scale), i != game.Scale && game.Fits(i));
+        }
+        Ui.Btn(box, "게임 종료", 10, 11, 84, 18, game.Quit);
+    }
 
     // ---- 아쿠아리움
 

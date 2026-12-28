@@ -46,6 +46,8 @@ public class SaveData
     /// 판매/보관을 고르기 전에 꺼도 잃지 않도록 저장한다.
     public Catch pending = new();
     public bool folded;
+    /// 화면 배율. 0이면 화면에 맞춰 고른다.
+    public int scale;
     public int windowLeft = 1_000_000; // 처음에는 오른쪽 끝
 
     public bool HasPending => !string.IsNullOrEmpty(pending?.fish);
@@ -180,6 +182,7 @@ public class SaveData
     void Repair(GameData d)
     {
         coins = Mathf.Max(0, coins);
+        scale = Mathf.Clamp(scale, 0, 3);
         damage = Mathf.Clamp(damage, 0, d.damage.Length - 1);
         reel = Mathf.Clamp(reel, 0, d.reel.Length - 1);
         rods.RemoveAll(id => !Array.Exists(d.rods, r => r.id == id));

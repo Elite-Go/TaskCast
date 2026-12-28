@@ -19,6 +19,7 @@ public class Game : MonoBehaviour
     public double Now => Time.realtimeSinceStartupAsDouble;
 
     string path;
+    Canvas canvas;
     Popups popups;
     RectTransform left, tankFish, pond, fight, card;
     Image angler, rod, line, bobber, bite, pondFish, zone, perfect, needle, hpBar, timeBar, gradeDot, foldButton;
@@ -30,14 +31,14 @@ public class Game : MonoBehaviour
     {
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = 60;
-        Scale = Screen.currentResolution.height >= 720 ? 2 : 1;
         Data = Resources.Load<GameData>("GameData");
         path = Path.Combine(Application.persistentDataPath, Application.isEditor ? "save-editor.json" : "save.json");
         Save = SaveData.Load(path, Data);
+        Scale = Save.scale > 0 && Fits(Save.scale) ? Save.scale : Fits(2) ? 2 : 1;
         DesktopWindow.Open(Save.windowLeft, Width * Scale, Height * Scale);
 
         new GameObject("EventSystem", typeof(EventSystem)).AddComponent<Pointer>();
-        var canvas = new GameObject("Canvas", typeof(Canvas), typeof(GraphicRaycaster)).GetComponent<Canvas>();
+        canvas = new GameObject("Canvas", typeof(Canvas), typeof(GraphicRaycaster)).GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.scaleFactor = Scale;
         canvas.pixelPerfect = true;
@@ -79,6 +80,7 @@ public class Game : MonoBehaviour
         Ui.Img(pond, "pond", 196, 0).gameObject.AddComponent<PressArea>().pressed = ClickPond;
         pondFish = Ui.Img(pond, "fish_minnow", 0, 0);
         pondFish.raycastTarget = false;
+        pondFish.color = new Color(0, 0, 0, 0.5f); // 물속에서는 그림과 상관없이 실루엣만 보인다
         Ui.Img(pond, "dock", 150, 12);
         Ui.Img(pond, "crate", 171, 52);
         Ui.Img(pond, "lantern", 181, 52);
@@ -94,6 +96,7 @@ public class Game : MonoBehaviour
         foldButton = Ui.Img(pond, "btn_fold", 162, 1);
         Ui.Btn(foldButton, () => { Fold(!Save.folded); Persist(); });
         Ui.Btn(Ui.Img(pond, "btn_hide", 174, 1), DesktopWindow.Minimize);
+        Ui.Btn(Ui.Img(pond, "btn_settings", 185, 1), () => popups.Toggle(4));
     }
 
     void BuildFight(Transform root)
@@ -284,6 +287,25 @@ public class Game : MonoBehaviour
         Ui.Clear(tankFish);
         foreach (var c in Save.kept.FindAll(c => c.shown))
             Swimmer.Add(Ui.Img(tankFish, "fish_" + c.fish, 0, 0), new RectInt(8, 28, 112, 45));
+    }
+
+    /// 화면보다 큰 배율은 고를 수 없다.
+    public bool Fits(int scale) => Height * scale <= Screen.currentResolution.height;
+
+    public void SetScale(int scale)
+    {
+        // 설정 단추가 있는 오른쪽 끝을 제자리에 둔다.
+        DesktopWindow.MoveBy(Width * (Scale - scale));
+        Save.scale = Scale = scale;
+        canvas.scaleFactor = scale;
+        DesktopWindow.Resize(Width * scale, Height * scale);
+        Changed();
+    }
+
+    public void Quit()
+    {
+        Persist();
+        Application.Quit();
     }
 
     void Fold(bool folded)
