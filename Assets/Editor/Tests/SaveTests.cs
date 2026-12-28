@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 public class SaveTests
@@ -13,7 +14,7 @@ public class SaveTests
     [SetUp]
     public void SetUp()
     {
-        data = Resources.Load<GameData>("GameData");
+        data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/GameData.asset");
         save = SaveData.New(data);
         dir = Path.Combine(Path.GetTempPath(), "taskcast-" + Guid.NewGuid());
         Directory.CreateDirectory(dir);
@@ -157,5 +158,33 @@ public class SaveTests
         Assert.AreEqual(3, s.scale);
         Assert.AreEqual(1, s.kept.Count);
         Assert.AreEqual((0, 2), (s.kept[0].tank, s.kept[0].quality));
+    }
+}
+
+/// 인스펙터의 칸을 비워 두면 재생 중에야 드러나므로 미리 찾는다.
+public class SlotTests
+{
+    [Test]
+    public void 그림과_소리_칸이_비어_있지_않다()
+    {
+        var data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/GameData.asset");
+        foreach (var f in data.fish) Assert.IsTrue(f.sprite && f.big, f.name);
+        foreach (var r in data.rods) Assert.IsTrue(r.sprite && r.pulled && r.icon, r.name);
+        foreach (var p in data.props) Assert.IsTrue(p.sprite && p.icon, p.name);
+
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/SampleScene.unity");
+        try
+        {
+            foreach (var part in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MonoBehaviour>(true)))
+            {
+                Assert.IsNotNull(part, "스크립트를 찾을 수 없는 컴포넌트");
+                if (part is not (Game or Popup or Popups or CatchCard)) continue;
+                var p = new SerializedObject(part).GetIterator();
+                while (p.NextVisible(true))
+                    if (p.propertyType == SerializedPropertyType.ObjectReference)
+                        Assert.IsTrue(p.objectReferenceValue, $"{part.name}의 {p.displayName}");
+            }
+        }
+        finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
     }
 }

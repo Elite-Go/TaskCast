@@ -1,12 +1,12 @@
 using UnityEditor;
 using UnityEngine;
 
-/// Resources/Art의 PNG는 모두 같은 설정으로 들어온다. 파일만 바꾸면 그림이 교체된다.
+/// Assets/Art에 새로 넣은 PNG를 픽셀 그림에 맞게 설정한다. 처음 한 번만이라 인스펙터에서 바꾼 값은 그대로 남는다.
 public class ArtImport : AssetPostprocessor
 {
     void OnPreprocessTexture()
     {
-        if (!assetPath.StartsWith("Assets/Resources/Art/")) return;
+        if (!assetPath.StartsWith("Assets/Art/") || !assetImporter.importSettingsMissing) return;
         var t = (TextureImporter)assetImporter;
         t.textureType = TextureImporterType.Sprite;
         t.spriteImportMode = SpriteImportMode.Single;
@@ -24,7 +24,7 @@ public class ArtImport : AssetPostprocessor
     // 픽셀 글꼴의 가장자리가 흐려지지 않게 한다.
     void OnPreprocessAsset()
     {
-        if (assetPath.StartsWith("Assets/Resources/Fonts/") && assetImporter is TrueTypeFontImporter f)
+        if (assetPath.StartsWith("Assets/Fonts/") && assetImporter.importSettingsMissing && assetImporter is TrueTypeFontImporter f)
             f.fontRenderingMode = FontRenderingMode.HintedRaster;
     }
 }

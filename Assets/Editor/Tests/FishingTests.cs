@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 public class FishingTests
@@ -15,7 +16,7 @@ public class FishingTests
     [SetUp]
     public void SetUp()
     {
-        data = Resources.Load<GameData>("GameData");
+        data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/GameData.asset");
         save = SaveData.New(data);
         roll = 0; // 피라미, 대기 4초, 구간은 0.75초 뒤
         game = Start();
@@ -99,7 +100,7 @@ public class FishingTests
         judge = null;
         game.Click(hit + 0.15);
         Assert.IsNull(judge);
-        Assert.AreEqual(1, game.combo);
+        Assert.AreEqual(1, game.judged);
         game.Click(hit + 0.4);
         Assert.AreEqual((Judge?)Judge.Miss, judge);
     }
@@ -110,10 +111,11 @@ public class FishingTests
         Hook("moonwhale");
         double until = game.until;
         game.Click(game.zoneFrom + 0.001);
-        Assert.AreEqual(Fishing.GoodTime, game.until - until, 1e-9);
+        Assert.AreEqual(data.goodTime, game.until - until, 1e-6);
+        game.Click(game.zoneFrom + 0.001); // 한 번 더 써야 1초가 늘어날 자리가 생긴다
         until = game.until;
         game.Click(Mid);
-        Assert.AreEqual(Fishing.PerfectTime, game.until - until, 1e-9);
+        Assert.AreEqual(data.perfectTime, game.until - until, 1e-6);
         until = game.until;
         game.Click(game.zoneFrom - 0.2);
         Assert.AreEqual(until, game.until);
@@ -189,15 +191,13 @@ public class FishingTests
     }
 
     [Test]
-    public void 실패하면_콤보가_끊기고_잠시_쉰다()
+    public void 실패하면_잠시_쉰다()
     {
         Hook("carp");
         game.Click(Mid);
-        Assert.AreEqual(1, game.combo);
         double t = game.zoneFrom - 0.2;
         game.Click(t);
         Assert.AreEqual((Judge?)Judge.Miss, judge);
-        Assert.AreEqual(0, game.combo);
         judge = null;
         game.Click(t + 0.5);
         Assert.IsNull(judge, "쉬는 동안의 클릭은 무시");
@@ -266,10 +266,8 @@ public class FishingTests
     [Test]
     public void 피해와_품질_계산()
     {
-        Assert.AreEqual(1, Fishing.Damage(1, false, 0));
-        Assert.AreEqual(29, Fishing.Damage(11, true, 3));
-        Assert.AreEqual(Fishing.Damage(26, true, 5), Fishing.Damage(26, true, 99));
-        Assert.AreEqual(78, Fishing.Damage(26, true, 5));
+        Assert.AreEqual(1, Fishing.Damage(1, false));
+        Assert.AreEqual(52, Fishing.Damage(26, true));
         Assert.AreEqual(2, Fishing.Quality(6, 10));
         Assert.AreEqual(1, Fishing.Quality(3, 10));
         Assert.AreEqual(1, Fishing.Quality(59, 100));

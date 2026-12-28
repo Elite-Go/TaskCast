@@ -1,0 +1,280 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bba98d2ec81fbe40a0c6357d84a7f00, type: 3}
+  m_Name: GameData
+  m_EditorClassIdentifier: Assembly-CSharp::GameData
+  fish:
+  - name: "\uD53C\uB77C\uBBF8"
+    id: minnow
+    sprite: {fileID: 21300000, guid: f9e71e923cdbca84d81ae744e2fac483, type: 3}
+    big: {fileID: 21300000, guid: 4f88284d3910b45469087054f3d845de, type: 3}
+    grade: 0
+    hp: 4
+    limit: 12
+    speed: 150
+    zone: 54
+    price: 6
+    weight: 22
+    minCm: 8
+    maxCm: 17
+  - name: "\uBD95\uC5B4"
+    id: crucian
+    sprite: {fileID: 21300000, guid: 1bea90061fcc1454ebbdb8b79cb9fcb0, type: 3}
+    big: {fileID: 21300000, guid: 89f0dcba1c0f43243b37850a944f2ac7, type: 3}
+    grade: 0
+    hp: 6
+    limit: 12
+    speed: 160
+    zone: 52
+    price: 9
+    weight: 20
+    minCm: 15
+    maxCm: 38
+  - name: "\uBE14\uB8E8\uAE38"
+    id: bluegill
+    sprite: {fileID: 21300000, guid: 4d7e63d90b717b348870445e9a0a2173, type: 3}
+    big: {fileID: 21300000, guid: eeb716bd014a5f24994f72926c605923, type: 3}
+    grade: 0
+    hp: 8
+    limit: 12
+    speed: 175
+    zone: 50
+    price: 12
+    weight: 16
+    minCm: 12
+    maxCm: 26
+  - name: "\uC789\uC5B4"
+    id: carp
+    sprite: {fileID: 21300000, guid: e3198731fd329f348915c19c99578c00, type: 3}
+    big: {fileID: 21300000, guid: f8fbd489e0a0e33499dc66d6b00302f8, type: 3}
+    grade: 0
+    hp: 12
+    limit: 14
+    speed: 185
+    zone: 48
+    price: 19
+    weight: 12
+    minCm: 40
+    maxCm: 85
+  - name: "\uBB34\uC9C0\uAC1C\uC1A1\uC5B4"
+    id: trout
+    sprite: {fileID: 21300000, guid: 3c65155983ec320448d03159ab7fb26d, type: 3}
+    big: {fileID: 21300000, guid: 64a85dfebdd2f494882214d88be3bdc9, type: 3}
+    grade: 1
+    hp: 24
+    limit: 14
+    speed: 215
+    zone: 44
+    price: 36
+    weight: 9
+    minCm: 30
+    maxCm: 65
+  - name: "\uBA54\uAE30"
+    id: catfish
+    sprite: {fileID: 21300000, guid: 348affffb44479842b51ad91e5bc94ee, type: 3}
+    big: {fileID: 21300000, guid: 286dc65bc749e644e99b33685453bd8a, type: 3}
+    grade: 1
+    hp: 34
+    limit: 16
+    speed: 205
+    zone: 42
+    price: 55
+    weight: 7
+    minCm: 35
+    maxCm: 95
+  - name: "\uC3D8\uAC00\uB9AC"
+    id: mandarin
+    sprite: {fileID: 21300000, guid: ae23100d669055f4f9d072e245494571, type: 3}
+    big: {fileID: 21300000, guid: c4bdac5ce651e924fad8671587dbb45c, type: 3}
+    grade: 1
+    hp: 42
+    limit: 15
+    speed: 235
+    zone: 40
+    price: 80
+    weight: 5
+    minCm: 25
+    maxCm: 55
+  - name: "\uC5F0\uC5B4"
+    id: salmon
+    sprite: {fileID: 21300000, guid: 235cdb3e7b9d18b40a8f6b721f2f1d69, type: 3}
+    big: {fileID: 21300000, guid: 8a8623a5967fff34594191921c2f66ff, type: 3}
+    grade: 2
+    hp: 80
+    limit: 16
+    speed: 265
+    zone: 36
+    price: 130
+    weight: 3.5
+    minCm: 60
+    maxCm: 100
+  - name: "\uBC40\uC7A5\uC5B4"
+    id: eel
+    sprite: {fileID: 21300000, guid: 14e3347c462c53a43ae5981b82c7ec29, type: 3}
+    big: {fileID: 21300000, guid: c3d10b0cbd6687348af85e8eee1e2fa4, type: 3}
+    grade: 2
+    hp: 100
+    limit: 16
+    speed: 285
+    zone: 36
+    price: 170
+    weight: 2.5
+    minCm: 50
+    maxCm: 110
+  - name: "\uCCA0\uAC11\uC0C1\uC5B4"
+    id: sturgeon
+    sprite: {fileID: 21300000, guid: d76b4238fb27f9e4cb234fcef7f3caad, type: 3}
+    big: {fileID: 21300000, guid: baaf591c161ddc34ea77b36502bef08c, type: 3}
+    grade: 3
+    hp: 170
+    limit: 20
+    speed: 300
+    zone: 32
+    price: 300
+    weight: 1.5
+    minCm: 100
+    maxCm: 190
+  - name: "\uD669\uAE08\uC789\uC5B4"
+    id: goldkoi
+    sprite: {fileID: 21300000, guid: 96a95d5ce44dda947b22ca20bc5d939e, type: 3}
+    big: {fileID: 21300000, guid: ffdb067eb4346aa44a42af8534ee2915, type: 3}
+    grade: 3
+    hp: 210
+    limit: 18
+    speed: 330
+    zone: 30
+    price: 520
+    weight: 1
+    minCm: 50
+    maxCm: 90
+  - name: "\uB2EC\uBE5B\uACE0\uB798"
+    id: moonwhale
+    sprite: {fileID: 21300000, guid: e0795cc635f5e6f45b4ed64e0a023721, type: 3}
+    big: {fileID: 21300000, guid: 3dcaafd85def73a40bb9dd2ecc92184d, type: 3}
+    grade: 4
+    hp: 330
+    limit: 24
+    speed: 360
+    zone: 28
+    price: 1200
+    weight: 0.5
+    minCm: 180
+    maxCm: 260
+  gradeColor:
+  - {r: 0.6039216, g: 0.5803922, b: 0.5254902, a: 1}
+  - {r: 0.47843137, g: 0.6039216, b: 0.29803923, a: 1}
+  - {r: 0.3529412, g: 0.56078434, b: 0.7529412, a: 1}
+  - {r: 0.64705884, g: 0.45490196, b: 0.72156864, a: 1}
+  - {r: 0.8862745, g: 0.627451, b: 0.22745098, a: 1}
+  goodTime: 0.6
+  perfectTime: 1
+  damage: 0100000002000000030000000400000006000000080000000b0000000f000000140000001a000000i
+  damageCost: 000000001e00000050000000aa000000540100006c0200004c0400006c070000800c000050140000i
+  reel:
+  - 1
+  - 0.94
+  - 0.88
+  - 0.82
+  - 0.76
+  - 0.7
+  reelCost: 000000003c000000dc0000008a02000040060000100e0000i
+  sight:
+  - 1
+  - 1.1
+  - 1.2
+  - 1.3
+  - 1.4
+  - 1.5
+  sightCost: 000000005000000018010000200300006c070000a00f0000i
+  tankSize: 060000000a00000010000000i
+  tankSizeCost: 00000000c8000000f4010000i
+  tankCost: 000000009001000058020000i
+  rods:
+  - name: "\uB300\uB098\uBB34 \uB09A\uC2EF\uB300"
+    id: rod_0
+    price: 0
+    sprite: {fileID: 21300000, guid: b63f1a2d7020f824bbd336e90599f9e3, type: 3}
+    pulled: {fileID: 21300000, guid: b3f8f6b72a66f3f4388bc5f8452632b2, type: 3}
+    icon: {fileID: 21300000, guid: 1496d7eb6face8347a35d25a0003060e, type: 3}
+  - name: "\uBD89\uC740 \uB09A\uC2EF\uB300"
+    id: rod_1
+    price: 150
+    sprite: {fileID: 21300000, guid: af6b02732454e0c4e8e48ae64a34e4fe, type: 3}
+    pulled: {fileID: 21300000, guid: cd4c2ad0f548b07409410b9aafd71f0c, type: 3}
+    icon: {fileID: 21300000, guid: e85275f7304795a47af3198f06c09f2b, type: 3}
+  - name: "\uBC14\uB2E4\uBE5B \uB09A\uC2EF\uB300"
+    id: rod_2
+    price: 300
+    sprite: {fileID: 21300000, guid: dc4ff5ff376bdb142a712f164c5310da, type: 3}
+    pulled: {fileID: 21300000, guid: 1453c64712214df459a5c22c7be4684b, type: 3}
+    icon: {fileID: 21300000, guid: 10d3d7af6317d4f409a1e51b3c311517, type: 3}
+  - name: "\uC790\uC791\uB098\uBB34 \uB09A\uC2EF\uB300"
+    id: rod_3
+    price: 500
+    sprite: {fileID: 21300000, guid: afddfd86739370c4c9a486d45552e2f5, type: 3}
+    pulled: {fileID: 21300000, guid: 95d9598532f6ed342be3658599948312, type: 3}
+    icon: {fileID: 21300000, guid: 635959c9e2f26e44fa3548a76e5c420e, type: 3}
+  - name: "\uD669\uAE08 \uB09A\uC2EF\uB300"
+    id: rod_4
+    price: 800
+    sprite: {fileID: 21300000, guid: e2c33d15e153ebc438465d4046b22ac2, type: 3}
+    pulled: {fileID: 21300000, guid: 48c3509d193a1bf428b9ef9111447b45, type: 3}
+    icon: {fileID: 21300000, guid: c0215737980376e4594f6aaa9b4cabde, type: 3}
+  props:
+  - name: "\uBB3C\uD480"
+    id: weed
+    price: 60
+    sprite: {fileID: 21300000, guid: 2023f2a1b8f38f94b89a4a146833dda5, type: 3}
+    pulled: {fileID: 0}
+    icon: {fileID: 21300000, guid: 2023f2a1b8f38f94b89a4a146833dda5, type: 3}
+  - name: "\uC0B0\uD638"
+    id: coral
+    price: 80
+    sprite: {fileID: 21300000, guid: a051988290c5aaa48948c1f24b23ae68, type: 3}
+    pulled: {fileID: 0}
+    icon: {fileID: 21300000, guid: a051988290c5aaa48948c1f24b23ae68, type: 3}
+  - name: "\uD56D\uC544\uB9AC"
+    id: pot
+    price: 100
+    sprite: {fileID: 21300000, guid: 4fdf0bcaaf0dae24ea8cd615f78ebf47, type: 3}
+    pulled: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4fdf0bcaaf0dae24ea8cd615f78ebf47, type: 3}
+  - name: "\uACF5\uAE30\uBC29\uC6B8"
+    id: bubbler
+    price: 120
+    sprite: {fileID: 21300000, guid: 723d2f9b5ae5c434d9a0edabb37e3de7, type: 3}
+    pulled: {fileID: 0}
+    icon: {fileID: 21300000, guid: 723d2f9b5ae5c434d9a0edabb37e3de7, type: 3}
+  - name: "\uBCF4\uBB3C\uC0C1\uC790"
+    id: chest
+    price: 140
+    sprite: {fileID: 21300000, guid: 501219c38510faa4289093e4e5c90b83, type: 3}
+    pulled: {fileID: 0}
+    icon: {fileID: 21300000, guid: 501219c38510faa4289093e4e5c90b83, type: 3}
+  - name: "\uC11D\uB4F1"
+    id: lamp
+    price: 180
+    sprite: {fileID: 21300000, guid: ae5421206145c1744a445689743effd7, type: 3}
+    pulled: {fileID: 0}
+    icon: {fileID: 21300000, guid: ae5421206145c1744a445689743effd7, type: 3}
+  - name: "\uB3CC\uC544\uCE58"
+    id: arch
+    price: 220
+    sprite: {fileID: 21300000, guid: 2d9867faad646c54790eb8ccf3a8440a, type: 3}
+    pulled: {fileID: 0}
+    icon: {fileID: 21300000, guid: 2d9867faad646c54790eb8ccf3a8440a, type: 3}
+  - name: "\uC791\uC740 \uC9D1"
+    id: house
+    price: 250
+    sprite: {fileID: 21300000, guid: f221601113ccdf04da4315e1253dfa89, type: 3}
+    pulled: {fileID: 0}
+    icon: {fileID: 21300000, guid: f221601113ccdf04da4315e1253dfa89, type: 3}

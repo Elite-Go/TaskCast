@@ -14,8 +14,6 @@ public class Fishing
     const double Grace = 0.1;
     /// 새 구간이 나온 직후의 클릭은 연타로 보고 무시한다.
     const double Debounce = 0.25;
-    /// 성공할 때마다 늘어나는 제한 시간. 남은 시간은 처음 제한 시간을 넘지 않는다.
-    public const double GoodTime = 0.4, PerfectTime = 0.8;
 
     readonly GameData data;
     readonly SaveData save;
@@ -29,7 +27,6 @@ public class Fishing
     public Catch caught { get; private set; }
 
     public int hp { get; private set; }
-    public int combo { get; private set; }
     public int perfects { get; private set; }
     public int judged { get; private set; }
     public float speed { get; private set; }
@@ -120,7 +117,7 @@ public class Fishing
         speed = fish.speed * data.reel[save.reel];
         zone = fish.zone * data.sight[save.sight];
         hp = fish.hp;
-        combo = perfects = judged = 0;
+        perfects = judged = 0;
         NewZone();
     }
 
@@ -141,12 +138,12 @@ public class Fishing
         double edge = NeedleHalf / speed;
         if (t < zoneFrom - edge || t > zoneTo + edge) { Miss(); return; }
         bool perfect = Math.Abs(t - (zoneFrom + zoneTo) / 2) <= (zoneTo - zoneFrom) / 6;
-        int damage = Damage(data.damage[save.damage], perfect, combo);
-        combo++;
+        int damage = Damage(data.damage[save.damage], perfect);
         judged++;
         if (perfect) perfects++;
         hp = Math.Max(0, hp - damage);
-        double extended = Math.Min(until + (perfect ? PerfectTime : GoodTime), last + fish.limit);
+        // 남은 시간은 처음 제한 시간을 넘지 않는다.
+        double extended = Math.Min(until + (perfect ? data.perfectTime : data.goodTime), last + fish.limit);
         gained = Math.Max(0, extended - until);
         until += gained;
         if (hp > 0) NewZone();
@@ -156,7 +153,6 @@ public class Fishing
 
     void Miss()
     {
-        combo = 0;
         judged++;
         restUntil = last + RestTime;
         Judged?.Invoke(Judge.Miss, 0);
@@ -174,9 +170,7 @@ public class Fishing
         Landed?.Invoke();
     }
 
-    /// 콤보는 이번 타격 전까지 쌓인 수. 소수는 반올림.
-    public static int Damage(int power, bool perfect, int combo) =>
-        (power * (perfect ? 2 : 1) * (10 + Math.Min(combo, 5)) + 5) / 10;
+    public static int Damage(int power, bool perfect) => power * (perfect ? 2 : 1);
 
     public static int Quality(int perfects, int judged) =>
         perfects * 10 >= judged * 6 ? 2 : perfects * 10 >= judged * 3 ? 1 : 0;

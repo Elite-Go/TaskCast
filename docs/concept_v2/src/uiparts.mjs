@@ -28,6 +28,8 @@ make('ui_frame',12,12,c=>{c.rr(0,0,12,12,0xffffff,2);for(let y=0;y<12;y++)for(le
 make('btn_close',11,11,c=>{c.rr(0,0,11,11,K.plum,2);c.rr(1,1,9,9,K.red,1);c.rect(2,1,7,1,0xe98a72);for(let k=0;k<5;k++){c.px(3+k,3+k,K.white);c.px(7-k,3+k,K.white)}});
 const small=(id,G)=>make(id,10,10,c=>{c.rr(0,0,10,10,0x33233a,2);c.rr(1,1,8,8,0xe6cfa0,1);c.rect(2,1,6,1,0xfbf1cc);c.rect(2,8,6,1,0xb5895c);glyph(c,G,(10-G[0].length)>>1,(10-G.length)>>1,0x6a4030)});
 small('btn_fold',['..#','.##','##.','.##','..#']);small('btn_unfold',['#..','##.','.##','##.','#..']);small('btn_hide',['....','....','####','####']);small('btn_settings',['#.##.#','.####.','##..##','##..##','.####.','#.##.#']);
+// 수조를 접었을 때 창을 옮기는 손잡이
+make('handle',22,16,c=>{c.rect(4,11,4,5,0x33233a);c.rect(14,11,4,5,0x33233a);c.rect(5,11,2,5,WOOD[3]);c.rect(15,11,2,5,WOOD[3]);c.rr(0,0,22,13,0x33233a,2);c.rr(1,1,20,11,0xe6cfa0,1);c.rect(2,1,18,1,0xf6e6be);c.rect(2,11,18,1,WOOD[2]);glyph(c,['...#.....#...','..##.....##..','.###########.','..##.....##..','...#.....#...'],4,4,0x7a5244)});
 // ---- 판정 고리. 한가운데는 28.5, 게임이 구간의 각도만큼 채우고 돌린다
 const R=25,T=7,polar=(c,m,f)=>{for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const d=Math.hypot(x-m,y-m),a=(Math.atan2(x-m,m-y)*180/Math.PI+360)%360,q=f(d,a);if(q!=null)c.px(x,y,...[].concat(q))}};
 make('ring',58,58,c=>polar(c,28.5,(d,a)=>d>R+1.4||d<R-T-1.4?null:d>R+.5||d<R-T-.5?K.plum:d>R-.6?K.cream:d<R-T+.6?0xcbb49a:a%30<2?0x6b5470:d>R-3?0x5b4460:0x4d3a52));

@@ -3,7 +3,8 @@ using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// 정해진 물 안을 정수 픽셀로 오간다. 그림은 오른쪽을 본다.
+/// 부모 영역 안을 정수 픽셀로 오간다. 그림은 오른쪽을 본다.
+[RequireComponent(typeof(Image))]
 public class Swimmer : MonoBehaviour
 {
     class Swim
@@ -12,32 +13,32 @@ public class Swimmer : MonoBehaviour
         public float speed, phase, facing = 1;
     }
 
-    /// 화면은 상태가 바뀔 때마다 다시 그려지므로, 물고기의 위치는 수조와 물고기별로 따로 기억한다.
-    static readonly Dictionary<RectInt, ConditionalWeakTable<Catch, Swim>> memory = new();
+    /// 화면은 상태가 바뀔 때마다 다시 그려지므로, 물고기의 위치는 영역과 물고기별로 따로 기억한다.
+    static readonly Dictionary<RectTransform, ConditionalWeakTable<Catch, Swim>> memory = new();
 
-    RectInt water;
+    RectTransform t, water;
     Swim s;
-    RectTransform t;
 
-    public static void Add(Image fish, Catch who, RectInt water)
+    public Image Begin(Catch who, Sprite sprite)
     {
-        var me = fish.gameObject.AddComponent<Swimmer>();
-        fish.material = Ui.Wave;
-        me.t = fish.rectTransform;
-        me.t.pivot = new Vector2(0.5f, 0.5f);
-        me.water = water;
+        var image = GetComponent<Image>();
+        image.sprite = sprite;
+        image.SetNativeSize();
+        t = image.rectTransform;
+        water = (RectTransform)t.parent;
         if (!memory.TryGetValue(water, out var tank)) memory[water] = tank = new();
-        if (!tank.TryGetValue(who, out me.s))
-            tank.Add(who, me.s = new Swim { speed = Random.Range(4f, 9f), phase = Random.value * 6, at = me.Spot(), goal = me.Spot() });
-        me.Update();
+        if (!tank.TryGetValue(who, out s))
+            tank.Add(who, s = new Swim { speed = Random.Range(4f, 9f), phase = Random.value * 6, at = Spot(), goal = Spot() });
+        Update();
+        return image;
     }
 
     Vector2 Spot()
     {
-        var half = t.sizeDelta / 2;
+        Vector2 half = t.sizeDelta / 2, size = water.rect.size;
         return new Vector2(
-            water.x + Mathf.Lerp(half.x, Mathf.Max(half.x, water.width - half.x), Random.value),
-            water.y + 1 + Mathf.Lerp(half.y, Mathf.Max(half.y, water.height - half.y - 2), Random.value));
+            Mathf.Lerp(half.x, Mathf.Max(half.x, size.x - half.x), Random.value),
+            1 + Mathf.Lerp(half.y, Mathf.Max(half.y, size.y - half.y - 2), Random.value));
     }
 
     void Update()
