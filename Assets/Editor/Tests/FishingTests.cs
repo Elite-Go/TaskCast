@@ -78,7 +78,7 @@ public class FishingTests
         for (int i = 0; i <= 100; i++)
         {
             game = Start();
-            Hook("moonwhale");
+            Hook("carp");
             roll = i / 100f;
             game.Click(Mid);
             if (game.Angle(game.zoneFrom) > game.Angle(game.zoneTo)) break;
