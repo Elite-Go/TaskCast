@@ -1,0 +1,201 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bba98d2ec81fbe40a0c6357d84a7f00, type: 3}
+  m_Name: GameData
+  m_EditorClassIdentifier: Assembly-CSharp::GameData
+  fish:
+  - id: minnow
+    name: "\uD53C\uB77C\uBBF8"
+    grade: 0
+    hp: 4
+    limit: 12
+    speed: 150
+    zone: 54
+    price: 6
+    weight: 22
+    minCm: 8
+    maxCm: 17
+  - id: crucian
+    name: "\uBD95\uC5B4"
+    grade: 0
+    hp: 6
+    limit: 12
+    speed: 160
+    zone: 52
+    price: 9
+    weight: 20
+    minCm: 15
+    maxCm: 38
+  - id: bluegill
+    name: "\uBE14\uB8E8\uAE38"
+    grade: 0
+    hp: 8
+    limit: 12
+    speed: 175
+    zone: 50
+    price: 12
+    weight: 16
+    minCm: 12
+    maxCm: 26
+  - id: carp
+    name: "\uC789\uC5B4"
+    grade: 0
+    hp: 12
+    limit: 14
+    speed: 185
+    zone: 48
+    price: 19
+    weight: 12
+    minCm: 40
+    maxCm: 85
+  - id: trout
+    name: "\uBB34\uC9C0\uAC1C\uC1A1\uC5B4"
+    grade: 1
+    hp: 24
+    limit: 14
+    speed: 215
+    zone: 44
+    price: 36
+    weight: 9
+    minCm: 30
+    maxCm: 65
+  - id: catfish
+    name: "\uBA54\uAE30"
+    grade: 1
+    hp: 34
+    limit: 16
+    speed: 205
+    zone: 42
+    price: 55
+    weight: 7
+    minCm: 35
+    maxCm: 95
+  - id: mandarin
+    name: "\uC3D8\uAC00\uB9AC"
+    grade: 1
+    hp: 42
+    limit: 15
+    speed: 235
+    zone: 40
+    price: 80
+    weight: 5
+    minCm: 25
+    maxCm: 55
+  - id: salmon
+    name: "\uC5F0\uC5B4"
+    grade: 2
+    hp: 80
+    limit: 16
+    speed: 265
+    zone: 36
+    price: 130
+    weight: 3.5
+    minCm: 60
+    maxCm: 100
+  - id: eel
+    name: "\uBC40\uC7A5\uC5B4"
+    grade: 2
+    hp: 100
+    limit: 16
+    speed: 285
+    zone: 36
+    price: 170
+    weight: 2.5
+    minCm: 50
+    maxCm: 110
+  - id: sturgeon
+    name: "\uCCA0\uAC11\uC0C1\uC5B4"
+    grade: 3
+    hp: 170
+    limit: 20
+    speed: 300
+    zone: 32
+    price: 300
+    weight: 1.5
+    minCm: 100
+    maxCm: 190
+  - id: goldkoi
+    name: "\uD669\uAE08\uC789\uC5B4"
+    grade: 3
+    hp: 210
+    limit: 18
+    speed: 330
+    zone: 30
+    price: 520
+    weight: 1
+    minCm: 50
+    maxCm: 90
+  - id: moonwhale
+    name: "\uB2EC\uBE5B\uACE0\uB798"
+    grade: 4
+    hp: 330
+    limit: 24
+    speed: 360
+    zone: 28
+    price: 1200
+    weight: 0.5
+    minCm: 180
+    maxCm: 260
+  damage: 0100000002000000030000000400000006000000080000000b0000000f000000140000001a000000i
+  damageCost: 000000001e00000050000000aa000000540100006c0200004c0400006c070000800c000050140000i
+  reel:
+  - 1
+  - 0.94
+  - 0.88
+  - 0.82
+  - 0.76
+  - 0.7
+  reelCost: 000000003c000000dc0000008a02000040060000100e0000i
+  tankSize: 060000000a00000010000000i
+  tankSizeCost: 00000000c8000000f4010000i
+  tankCost: 000000009001000058020000i
+  rods:
+  - id: rod_0
+    name: "\uB300\uB098\uBB34 \uB09A\uC2EF\uB300"
+    price: 0
+  - id: rod_1
+    name: "\uBD89\uC740 \uB09A\uC2EF\uB300"
+    price: 150
+  - id: rod_2
+    name: "\uBC14\uB2E4\uBE5B \uB09A\uC2EF\uB300"
+    price: 300
+  - id: rod_3
+    name: "\uC790\uC791\uB098\uBB34 \uB09A\uC2EF\uB300"
+    price: 500
+  - id: rod_4
+    name: "\uD669\uAE08 \uB09A\uC2EF\uB300"
+    price: 800
+  props:
+  - id: weed
+    name: "\uBB3C\uD480"
+    price: 60
+  - id: coral
+    name: "\uC0B0\uD638"
+    price: 80
+  - id: pot
+    name: "\uD56D\uC544\uB9AC"
+    price: 100
+  - id: bubbler
+    name: "\uACF5\uAE30\uBC29\uC6B8"
+    price: 120
+  - id: chest
+    name: "\uBCF4\uBB3C\uC0C1\uC790"
+    price: 140
+  - id: lamp
+    name: "\uC11D\uB4F1"
+    price: 180
+  - id: arch
+    name: "\uB3CC\uC544\uCE58"
+    price: 220
+  - id: house
+    name: "\uC791\uC740 \uC9D1"
+    price: 250

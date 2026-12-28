@@ -1,0 +1,233 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class FishingTests
+{
+    GameData data;
+    SaveData save;
+    float roll;
+    Fishing game;
+    Judge? judge;
+    int damage;
+
+    [SetUp]
+    public void SetUp()
+    {
+        data = Resources.Load<GameData>("GameData");
+        save = SaveData.New(data);
+        roll = 0; // 피라미, 대기 4초, 구간은 0.75초 뒤
+        game = Start();
+    }
+
+    Fishing Start()
+    {
+        judge = null;
+        var g = new Fishing(data, save, () => roll, 0);
+        g.Judged += (j, d) => { judge = j; damage = d; };
+        return g;
+    }
+
+    /// 물고기를 물게 하고 싸움을 시작한다. 시작 시각을 돌려준다.
+    double Hook(string id)
+    {
+        float before = 0, total = data.fish.Sum(f => f.weight);
+        foreach (var f in data.fish) { if (f.id == id) break; before += f.weight; }
+        game.Tick(1);
+        roll = (before + 0.01f) / total;
+        game.Tick(20);
+        Assert.AreEqual(Phase.Bite, game.phase);
+        roll = 0;
+        game.Click(20);
+        Assert.AreEqual(Phase.Fight, game.phase);
+        Assert.AreEqual(id, game.fish.id);
+        return 20;
+    }
+
+    double Mid => (game.zoneFrom + game.zoneTo) / 2;
+
+    [Test]
+    public void 판정_경계값()
+    {
+        const double e = 1e-6;
+        (Func<double> at, Judge want)[] cases =
+        {
+            (() => game.zoneFrom - e, Judge.Miss),
+            (() => game.zoneFrom + e, Judge.Good),
+            (() => Mid - (game.zoneTo - game.zoneFrom) / 6 - e, Judge.Good),
+            (() => Mid - (game.zoneTo - game.zoneFrom) / 6 + e, Judge.Perfect),
+            (() => Mid + (game.zoneTo - game.zoneFrom) / 6 - e, Judge.Perfect),
+            (() => Mid + (game.zoneTo - game.zoneFrom) / 6 + e, Judge.Good),
+            (() => game.zoneTo - e, Judge.Good),
+            (() => game.zoneTo + e, Judge.Miss),
+        };
+        foreach (var (at, want) in cases)
+        {
+            game = Start();
+            Hook("carp");
+            game.Click(at());
+            Assert.AreEqual(want, judge);
+        }
+    }
+
+    [Test]
+    public void 영도를_넘는_구간도_가운데가_완벽()
+    {
+        Hook("moonwhale");
+        for (int i = 0; i < 100 && game.Angle(game.zoneFrom) < game.Angle(game.zoneTo); i++)
+        {
+            roll = i % 10 / 10f;
+            game.Click(Mid);
+        }
+        Assert.Greater(game.Angle(game.zoneFrom), game.Angle(game.zoneTo), "0도를 넘는 구간이 나와야 한다");
+        judge = null;
+        game.Click(Mid);
+        Assert.AreEqual(Judge.Perfect, judge);
+    }
+
+    [Test]
+    public void 구간은_약_1초_뒤이고_바늘이_미리_지나치지_않는다()
+    {
+        foreach (var f in data.fish)
+            foreach (float r in new[] { 0f, 0.5f, 1f })
+                for (int reel = 0; reel < data.reel.Length; reel++)
+                {
+                    save.reel = reel;
+                    game = Start();
+                    double now = Hook(f.id);
+                    roll = r;
+                    game.Click(now + 0.1); // 실패 뒤 새 구간
+                    game.Tick(now + 1);
+                    double lead = game.zoneFrom - (now + 1);
+                    Assert.That(lead, Is.InRange(0.75 - 1e-6, 1.25 + 1e-6), f.name);
+                    Assert.LessOrEqual((game.zoneTo - (now + 1)) * game.speed, 360 + 1e-3, f.name);
+                }
+    }
+
+    [Test]
+    public void 감속_단계별_달빛고래_판정_창()
+    {
+        int[] ms = { 78, 83, 88, 95, 102, 111 };
+        for (int i = 0; i < ms.Length; i++)
+        {
+            save.reel = i;
+            game = Start();
+            Hook("moonwhale");
+            Assert.AreEqual(ms[i], (game.zoneTo - game.zoneFrom) * 1000, 0.6);
+        }
+    }
+
+    [Test]
+    public void 실패하면_콤보가_끊기고_잠시_쉰다()
+    {
+        Hook("carp");
+        game.Click(Mid);
+        Assert.AreEqual(1, game.combo);
+        double t = game.zoneFrom - 0.2;
+        game.Click(t);
+        Assert.AreEqual((Judge?)Judge.Miss, judge);
+        Assert.AreEqual(0, game.combo);
+        judge = null;
+        game.Click(t + 0.5);
+        Assert.IsNull(judge, "쉬는 동안의 클릭은 무시");
+        game.Tick(t + 0.81);
+        Assert.IsFalse(game.resting);
+    }
+
+    [Test]
+    public void 구간을_그냥_지나치면_실패()
+    {
+        Hook("carp");
+        int hp = game.hp;
+        game.Tick(game.zoneTo + 0.01);
+        Assert.AreEqual((Judge?)Judge.Miss, judge);
+        Assert.AreEqual(hp, game.hp);
+    }
+
+    [Test]
+    public void 제한_시간과_겹친_마지막_타격은_입력_시각으로_가른다()
+    {
+        save.damage = data.damage.Length - 1;
+        foreach (var (offset, want) in new[] { (0, Phase.Caught), (1e-4, Phase.Escaped) })
+        {
+            // 제한 시간이 구간 안에 들어오는 배치를 찾는다.
+            bool overlaps = false;
+            for (int i = 0; i < 100 && !overlaps; i++)
+            {
+                game = Start();
+                Hook("minnow");
+                roll = i / 100f;
+                for (int n = 0; n < 50 && game.phase == Phase.Fight && !overlaps; n++)
+                {
+                    overlaps = !game.resting && game.zoneFrom < game.until && game.zoneTo > game.until;
+                    if (!overlaps) game.Tick(game.resting ? game.restUntil : game.zoneTo + 1e-6);
+                }
+            }
+            Assert.IsTrue(overlaps);
+            double click = game.until + offset;
+            game.Click(click);
+            game.Tick(click + 0.05); // 화면 프레임은 제한 시간 뒤에 온다
+            Assert.AreEqual(want, game.phase);
+        }
+    }
+
+    [Test]
+    public void 시간_초과면_도망가고_다시_던진다()
+    {
+        double t = Hook("carp");
+        for (; t < 40 && game.phase == Phase.Fight; t += 0.05) game.Tick(t);
+        Assert.AreEqual(Phase.Escaped, game.phase);
+        Assert.AreEqual(34, t, 0.2);
+        game.Tick(t + 1.3);
+        Assert.AreEqual(Phase.Cast, game.phase);
+    }
+
+    [Test]
+    public void 입질을_놓치면_벌칙_없이_다시_던진다()
+    {
+        game.Tick(1);
+        game.Tick(20);
+        game.Tick(26.01);
+        Assert.AreEqual(Phase.Cast, game.phase);
+        Assert.AreEqual(0, save.coins);
+    }
+
+    [Test]
+    public void 피해와_품질_계산()
+    {
+        Assert.AreEqual(1, Fishing.Damage(1, false, 0));
+        Assert.AreEqual(29, Fishing.Damage(11, true, 3));
+        Assert.AreEqual(Fishing.Damage(26, true, 5), Fishing.Damage(26, true, 99));
+        Assert.AreEqual(78, Fishing.Damage(26, true, 5));
+        Assert.AreEqual(2, Fishing.Quality(6, 10));
+        Assert.AreEqual(1, Fishing.Quality(3, 10));
+        Assert.AreEqual(1, Fishing.Quality(59, 100));
+        Assert.AreEqual(0, Fishing.Quality(29, 100));
+    }
+
+    [Test]
+    public void 완벽만_치면_모든_물고기를_낚는다()
+    {
+        save.damage = data.damage.Length - 1;
+        foreach (var f in data.fish)
+        {
+            game = Start();
+            Hook(f.id);
+            for (int i = 0; i < 100 && game.phase == Phase.Fight; i++) game.Click(Mid);
+            Assert.AreEqual(Phase.Caught, game.phase, f.name);
+            Assert.AreEqual(2, game.caught.quality);
+            Assert.That(game.caught.cm, Is.InRange(f.minCm, f.maxCm));
+        }
+    }
+
+    [Test]
+    public void 등장_확률()
+    {
+        Assert.AreEqual(100, data.fish.Sum(f => f.weight), 1e-3);
+        Assert.AreEqual("minnow", data.Roll(0).id);
+        Assert.AreEqual("crucian", data.Roll(0.2201f).id);
+        Assert.AreEqual("moonwhale", data.Roll(0.9999f).id);
+        Assert.AreEqual("moonwhale", data.Roll(1).id);
+    }
+}

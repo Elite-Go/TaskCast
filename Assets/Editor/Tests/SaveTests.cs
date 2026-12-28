@@ -1,0 +1,139 @@
+using System;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class SaveTests
+{
+    GameData data;
+    SaveData save;
+    string dir, path;
+
+    [SetUp]
+    public void SetUp()
+    {
+        data = Resources.Load<GameData>("GameData");
+        save = SaveData.New(data);
+        dir = Path.Combine(Path.GetTempPath(), "taskcast-" + Guid.NewGuid());
+        Directory.CreateDirectory(dir);
+        path = Path.Combine(dir, "save.json");
+    }
+
+    [TearDown]
+    public void TearDown() => Directory.Delete(dir, true);
+
+    Catch Fish(string id, int quality = 0) => new() { fish = id, cm = 10, quality = quality };
+
+    [Test]
+    public void 코인이_부족하면_아무것도_바뀌지_않는다()
+    {
+        save.coins = 29;
+        Assert.IsFalse(save.UpgradeDamage(data));
+        Assert.IsFalse(save.UpgradeReel(data));
+        Assert.IsFalse(save.BuyRod(data.rods[1]));
+        Assert.IsFalse(save.BuyProp(data.props[0]));
+        Assert.IsFalse(save.BuyTank(data));
+        Assert.IsFalse(save.UpgradeTank(data, 0));
+        Assert.AreEqual(29, save.coins);
+        Assert.AreEqual(0, save.damage);
+        save.coins = 30;
+        Assert.IsTrue(save.UpgradeDamage(data));
+        Assert.AreEqual(0, save.coins);
+        Assert.AreEqual(1, save.damage);
+    }
+
+    [Test]
+    public void 전부_사면_더_살_수_없고_합계가_계획과_같다()
+    {
+        save.coins = 1_000_000;
+        while (save.UpgradeDamage(data)) { }
+        while (save.UpgradeReel(data)) { }
+        Assert.AreEqual(12640 + 6130, 1_000_000 - save.coins);
+        int before = save.coins;
+        foreach (var r in data.rods) save.BuyRod(r);
+        foreach (var p in data.props) save.BuyProp(p);
+        while (save.BuyTank(data)) { }
+        for (int i = 0; i < save.tanks.Count; i++) while (save.UpgradeTank(data, i)) { }
+        Assert.AreEqual(6000, before - save.coins);
+        Assert.IsFalse(save.BuyRod(data.rods[1]));
+        Assert.IsFalse(save.BuyProp(data.props[0]));
+        Assert.AreEqual(3, save.tanks.Count);
+    }
+
+    [Test]
+    public void 판매가는_시안과_같다()
+    {
+        Assert.AreEqual(163, SaveData.Price(data, Fish("salmon", 1)));
+        Assert.AreEqual(832, SaveData.Price(data, Fish("goldkoi", 2)));
+    }
+
+    [Test]
+    public void 수조가_가득_차면_보관은_막히고_판매는_된다()
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            save.Land(Fish("minnow"), DateTime.Today);
+            Assert.IsTrue(save.KeepPending(data));
+        }
+        Assert.AreEqual(3, save.ShownCount);
+        save.Land(Fish("minnow"), DateTime.Today);
+        Assert.IsFalse(save.KeepPending(data));
+        Assert.IsTrue(save.HasPending);
+        save.SellPending(data);
+        Assert.AreEqual(6, save.coins);
+        Assert.IsFalse(save.HasPending);
+        save.coins = 400;
+        save.BuyTank(data);
+        Assert.AreEqual(1, save.FreeTank(data));
+    }
+
+    [Test]
+    public void 도감은_최대_크기와_첫_기록을_남긴다()
+    {
+        save.Land(new Catch { fish = "carp", cm = 50 }, new DateTime(2026, 12, 28));
+        save.Land(new Catch { fish = "carp", cm = 40 }, new DateTime(2027, 1, 1));
+        var e = save.dex.Single();
+        Assert.AreEqual((50f, 2, "26.12.28"), (e.maxCm, e.count, e.first));
+    }
+
+    [Test]
+    public void 저장하고_다시_읽는다()
+    {
+        save.coins = 77;
+        save.Land(Fish("eel", 2), DateTime.Today);
+        save.Write(path);
+        var s = SaveData.Load(path, data);
+        Assert.AreEqual(77, s.coins);
+        Assert.AreEqual("eel", s.pending.fish);
+        Assert.AreEqual(Phase.Caught, new Fishing(data, s, () => 0, 0).phase);
+    }
+
+    [TestCase("")]
+    [TestCase("{\"coins\": 5")]
+    [TestCase("{}")]
+    [TestCase("\0\0\0\0")]
+    public void 손상된_파일은_직전_저장으로_복구한다(string broken)
+    {
+        save.coins = 10;
+        save.Write(path);
+        save.coins = 20;
+        save.Write(path);
+        File.WriteAllText(path, broken);
+        Assert.AreEqual(10, SaveData.Load(path, data).coins);
+        Assert.AreEqual(broken, File.ReadAllText(path + ".corrupt"));
+        File.WriteAllText(path + ".bak", broken);
+        Assert.AreEqual(0, SaveData.Load(path, data).coins);
+    }
+
+    [Test]
+    public void 범위를_벗어난_값은_바로잡는다()
+    {
+        File.WriteAllText(path, "{\"version\":1,\"coins\":-5,\"damage\":99,\"reel\":-1,\"rod\":\"x\",\"tanks\":[9],"
+            + "\"kept\":[{\"fish\":\"nope\"},{\"fish\":\"carp\",\"tank\":7,\"quality\":9}]}");
+        var s = SaveData.Load(path, data);
+        Assert.AreEqual((0, 9, 0, "rod_0", 2), (s.coins, s.damage, s.reel, s.rod, s.tanks[0]));
+        Assert.AreEqual(1, s.kept.Count);
+        Assert.AreEqual((0, 2), (s.kept[0].tank, s.kept[0].quality));
+    }
+}
