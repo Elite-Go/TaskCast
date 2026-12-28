@@ -72,6 +72,16 @@ public class FishingTests
     }
 
     [Test]
+    public void 화면이_먼저_지나가도_입력_시각으로_판정한다()
+    {
+        Hook("moonwhale");
+        double edge = Mid + (game.zoneTo - game.zoneFrom) / 6;
+        game.Tick(edge + 0.005);
+        game.Click(edge - 0.005);
+        Assert.AreEqual(Judge.Perfect, judge);
+    }
+
+    [Test]
     public void 영도를_넘는_구간도_가운데가_완벽()
     {
         // 첫 타격 뒤에 나오는 구간이 0도에 걸치는 배치를 찾는다.

@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 
 /// 마우스를 uGUI에 전달하고, 그림이 없는 곳에서는 창을 클릭 통과 상태로 바꾼다.
 /// 기본 입력 모듈은 통과 상태에서 멈춘 커서 위치를 쓰므로 직접 처리한다.
+/// 이번 프레임의 클릭을 낚시 시간이 흐르기 전에 넘기도록 Game보다 먼저 돈다.
+[DefaultExecutionOrder(-100)]
 public class Pointer : MonoBehaviour
 {
     /// 지금 처리 중인 누름이 실제로 일어난 시각 (Time.realtimeSinceStartupAsDouble 기준).

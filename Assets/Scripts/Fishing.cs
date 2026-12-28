@@ -56,7 +56,7 @@ public class Fishing
     {
         Tick(t);
         if (phase == Phase.Bite) StartFight();
-        else if (phase == Phase.Fight && !resting) Strike();
+        else if (phase == Phase.Fight && !resting) Strike(t);
     }
 
     public void Tick(double t)
@@ -120,10 +120,10 @@ public class Fishing
         zoneTo = zoneFrom + fish.zone / speed;
     }
 
-    void Strike()
+    void Strike(double t)
     {
-        if (last < zoneFrom) { Miss(); return; }
-        bool perfect = Math.Abs(last - (zoneFrom + zoneTo) / 2) <= (zoneTo - zoneFrom) / 6;
+        if (t < zoneFrom) { Miss(); return; }
+        bool perfect = Math.Abs(t - (zoneFrom + zoneTo) / 2) <= (zoneTo - zoneFrom) / 6;
         int damage = Damage(data.damage[save.damage], perfect, combo);
         combo++;
         judged++;
