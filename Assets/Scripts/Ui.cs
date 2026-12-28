@@ -6,16 +6,16 @@ using UnityEngine.UI;
 /// 왼쪽 아래를 (0, 0)으로 하는 정수 픽셀 배치 도우미.
 public static class Ui
 {
-    public static readonly Color Ink = new Color32(40, 40, 40, 255), Paper = new Color32(236, 236, 236, 255), Dim = new Color32(90, 90, 90, 255);
+    public static readonly Color Ink = new Color32(0x6a, 0x44, 0x58, 255), Dim = new Color32(0x7d, 0x66, 0x62, 255), Plum = new Color32(0x43, 0x30, 0x3f, 255),
+        Cream = new Color32(0xf6, 0xf2, 0xd3, 255), Title = new Color32(0xa4, 0x52, 0x5a, 255), Gold = new Color32(0xff, 0xf0, 0xa0, 255);
     public static readonly Color[] GradeColor =
     {
         new Color32(0x9a, 0x94, 0x86, 255), new Color32(0x7a, 0x9a, 0x4c, 255), new Color32(0x5a, 0x8f, 0xc0, 255),
         new Color32(0xa5, 0x74, 0xb8, 255), new Color32(0xe2, 0xa0, 0x3a, 255),
     };
 
-    static Font font;
-    // shortcut: Windows 기본 글꼴, 그림 교체 단계에서 Galmuri로 바꾼다.
-    static Font Font => font ? font : font = Font.CreateDynamicFontFromOSFont("Malgun Gothic", 9);
+    // Galmuri는 정해진 크기(9는 10px, 11은 12px)에서만 픽셀이 또렷하다. 그래서 요청한 크기를 둘 중 하나로 맞춘다.
+    static (string name, int size) Font(int size) => size < 10 ? ("Galmuri9", 10) : size == 10 ? ("Galmuri11", 12) : ("Galmuri11-Bold", 12);
 
     public static Sprite Art(string id)
     {
@@ -70,8 +70,9 @@ public static class Ui
     public static Text Label(Transform parent, string text, int x, int y, int w, int size = 9, TextAnchor align = TextAnchor.MiddleLeft, Color? color = null)
     {
         var t = Group(parent, "text", x, y, w, size + 4).gameObject.AddComponent<Text>();
-        t.font = Font;
-        t.fontSize = size;
+        var (name, px) = Font(size);
+        t.font = Resources.Load<Font>("Fonts/" + name);
+        t.fontSize = px;
         t.alignment = align;
         t.color = color ?? Ink;
         t.text = text;
@@ -85,7 +86,7 @@ public static class Ui
     public static Text Outlined(Text t)
     {
         t.color = Color.white;
-        t.gameObject.AddComponent<Outline>().effectColor = Ink;
+        t.gameObject.AddComponent<Outline>().effectColor = Plum;
         return t;
     }
 
@@ -94,17 +95,22 @@ public static class Ui
         var b = image.gameObject.AddComponent<Button>();
         b.navigation = new Navigation { mode = Navigation.Mode.None };
         var colors = b.colors;
-        colors.disabledColor = new Color(0.8f, 0.8f, 0.8f); // 꺼진 이유가 읽히도록 반투명하게 하지 않는다
+        colors.disabledColor = Color.white; // 꺼진 단추는 색을 곱하지 않고 그림을 바꾼다
         b.colors = colors;
         b.onClick.AddListener(() => click());
         return b;
     }
 
-    public static Button Btn(Transform parent, string text, int x, int y, int w, int h, Action click, bool enabled = true)
+    public static Button Btn(Transform parent, string text, int x, int y, int w, int h, Action click, bool enabled = true, string art = "ui_button", string off = "ui_button_off")
     {
-        var b = Btn(Box(parent, "ui_button", x, y, w, h), click);
+        var b = Btn(Box(parent, enabled ? art : off, x, y, w, h), click);
         b.interactable = enabled;
-        Label(b.transform, text, 0, (h - 13) / 2 + 1, w, 9, TextAnchor.MiddleCenter, enabled ? Ink : Dim);
+        Label(b.transform, text, 0, (h - 13) / 2 + 1, w, 9, TextAnchor.MiddleCenter, (enabled ? art : off) switch
+        {
+            "ui_button_off" => Dim,
+            "ui_button" or "ui_button_gold" => Plum,
+            _ => Cream,
+        });
         return b;
     }
 

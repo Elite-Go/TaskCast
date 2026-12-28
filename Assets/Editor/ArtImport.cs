@@ -19,4 +19,11 @@ public class ArtImport : AssetPostprocessor
         // ui_ 로 시작하는 그림은 크기가 늘어나는 판이다.
         t.spriteBorder = System.IO.Path.GetFileName(assetPath).StartsWith("ui_") ? Vector4.one * 3 : Vector4.zero;
     }
+
+    // 픽셀 글꼴의 가장자리가 흐려지지 않게 한다.
+    void OnPreprocessAsset()
+    {
+        if (assetPath.StartsWith("Assets/Resources/Fonts/") && assetImporter is TrueTypeFontImporter f)
+            f.fontRenderingMode = FontRenderingMode.HintedRaster;
+    }
 }

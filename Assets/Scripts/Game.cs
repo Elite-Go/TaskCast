@@ -22,7 +22,7 @@ public class Game : MonoBehaviour
     Canvas canvas;
     Popups popups;
     RectTransform left, tankFish, pond, fight, card;
-    Image angler, rod, line, bobber, bite, pondFish, zone, perfect, needle, hpBar, timeBar, gradeDot, foldButton;
+    Image angler, rod, line, bobber, bite, pondFish, zone, perfect, needle, hpBar, timeBar, gradeDot, foldButton, groundEdge;
     Text fishName, combo, verdict, damage;
     Phase shown = (Phase)(-1);
     float verdictUntil;
@@ -63,34 +63,36 @@ public class Game : MonoBehaviour
     void BuildScene(Transform root)
     {
         left = Ui.Group(root, "Left");
-        WindowHandle(Ui.Img(left, "ground_left", 2, 0));
-        Ui.Img(left, "tank_stand", 12, 12);
-        Ui.Img(left, "tank", 6, 22);
+        WindowHandle(Ui.Img(left, "ground_left", 1, 0));
+        Ui.Img(left, "tank_stand", 11, 12);
+        Ui.Img(left, "tank", 5, 21);
         tankFish = Ui.Group(left, "TankFish");
-        Ui.Img(left, "sign_post", 135, 11);
+        Ui.Img(left, "sign_post", 134, 11);
         string[] signs = { "sign_fish", "sign_tank", "sign_dex", "sign_shop" };
         for (int i = 0; i < 4; i++)
         {
             int tab = i;
-            Ui.Btn(Ui.Img(left, signs[i], i % 2 == 0 ? 126 : 128, 56 - i * 14), () => popups.Toggle(tab));
+            Ui.Btn(Ui.Img(left, signs[i], i % 2 == 0 ? 125 : 127, 55 - i * 14), () => popups.Toggle(tab));
         }
 
         pond = Ui.Group(root, "Pond");
+        groundEdge = Ui.Img(pond, "ground_edge", 149, 0);
+        WindowHandle(groundEdge);
         WindowHandle(Ui.Img(pond, "ground_right", 158, 0));
-        Ui.Img(pond, "pond", 196, 0).gameObject.AddComponent<PressArea>().pressed = ClickPond;
+        Ui.Img(pond, "pond", 195, 0).gameObject.AddComponent<PressArea>().pressed = ClickPond;
         pondFish = Ui.Img(pond, "fish_minnow", 0, 0);
         pondFish.raycastTarget = false;
-        pondFish.color = new Color(0, 0, 0, 0.5f); // 물속에서는 그림과 상관없이 실루엣만 보인다
-        Ui.Img(pond, "dock", 150, 12);
-        Ui.Img(pond, "crate", 171, 52);
-        Ui.Img(pond, "lantern", 181, 52);
-        rod = Ui.Img(pond, "rod_0", 222, 50);
-        angler = Ui.Img(pond, "angler", 196, 40);
-        line = Ui.Img(pond, "line", 260, 46);
+        pondFish.color = new Color(0, 0.02f, 0.08f, 0.75f); // 물속에서는 그림과 상관없이 실루엣만 보인다
+        Ui.Img(pond, "dock", 149, 9);
+        Ui.Img(pond, "crate", 170, 52);
+        Ui.Img(pond, "lantern", 180, 52);
+        angler = Ui.Img(pond, "angler", 195, 41);
+        rod = Ui.Img(pond, "rod_0", 222, 52);
+        line = Ui.Img(pond, "line", 261, 43);
         line.raycastTarget = false;
-        bobber = Ui.Img(pond, "bobber", 266, 43);
+        bobber = Ui.Img(pond, "bobber", 265, 40);
         bobber.raycastTarget = false;
-        Ui.Img(pond, "reeds", 316, 37);
+        Ui.Img(pond, "reeds", 319, 29);
         bite = Ui.Img(pond, "bite", 261, 52);
         bite.gameObject.AddComponent<PressArea>().pressed = ClickPond;
         foldButton = Ui.Img(pond, "btn_fold", 162, 1);
@@ -106,16 +108,16 @@ public class Game : MonoBehaviour
         var area = Ui.Box(fight, "px", 266, 45, 70, 95, Color.clear);
         area.gameObject.AddComponent<PressArea>().pressed = ClickPond;
         Ring("ring");
-        zone = Arc("ring_zone", new Color32(0x6f, 0xc0, 0xb8, 255));
-        perfect = Arc("ring_perfect", new Color32(0xff, 0xd8, 0x60, 255));
+        zone = Arc("ring_zone");
+        perfect = Arc("ring_perfect");
         needle = Ring("needle");
-        combo = Ui.Label(fight, "", 282, 92, 40, 9, TextAnchor.MiddleCenter);
+        combo = Ui.Label(fight, "", 282, 91, 40, 11, TextAnchor.MiddleCenter);
         Ui.Outlined(combo);
         Ui.Img(fight, "fight_plate", 266, 47).raycastTarget = false;
         fishName = Ui.Label(fight, "", 270, 54, 50);
         gradeDot = Bar(326, 58, 6, 6, Color.white);
-        Bar(270, 51, 62, 3, Ui.Dim);
-        hpBar = Bar(270, 51, 62, 3, new Color32(0xd0, 0x4c, 0x4c, 255));
+        Bar(270, 51, 62, 3, new Color32(0x5a, 0x2f, 0x42, 255));
+        hpBar = Bar(270, 51, 62, 3, new Color32(0xc9, 0x52, 0x5a, 255));
         timeBar = Bar(270, 49, 62, 1, new Color32(0xd0, 0x8a, 0x34, 255));
 
         verdict = Ui.Outlined(Ui.Label(root, "", 262, 129, 80, 11, TextAnchor.MiddleCenter));
@@ -132,13 +134,12 @@ public class Game : MonoBehaviour
         return i;
     }
 
-    Image Arc(string id, Color color)
+    Image Arc(string id)
     {
         var i = Ring(id);
         i.type = Image.Type.Filled;
         i.fillMethod = Image.FillMethod.Radial360;
         i.fillOrigin = (int)Image.Origin360.Top;
-        i.color = color;
         return i;
     }
 
@@ -166,8 +167,8 @@ public class Game : MonoBehaviour
         if (pondFish.enabled)
             pondFish.rectTransform.anchoredPosition = new Vector2(
                 Mathf.Round(248 + (Fishing.phase == Phase.Fight ? 14 * Mathf.Sin(Time.time * 2.3f) : 0) - pondFish.rectTransform.sizeDelta.x / 2),
-                Mathf.Round(10 + 2 * Mathf.Sin(Time.time * 3)));
-        bobber.rectTransform.anchoredPosition = new Vector2(266, Fishing.phase == Phase.Bite ? 39 + Mathf.Round(Mathf.Sin(Time.time * 14)) : 43 + Mathf.Round(0.6f * Mathf.Sin(Time.time * 2)));
+                Mathf.Round(26 - pondFish.rectTransform.sizeDelta.y / 2 + 2 * Mathf.Sin(Time.time * 3)));
+        bobber.rectTransform.anchoredPosition = new Vector2(265, Fishing.phase == Phase.Bite ? 36 + Mathf.Round(Mathf.Sin(Time.time * 14)) : 40 + Mathf.Round(0.6f * Mathf.Sin(Time.time * 2)));
         if (verdict.enabled && Time.time > verdictUntil) verdict.enabled = damage.enabled = false;
         DesktopWindow.Follow(Save.folded ? FoldedWidth * Scale : 0);
     }
@@ -182,7 +183,7 @@ public class Game : MonoBehaviour
         line.enabled = bobber.enabled = shown is Phase.Wait or Phase.Bite or Phase.Fight;
         line.sprite = Ui.Art(pull ? "line_pull" : "line");
         line.SetNativeSize();
-        line.rectTransform.anchoredPosition = new Vector2(pull ? 251 : 260, 46);
+        line.rectTransform.anchoredPosition = new Vector2(pull ? 251 : 261, 43);
         bite.gameObject.SetActive(shown == Phase.Bite);
         fight.gameObject.SetActive(shown == Phase.Fight);
         pondFish.enabled = shown is Phase.Bite or Phase.Fight;
@@ -210,7 +211,7 @@ public class Game : MonoBehaviour
         float from = Fishing.Angle(Fishing.zoneFrom);
         zone.rectTransform.localEulerAngles = new Vector3(0, 0, -from);
         perfect.rectTransform.localEulerAngles = new Vector3(0, 0, -from - Fishing.fish.zone / 3);
-        combo.text = Fishing.combo > 0 ? Fishing.combo + "콤보" : "";
+        combo.text = Fishing.combo > 0 ? "x" + Fishing.combo : "";
         SetWidth(hpBar, (float)Fishing.hp / Fishing.fish.hp);
         SetWidth(timeBar, (float)((Fishing.until - now) / Fishing.fish.limit));
     }
@@ -221,11 +222,13 @@ public class Game : MonoBehaviour
     {
         string[] words = { "완벽!", "성공", "빗나감" };
         Say(words[(int)judge], amount > 0 ? "-" + amount : "", 0.7f);
+        verdict.color = judge == Judge.Perfect ? Ui.Gold : Color.white;
     }
 
     void Say(string word, string number, float seconds)
     {
         verdict.text = word;
+        verdict.color = Color.white;
         damage.text = number;
         verdict.enabled = damage.enabled = true;
         verdictUntil = Time.time + seconds;
@@ -242,18 +245,21 @@ public class Game : MonoBehaviour
         var f = Data.Fish(c.fish);
         Ui.Img(card, "tail", 52, 0);
         Ui.Img(card, "card", 0, 26);
-        Ui.Centered(card, $"fish_{f.id}_big", 58, 106);
+        var big = Ui.Img(card, $"fish_{f.id}_big", 0, 0);
+        var size = big.rectTransform.sizeDelta;
+        // 카드 위쪽 틀에 걸치되, 키가 큰 물고기도 이름 칸을 덮지 않는다
+        big.rectTransform.anchoredPosition = new Vector2((int)(116 - size.x) / 2, Mathf.Max(79, 106 - (int)size.y / 2));
         Ui.Box(card, "ui_row", 11, 62, 94, 15).raycastTarget = false;
         Ui.Label(card, f.name, 15, 63, 60, 10);
-        Ui.Box(card, "ui_row", 77, 64, 26, 11, Ui.GradeColor[(int)f.grade]).raycastTarget = false;
-        Ui.Label(card, f.grade.ToString(), 77, 63, 26, 8, TextAnchor.MiddleCenter);
+        Ui.Box(card, "ui_slot", 77, 63, 26, 13, Ui.GradeColor[(int)f.grade]).raycastTarget = false;
+        Ui.Label(card, f.grade.ToString(), 77, 63, 26, 8, TextAnchor.MiddleCenter, Ui.Cream);
         Ui.Label(card, "크기", 15, 48, 40);
         Ui.Label(card, $"{c.cm:0.0} cm", 41, 48, 60, 9, TextAnchor.MiddleRight);
         Ui.Label(card, "품질", 15, 35, 40);
         Ui.Label(card, SaveData.QualityName[c.quality], 41, 35, 60, 9, TextAnchor.MiddleRight);
-        Ui.Btn(card, $"판매 {SaveData.Price(Data, c):N0}", 1, 7, 56, 17, () => { Save.SellPending(Data); Resolve(); });
+        Ui.Btn(card, $"판매 {SaveData.Price(Data, c):N0}", 1, 7, 56, 17, () => { Save.SellPending(Data); Resolve(); }, true, "ui_button_gold");
         bool room = Save.FreeTank(Data) >= 0;
-        Ui.Btn(card, room ? "보관" : "수조 가득 참", 59, 7, 56, 17, () => { if (Save.KeepPending(Data)) Resolve(); }, room);
+        Ui.Btn(card, room ? "보관" : "수조 가득 참", 59, 7, 56, 17, () => { if (Save.KeepPending(Data)) Resolve(); }, room, "ui_button_go");
     }
 
     void Resolve()
@@ -312,6 +318,7 @@ public class Game : MonoBehaviour
     {
         Save.folded = folded;
         left.gameObject.SetActive(!folded);
+        groundEdge.gameObject.SetActive(folded);
         foldButton.sprite = Ui.Art(folded ? "btn_unfold" : "btn_fold");
         if (folded) popups.Close();
     }

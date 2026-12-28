@@ -46,31 +46,31 @@ public class Popups
             return;
         }
         string[] art = { "", "popup_tank", "popup_dex", "popup_shop" }, title = { "", "아쿠아리움", "도감", "상점" };
-        Ui.Img(root, "tail", 128, -6);
         Ui.Img(root, art[open], 0, 0);
-        Ui.Label(root, title[open], 8, 184, 80, 11);
+        Ui.Img(root, "tail", 128, -6);
+        Ui.Label(root, title[open], 10, 188, 80, 11, TextAnchor.MiddleLeft, Ui.Title);
         Ui.Btn(Ui.Img(root, "btn_close", W - 16, 185), Close);
         if (open == 1) Aquarium();
         else if (open == 2) Dex();
         else Shop();
     }
 
-    void Header(string text) => Ui.Label(root, text, 100, 184, W - 120, 9, TextAnchor.MiddleRight);
+    void Header(string text) => Ui.Label(root, text, 100, 184, W - 120, 9, TextAnchor.MiddleRight, Ui.Cream);
 
     // ---- 설정. 수조를 접어도 쓸 수 있게 연못 쪽에 뜬다.
 
     void Settings()
     {
         var box = Ui.Group(root, "Settings", 158);
-        Ui.Img(box, "tail", 24, -6);
         Ui.Img(box, "popup_settings", 0, 0);
-        Ui.Label(box, "설정", 8, 62, 60, 11);
+        Ui.Img(box, "tail", 24, -6);
+        Ui.Label(box, "설정", 10, 66, 60, 11, TextAnchor.MiddleLeft, Ui.Title);
         Ui.Btn(Ui.Img(box, "btn_close", 88, 63), Close);
         Ui.Label(box, "크기", 10, 38, 24);
         for (int i = 1; i <= 3; i++)
         {
             int scale = i;
-            Ui.Btn(box, "x" + i, 14 + i * 21, 37, 20, 15, () => game.SetScale(scale), i != game.Scale && game.Fits(i));
+            Ui.Btn(box, "x" + i, 14 + i * 21, 37, 20, 15, () => game.SetScale(scale), i != game.Scale && game.Fits(i), "ui_button", i == game.Scale ? "ui_tab_on" : "ui_button_off");
         }
         Ui.Btn(box, "게임 종료", 10, 11, 84, 18, game.Quit);
     }
@@ -95,7 +95,7 @@ public class Popups
             for (int i = 0; i < Save.tanks.Count; i++)
             {
                 int n = i;
-                Ui.Btn(root, "수조 " + (i + 1), View.x + 4 + i * 38, View.yMax - 17, 36, 14, () => { tank = n; Refresh(); }, i != tank);
+                Ui.Btn(root, "수조 " + (i + 1), View.x + 4 + i * 38, View.yMax - 17, 36, 14, () => { tank = n; Refresh(); }, i != tank, "ui_tab", "ui_tab_on");
             }
         panel = Ui.Group(root, "Panel", View.x, 6);
         Panel();
@@ -115,11 +115,11 @@ public class Popups
         var f = Data.Fish(c.fish);
         Ui.Box(panel, "ui_row", 0, 0, View.width, 47);
         Ui.Label(panel, f.name, 6, 31, 70, 10);
-        Ui.Box(panel, "ui_row", 72, 33, 26, 11, Ui.GradeColor[(int)f.grade]);
-        Ui.Label(panel, f.grade.ToString(), 72, 32, 26, 8, TextAnchor.MiddleCenter);
+        Ui.Box(panel, "ui_slot", 72, 32, 26, 13, Ui.GradeColor[(int)f.grade]);
+        Ui.Label(panel, f.grade.ToString(), 72, 32, 26, 8, TextAnchor.MiddleCenter, Ui.Cream);
         Ui.Label(panel, $"{c.cm:0.0} cm  {SaveData.QualityName[c.quality]}", 6, 17, 100);
         Ui.Label(panel, $"바탕화면 수조 {Save.ShownCount} / {SaveData.MaxShown}", 6, 3, 100, 8, TextAnchor.MiddleLeft, Ui.Dim);
-        Ui.Btn(panel, $"판매 {SaveData.Price(Data, c):N0}", 116, 25, 64, 17, () => { Save.SellKept(Data, c); picked = null; game.Changed(); });
+        Ui.Btn(panel, $"판매 {SaveData.Price(Data, c):N0}", 116, 25, 64, 17, () => { Save.SellKept(Data, c); picked = null; game.Changed(); }, true, "ui_button_gold");
         Ui.Btn(panel, "닫기", 184, 25, 60, 17, () => { picked = null; Panel(); });
         bool can = c.shown || Save.ShownCount < SaveData.MaxShown;
         Ui.Btn(panel, c.shown ? "바탕화면에서 빼기" : "바탕화면에 보이기", 116, 5, 128, 17, () => { Save.ToggleShown(c); game.Changed(); }, can);
@@ -224,7 +224,7 @@ public class Popups
         for (int i = 0; i < 4; i++)
         {
             int n = i;
-            Ui.Btn(root, tabs[i], 7 + i * 62, 164, 61, 14, () => { shopTab = n; Refresh(); }, i != shopTab);
+            Ui.Btn(root, tabs[i], 7 + i * 62, 164, 61, 14, () => { shopTab = n; Refresh(); }, i != shopTab, "ui_tab", "ui_tab_on");
         }
         int at = 0;
         if (shopTab == 0)
@@ -268,8 +268,8 @@ public class Popups
     {
         var cell = Ui.Box(root, "ui_row", 7 + at % 2 * 124, 124 - at / 2 * 39, 123, 38).transform;
         Ui.Centered(cell, icon, 17, 19);
-        Ui.Label(cell, name, 34, 25, 88);
-        Ui.Label(cell, detail, 34, 14, 88, 8, TextAnchor.MiddleLeft, Ui.Dim);
-        Ui.Btn(cell, button, 74, 2, 46, 13, () => { act(); game.Changed(); }, enabled);
+        Ui.Label(cell, name, 34, 26, 88);
+        Ui.Label(cell, detail, 34, 15, 88, 8, TextAnchor.MiddleLeft, Ui.Dim);
+        Ui.Btn(cell, button, 74, 1, 46, 14, () => { act(); game.Changed(); }, enabled, "ui_button_gold");
     }
 }
