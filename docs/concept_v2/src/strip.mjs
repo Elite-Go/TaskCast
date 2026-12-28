@@ -60,16 +60,16 @@ export function strip(o={}){const c=new Cv(W,H),wet=o.t??0,on=k=>!o.only||o.only
   if(on('tank')){
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){let v=4.2-j/h*2.7+(noise((x+i)/12,j/5,6)-.5)*.8;for(const q of[22,58,88]){const k=Math.abs(i-q-j*.4)/(5+j*.12);if(k<1)v+=.75}let col=WA[Math.max(1,Math.min(5,Math.floor(v)))];if(j<5)col=j===4?WA[6]:o.night?0x3a4468:0xdceee6;c.px(x+i,y+j,col)}
   for(let i=0;i<w;i++){const b=h-6-Math.round(noise(i/9,2,3)*3);for(let j=b;j<h;j++)c.px(x+i,y+j,j===b?SAND[3]:SAND[noise(i/3,j,1)>.5?2:1])}
-  for(const[a,g,s]of[[10,28,1],[16,19,2],[96,25,3],[102,15,4],[50,12,5]])for(let k=0;k<g;k++){const q=Math.round(Math.sin(k/4+s+wet)*1.6),Y=y+h-7-k;c.px(x+a+q,Y,LEAF[3]);c.px(x+a+q+1,Y,LEAF[2]);if(k%3===0){c.px(x+a+q-1,Y,LEAF[4]);c.px(x+a+q-2,Y-1,LEAF[3])}if(k%3===1){c.px(x+a+q+2,Y,LEAF[1]);c.px(x+a+q+3,Y-1,LEAF[2])}}
-  mass(c,shapeCurve([[x+66,y+h-5],[x+65,y+h-16],[x+73,y+h-23],[x+82,y+h-16],[x+81,y+h-5]],{width:5}),STONE,{s:8,n:.4});mass(c,shapeEllipse(x+30,y+h-6,7,4),STONE,{s:4});
+  if(!o.v4)for(const[a,g,s]of[[10,28,1],[16,19,2],[96,25,3],[102,15,4],[50,12,5]])for(let k=0;k<g;k++){const q=Math.round(Math.sin(k/4+s+wet)*1.6),Y=y+h-7-k;c.px(x+a+q,Y,LEAF[3]);c.px(x+a+q+1,Y,LEAF[2]);if(k%3===0){c.px(x+a+q-1,Y,LEAF[4]);c.px(x+a+q-2,Y-1,LEAF[3])}if(k%3===1){c.px(x+a+q+2,Y,LEAF[1]);c.px(x+a+q+3,Y-1,LEAF[2])}}
+  if(!o.v4)mass(c,shapeCurve([[x+66,y+h-5],[x+65,y+h-16],[x+73,y+h-23],[x+82,y+h-16],[x+81,y+h-5]],{width:5}),STONE,{s:8,n:.4});mass(c,shapeEllipse(x+30,y+h-6,7,4),STONE,{s:4});
   for(const[k,s,a,b,f]of o.tank??[['goldkoi',34,12,11],['bluegill',22,82,16,1],['trout',30,42,2,1]])c.spr(pf(k,s),x+a,y+b,{flip:f,clip:[x+1,y+1,w-2,h-3]});
   for(const[a,b]of[[60,20],[62,14],[59,9]])c.px(x+a,y+b,WA[6]);
   for(let j=2;j<h-2;j++){c.px(x+3,y+j,0xf4fff4,j<26?190:90);if(j<20)c.px(x+5,y+j,0xf4fff4,110)}
   for(let i=-2;i<w+2;i++){for(let j=0;j<4;j++)c.px(x+i,y-3+j,TRIM[[3,2,2,1][j]]);for(let j=0;j<3;j++)c.px(x+i,y+h-1+j,TRIM[[3,2,0][j]])}for(let j=0;j<h;j++){for(const[a,k]of[[-2,2],[-1,1],[w,2],[w+1,0]])c.px(x+a,y+j,TRIM[k])}
   for(const a of[-1,w])for(const b of[-2,h])c.px(x+a,y+b,K.gold)}}
  // ---- the signpost: the four tabs
- {const x=136;if(on('post')){for(let y=H-72;y<H-11;y++){c.px(x,y,WOOD[4]);c.px(x+1,y,WOOD[3]);c.px(x+2,y,WOOD[1])}c.rect(x-1,H-73,5,2,WOOD[5])}
-  ['fish','tank','book','shop'].forEach((k,i)=>{if(!on(k==='tank'?'sign_tank':k))return;const y=H-69+i*14,d=i%2?1:-1,lit=o.tab===i,L=x-9+(d>0?1:-1),w=20,R=lit?[0xb35a50,0xf6f2d3,0xfffbe6]:[WOOD[2],0xe6cfa0,0xf6e6be];for(let j=0;j<13;j++)for(let i2=0;i2<w;i2++){const tip=Math.max(0,Math.abs(j-6)-2);if(d>0?i2>w-1-tip:i2<tip)continue;c.px(L+i2,y+j,j===12?R[0]:j===0?R[2]:R[1])}icon(c,k,L+(d>0?3:5),y+2,lit?K.terra3:0x7a5244)
+ {const x=136;if(on('post')){for(let y=o.v4?H-58:H-72;y<H-11;y++){c.px(x,y,WOOD[4]);c.px(x+1,y,WOOD[3]);c.px(x+2,y,WOOD[1])}c.rect(x-1,o.v4?H-59:H-73,5,2,WOOD[5])}
+  ['fish','tank','book','shop'].forEach((k,i)=>{if(!on(k==='tank'?'sign_tank':k)||o.v4&&!i)return;const y=H-69+i*14,d=i%2?1:-1,lit=o.tab===i,L=x-9+(d>0?1:-1),w=20,R=lit?[0xb35a50,0xf6f2d3,0xfffbe6]:[WOOD[2],0xe6cfa0,0xf6e6be];for(let j=0;j<13;j++)for(let i2=0;i2<w;i2++){const tip=Math.max(0,Math.abs(j-6)-2);if(d>0?i2>w-1-tip:i2<tip)continue;c.px(L+i2,y+j,j===12?R[0]:j===0?R[2]:R[1])}icon(c,k,L+(d>0?3:5),y+2,lit?K.terra3:0x7a5244)
    if(o.badge===i){for(let j=0;j<7;j++)for(let q=0;q<7;q++)if((q-3)**2+(j-3)**2<=11)c.px(L+15+q,y-3+j,K.red);c.rect(L+18,y-2,1,3,K.white);c.px(L+18,y+2,K.white)}})}
  return c}
 const C2=0x43303f;

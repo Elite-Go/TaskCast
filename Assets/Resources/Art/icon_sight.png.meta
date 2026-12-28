@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 9b68cfdceaba2f145bc0da75d73148db
+guid: ec3bc8bfd1f27134583acf99e67165d3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8729951844644840451
-    second: tank_5_0
+      213: 6740102021024245025
+    second: icon_sight_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: tank_5_0
+      name: icon_sight_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 118
-        height: 57
+        width: 24
+        height: 24
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 304625e03f4072970800000000000000
-      internalID: 8729951844644840451
+      spriteID: 125ea09d317a98d50800000000000000
+      internalID: 6740102021024245025
       vertices: []
       indices: 
       edges: []

@@ -32,6 +32,8 @@ small('btn_fold',['..#','.##','##.','.##','..#']);small('btn_unfold',['#..','##.
 const R=25,T=7,polar=(c,m,f)=>{for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){const d=Math.hypot(x-m,y-m),a=(Math.atan2(x-m,m-y)*180/Math.PI+360)%360,q=f(d,a);if(q!=null)c.px(x,y,...[].concat(q))}};
 make('ring',58,58,c=>polar(c,28.5,(d,a)=>d>R+1.4||d<R-T-1.4?null:d>R+.5||d<R-T-.5?K.plum:d>R-.6?K.cream:d<R-T+.6?0xcbb49a:a%30<2?0x6b5470:d>R-3?0x5b4460:0x4d3a52));
 const band=(id,hi,lo)=>make(id,58,58,c=>polar(c,28.5,d=>d>R-.6||d<R-T+.6?null:d>R-3?hi:lo));band('ring_zone',K.teal3,K.teal);band('ring_perfect',K.gold2,K.gold);
+// 고리 안쪽의 시계. 색은 게임이 곱한다
+make('ring_time',58,58,c=>polar(c,28.5,d=>d>15.4||d<12.4?null:0xffffff));
 make('needle',66,66,c=>{polar(c,32.5,(d,a)=>d<R-.6&&d>R-T+.6&&a>334&&a<356?[K.hi,a>346?130:60]:null);for(let r=14;r<32;r++)for(const[x,k]of[[31,0],[32,1],[33,2],[34,0]]){const i=(Math.round(32.5-r)*66+x)*4;c.d[i+3]=0;c.px(x,Math.round(32.5-r),k===0||r===14||r===31?K.plum:k===1?K.white:K.red)}});
 // ---- 상점 아이콘
 const rodIcon=(c,P=[0xefcb8c,0xa8744c,0xef8a5c,0x9a3f4a],marks)=>{for(let k=0;k<=60;k++){const t=k/60,x=4+t*15,y=19-t*16+t*t*2,g=t<.3;c.px(x,y,g?P[2]:marks&&Math.floor(t*18)%4===3?P[1]:P[0]);if(t<.7)c.px(x+1,y,g?P[3]:P[1])}for(let j=0;j<4;j++)for(let i=0;i<4;i++)if(!(i%3===0&&j%3===0))c.px(9+i,16+j,i+j<3?0xe8dcf4:K.lil2)};
@@ -39,6 +41,7 @@ const icon=(id,f)=>make(id,24,24,c=>{c.rr(0,0,24,24,K.navy,2);f(c)});
 RODS.forEach((P,i)=>icon('icon_rod_'+i,c=>rodIcon(c,P??undefined,i===3)));
 icon('icon_damage',c=>{rodIcon(c);for(const[x,y]of[[17,8],[21,7],[20,10],[16,2]])c.rect(x,y,1,2,K.gold);c.rect(20,1,2,1,K.gold2);c.rect(13,3,2,1,K.gold2)});
 icon('icon_reel',c=>{polar(c,11.5,(d,a)=>d>10.4||d<4.6?null:d>9.6||d<5.4?K.cream:a>20&&a<48?K.gold:a>48&&a<104?K.teal:0x5b4460);for(let r=3;r<12;r++){c.px(11,12-r,K.white);c.px(12,12-r,K.red)}});
+icon('icon_sight',c=>{polar(c,11.5,(d,a)=>d>10.4||d<4.6?null:d>9.6||d<5.4?K.cream:a>330||a<30?K.gold:a>270||a<90?K.teal:0x5b4460);for(const s of[-1,1])for(let k=0;k<3;k++)c.rect(11.5+s*(8-k)-.5+(s>0?0:0),17-k,1,1+2*k,K.gold2)});
 icon('icon_tank',c=>{c.rect(3,5,18,14,TRIM[2]);c.rect(3,5,18,1,TRIM[3]);c.rect(3,18,18,1,TRIM[0]);c.rect(4,7,16,10,WA[3]);c.rect(4,7,16,2,WA[5]);c.rect(4,12,16,3,WA[2]);c.rect(4,15,16,2,SAND[2]);c.rect(9,10,5,3,0xf4a23c);c.rect(10,9,3,1,0xf8bd45);c.px(8,10,0xea9238);c.px(8,12,0xea9238);c.px(7,9,0xea9238);c.px(7,13,0xea9238);c.px(13,11,K.plum);for(const[y,x]of[[14,17],[13,17],[12,18],[11,17]])c.px(x,y,LEAF[3])});
 // ---- 수조 소품
 make('prop_weed',16,26,c=>{for(const[x,h,s]of[[4,18,1],[8,25,3],[12,14,5]])for(let k=0;k<h;k++){const q=x+Math.round(Math.sin(k/4+s)*1.5),y=25-k;c.px(q,y,LEAF[3]);c.px(q+1,y,LEAF[1]);if(k<h-2){if(k%4===1){c.px(q-1,y,LEAF[4]);c.px(q-2,y-1,LEAF[3])}if(k%4===3){c.px(q+2,y,LEAF[2]);c.px(q+3,y-1,LEAF[2])}}}});

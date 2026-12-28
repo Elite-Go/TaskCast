@@ -22,7 +22,7 @@ public class Popups
         this.root = root;
     }
 
-    /// 0은 낚시(닫기), 1 아쿠아리움, 2 도감, 3 상점, 4 설정.
+    /// 0은 닫힘, 1 아쿠아리움, 2 도감, 3 상점, 4 설정.
     public void Toggle(int tab)
     {
         open = tab == open ? 0 : tab;
@@ -94,7 +94,7 @@ public class Popups
         {
             var i = Ui.Img(root, "fish_" + c.fish, 0, 0);
             i.alphaHitTestMinimumThreshold = 0; // 작은 물고기도 누르기 쉽게
-            Swimmer.Add(i, new RectInt(View.x + 1, View.y + 16, View.width - 2, View.height - 18));
+            Swimmer.Add(i, c, new RectInt(View.x + 1, View.y + 16, View.width - 2, View.height - 18));
             Ui.Btn(i, () => { picked = c; Panel(); });
         }
         if (Save.tanks.Count > 1)
@@ -124,11 +124,10 @@ public class Popups
         Ui.Box(panel, "ui_slot", 72, 32, 26, 13, Ui.GradeColor[(int)f.grade]);
         Ui.Label(panel, f.grade.ToString(), 72, 32, 26, 8, TextAnchor.MiddleCenter, Ui.Cream);
         Ui.Label(panel, $"{c.cm:0.0} cm  {SaveData.QualityName[c.quality]}", 6, 17, 100);
-        Ui.Label(panel, $"바탕화면 수조 {Save.ShownCount} / {SaveData.MaxShown}", 6, 3, 100, 8, TextAnchor.MiddleLeft, Ui.Dim);
+        Ui.Label(panel, $"바탕화면 수조 {Save.ShownCount}마리", 6, 3, 100, 8, TextAnchor.MiddleLeft, Ui.Dim);
         Ui.Btn(panel, $"판매 {SaveData.Price(Data, c):N0}", 116, 25, 64, 17, () => { Save.SellKept(Data, c); picked = null; game.Changed(); }, true, "ui_button_gold");
         Ui.Btn(panel, "닫기", 184, 25, 60, 17, () => { picked = null; Panel(); });
-        bool can = c.shown || Save.ShownCount < SaveData.MaxShown;
-        Ui.Btn(panel, c.shown ? "바탕화면에서 빼기" : "바탕화면에 보이기", 116, 5, 128, 17, () => { Save.ToggleShown(c); game.Changed(); }, can);
+        Ui.Btn(panel, c.shown ? "바탕화면에서 빼기" : "바탕화면에 보이기", 116, 5, 128, 17, () => { c.shown = !c.shown; game.Changed(); });
     }
 
     void Tray()
@@ -235,12 +234,14 @@ public class Popups
         int at = 0;
         if (shopTab == 0)
         {
-            int d = Save.damage, r = Save.reel;
-            bool top = d + 1 == Data.damage.Length, slow = r + 1 == Data.reel.Length;
+            int d = Save.damage, r = Save.reel, z = Save.sight;
+            bool top = d + 1 == Data.damage.Length, slow = r + 1 == Data.reel.Length, wide = z + 1 == Data.sight.Length;
             Sale(at++, "icon_damage", $"챔질 강화 {d + 1}/{Data.damage.Length}", $"피해 {Data.damage[d]}" + (top ? "" : $" → {Data.damage[d + 1]}"),
                 top ? -1 : Data.damageCost[d + 1], () => Save.UpgradeDamage(Data));
             Sale(at++, "icon_reel", $"느긋한 릴 {r}/{Data.reel.Length - 1}", $"바늘 {Data.reel[r]:0%}" + (slow ? "" : $" → {Data.reel[r + 1]:0%}"),
                 slow ? -1 : Data.reelCost[r + 1], () => Save.UpgradeReel(Data));
+            Sale(at++, "icon_sight", $"밝은 눈 {z}/{Data.sight.Length - 1}", $"구간 {Data.sight[z]:0%}" + (wide ? "" : $" → {Data.sight[z + 1]:0%}"),
+                wide ? -1 : Data.sightCost[z + 1], () => Save.UpgradeSight(Data));
         }
         else if (shopTab == 1)
             foreach (var item in Data.rods)

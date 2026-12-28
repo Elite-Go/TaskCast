@@ -11,6 +11,9 @@ public class Game : MonoBehaviour
     /// 수조를 접었을 때 비는 왼쪽 폭.
     const int FoldedWidth = 158;
     static readonly Vector2 RingCenter = new(302, 98);
+    /// 바늘을 그린 뒤 화면에 보이기까지 걸리는 시간(초). 본 순간에 눌러도 그만큼 늦게 들어오므로 빼 준다.
+    /// 화면을 찍어 잰 값 약 18ms에 모니터가 그리는 시간을 더했다.
+    const double DisplayLag = 0.025;
     static readonly float[] Volume = { 0, 0.25f, 0.55f, 1 };
 
     public GameData Data { get; private set; }
@@ -22,9 +25,9 @@ public class Game : MonoBehaviour
     string path;
     Canvas canvas;
     Popups popups;
-    RectTransform left, tankFish, pond, fight, card;
-    Image angler, rod, line, bobber, bite, pondFish, zone, perfect, needle, hpBar, timeBar, gradeDot, foldButton, groundEdge, water, tank, tankNight, lantern, splash, dayLight, hpLag;
-    Text fishName, combo, verdict, damage;
+    RectTransform left, tankProps, tankFish, pond, fight, card;
+    Image angler, rod, line, bobber, bite, pondFish, zone, perfect, needle, hpBar, timeDial, gradeDot, foldButton, groundEdge, water, tankNight, lantern, splash, dayLight, hpLag;
+    Text fishName, combo, verdict, damage, seconds, gain;
     Phase shown = (Phase)(-1);
     float verdictStart, verdictUntil, splashStart = -1, hitStart = -1, lagWidth;
     Vector2 shake;
@@ -80,16 +83,17 @@ public class Game : MonoBehaviour
         left = Ui.Group(root, "Left");
         WindowHandle(Ui.Img(left, "ground_left", 1, 0));
         Ui.Img(left, "tank_stand", 11, 12);
-        tank = Ui.Img(left, "tank", 5, 21);
+        Ui.Img(left, "tank", 5, 21);
         tankNight = Ui.Img(left, "tank_night", 8, 70);
         tankNight.raycastTarget = false;
+        tankProps = Ui.Group(left, "TankProps");
         tankFish = Ui.Group(left, "TankFish");
         Ui.Img(left, "sign_post", 134, 11);
-        string[] signs = { "sign_fish", "sign_tank", "sign_dex", "sign_shop" };
-        for (int i = 0; i < 4; i++)
+        string[] signs = { "sign_tank", "sign_dex", "sign_shop" };
+        for (int i = 0; i < 3; i++)
         {
-            int tab = i;
-            Ui.Btn(Ui.Img(left, signs[i], i % 2 == 0 ? 125 : 127, 55 - i * 14), () => popups.Toggle(tab));
+            int tab = i + 1;
+            Ui.Btn(Ui.Img(left, signs[i], i % 2 == 0 ? 127 : 125, 41 - i * 14), () => popups.Toggle(tab));
         }
 
         pond = Ui.Group(root, "Pond");
@@ -102,16 +106,21 @@ public class Game : MonoBehaviour
         pondFish.raycastTarget = false;
         pondFish.color = new Color(0, 0.02f, 0.08f, 0.75f); // 물속에서는 그림과 상관없이 실루엣만 보인다
         pondFish.material = Ui.Wave;
-        Ui.Img(pond, "dock", 149, 9);
-        Ui.Img(pond, "crate", 170, 52);
+        // 물 앞을 가리는 그림을 눌러도 낚시 클릭이 되게 한다
+        void Clickable(Image i) => i.gameObject.AddComponent<PressArea>().pressed = ClickPond;
+        Clickable(Ui.Img(pond, "dock", 149, 9));
+        Clickable(Ui.Img(pond, "crate", 170, 52));
         lantern = Ui.Img(pond, "lantern", 180, 52);
+        Clickable(lantern);
         angler = Ui.Img(pond, "angler", 195, 41);
+        Clickable(angler);
         rod = Ui.Img(pond, "rod_0", 222, 52);
+        Clickable(rod);
         line = Ui.Img(pond, "line", 261, 43);
         line.raycastTarget = false;
         bobber = Ui.Img(pond, "bobber", 265, 40);
         bobber.raycastTarget = false;
-        Ui.Img(pond, "reeds", 319, 29);
+        Clickable(Ui.Img(pond, "reeds", 319, 29));
         splash = Ui.Img(pond, "splash", 0, 0);
         splash.raycastTarget = false;
         foldButton = Ui.Img(pond, "btn_fold", 162, 1);
@@ -124,25 +133,29 @@ public class Game : MonoBehaviour
     {
         fight = Ui.Group(root, "Fight");
         // 고리 주변의 빈 곳을 눌러도 판정이 되도록 투명한 판을 깐다.
-        var area = Ui.Box(fight, "px", 266, 45, 70, 95, Color.clear);
+        var area = Ui.Box(fight, "px", 264, 45, 72, 101, Color.clear);
         area.gameObject.AddComponent<PressArea>().pressed = ClickPond;
         Ring("ring");
         zone = Arc("ring_zone");
         perfect = Arc("ring_perfect");
         needle = Ring("needle");
-        combo = Ui.Label(fight, "", 282, 91, 40, 11, TextAnchor.MiddleCenter);
-        Ui.Outlined(combo);
+        // 눈이 머무는 고리 한가운데에 남은 시간을 둔다
+        Ring("ring_time").color = Ui.Plum;
+        timeDial = Arc("ring_time");
+        seconds = Ui.Outlined(Ui.Label(fight, "", 282, 91, 40, 11, TextAnchor.MiddleCenter));
+        combo = Ui.Outlined(Ui.Label(fight, "", 226, 96, 44, 11, TextAnchor.MiddleRight));
         Ui.Img(fight, "fight_plate", 266, 47).raycastTarget = false;
         fishName = Ui.Label(fight, "", 270, 54, 50);
         gradeDot = Bar(326, 58, 6, 6, Color.white);
-        Bar(270, 51, 62, 3, new Color32(0x5a, 0x2f, 0x42, 255));
-        hpLag = Bar(270, 51, 62, 3, new Color32(0xe8, 0xdc, 0xb0, 255));
-        hpBar = Bar(270, 51, 62, 3, new Color32(0xc9, 0x52, 0x5a, 255));
-        timeBar = Bar(270, 49, 62, 1, new Color32(0xd0, 0x8a, 0x34, 255));
+        Bar(270, 50, 62, 4, new Color32(0x5a, 0x2f, 0x42, 255));
+        hpLag = Bar(270, 50, 62, 4, new Color32(0xe8, 0xdc, 0xb0, 255));
+        hpBar = Bar(270, 50, 62, 4, new Color32(0xc9, 0x52, 0x5a, 255));
 
         verdict = Ui.Outlined(Ui.Label(root, "", 262, 129, 80, 11, TextAnchor.MiddleCenter));
         damage = Ui.Outlined(Ui.Label(root, "", 226, 108, 44, 11, TextAnchor.MiddleRight));
-        verdict.enabled = damage.enabled = false;
+        gain = Ui.Outlined(Ui.Label(root, "", 226, 120, 44, 11, TextAnchor.MiddleRight));
+        gain.color = Ui.Gold;
+        verdict.enabled = damage.enabled = gain.enabled = false;
     }
 
     Image Ring(string id)
@@ -204,7 +217,6 @@ public class Game : MonoBehaviour
             waterFrame = frame;
             string n = frame == 0 ? "" : "_" + frame;
             water.sprite = Ui.Art("pond" + n);
-            tank.sprite = Ui.Art("tank" + n);
         }
 
         float t = Time.time - splashStart;
@@ -225,7 +237,7 @@ public class Game : MonoBehaviour
         if (!verdict.enabled) return;
         t = Time.time - verdictStart;
         verdict.rectTransform.anchoredPosition = new Vector2(262, t < 0.05f ? 126 : t < 0.12f ? 131 : 129);
-        if (Time.time > verdictUntil) verdict.enabled = damage.enabled = false;
+        if (Time.time > verdictUntil) verdict.enabled = damage.enabled = gain.enabled = false;
     }
 
     void Splash() => splashStart = Time.time;
@@ -246,7 +258,7 @@ public class Game : MonoBehaviour
         tankNight.enabled = night;
     }
 
-    void ClickPond(double time) => Fishing.Click(time);
+    void ClickPond(double time) => Fishing.Click(time - DisplayLag);
 
     void ShowPhase()
     {
@@ -272,8 +284,8 @@ public class Game : MonoBehaviour
             fishName.text = Fishing.fish.name;
             gradeDot.color = Ui.GradeColor[(int)Fishing.fish.grade];
             lagWidth = 62;
-            zone.fillAmount = Fishing.fish.zone / 360;
-            perfect.fillAmount = Fishing.fish.zone / 3 / 360;
+            zone.fillAmount = Fishing.zone / 360;
+            perfect.fillAmount = Fishing.zone / 3 / 360;
         }
         if (shown == Phase.Escaped)
         {
@@ -288,15 +300,25 @@ public class Game : MonoBehaviour
     {
         needle.rectTransform.localEulerAngles = new Vector3(0, 0, -Fishing.Angle(now));
         zone.enabled = perfect.enabled = !Fishing.resting;
+        // 빗나간 뒤 쉬는 동안은 눌러도 소용없다는 것을 바늘로 알린다
+        needle.color = Fishing.resting ? new Color(0.55f, 0.5f, 0.55f) : Color.white;
         float from = Fishing.Angle(Fishing.zoneFrom);
         zone.rectTransform.localEulerAngles = new Vector3(0, 0, -from);
-        perfect.rectTransform.localEulerAngles = new Vector3(0, 0, -from - Fishing.fish.zone / 3);
+        perfect.rectTransform.localEulerAngles = new Vector3(0, 0, -from - Fishing.zone / 3);
         combo.text = Fishing.combo > 0 ? "x" + Fishing.combo : "";
         SetWidth(hpBar, (float)Fishing.hp / Fishing.fish.hp);
         if (Time.time - hitStart > 0.25f) lagWidth = Mathf.MoveTowards(lagWidth, hpBar.rectTransform.sizeDelta.x, 60 * Time.deltaTime);
-        hpLag.rectTransform.sizeDelta = new Vector2(Mathf.Ceil(lagWidth), 3);
-        SetWidth(timeBar, (float)((Fishing.until - now) / Fishing.fish.limit));
+        hpLag.rectTransform.sizeDelta = new Vector2(Mathf.Ceil(lagWidth), 4);
+        float remain = Mathf.Max(0, (float)(Fishing.until - now));
+        timeDial.fillAmount = remain / Fishing.fish.limit;
+        seconds.text = Mathf.CeilToInt(remain).ToString();
+        // 5초 아래로 내려가면 붉게 깜빡인다
+        bool urgent = remain <= 5;
+        timeDial.color = urgent ? Alarm : Ui.Gold;
+        seconds.color = urgent && remain % 0.5f > 0.25f ? Alarm : Color.white;
     }
+
+    static readonly Color Alarm = new Color32(0xf0, 0x6a, 0x5a, 255);
 
     static void SetWidth(Image bar, float k) => bar.rectTransform.sizeDelta = new Vector2(Mathf.Ceil(62 * Mathf.Clamp01(k)), bar.rectTransform.sizeDelta.y);
 
@@ -309,6 +331,8 @@ public class Game : MonoBehaviour
         hitStart = Time.time;
         shake = judge switch { Judge.Perfect => new Vector2(0, 2), Judge.Good => new Vector2(0, 1), _ => new Vector2(2, 0) };
         Say(words[(int)judge], amount > 0 ? "-" + amount : "", 0.7f);
+        gain.text = $"+{Fishing.gained:0.0}초";
+        gain.enabled = amount > 0 && Fishing.gained >= 0.05;
         verdict.color = judge == Judge.Perfect ? Ui.Gold : Color.white;
     }
 
@@ -317,6 +341,7 @@ public class Game : MonoBehaviour
         verdict.text = word;
         verdict.color = Color.white;
         damage.text = number;
+        gain.enabled = false;
         verdict.enabled = damage.enabled = true;
         verdictStart = Time.time;
         verdictUntil = Time.time + seconds;
@@ -380,9 +405,20 @@ public class Game : MonoBehaviour
 
     void RefreshTank()
     {
+        Ui.Clear(tankProps);
+        // 큰 수조(250x122)에 놓은 자리를 작은 수조(112x50)의 비율로 옮긴다.
+        // shortcut: 첫 번째 수조의 소품만 보인다. 수조마다 바탕화면 표시를 고르게 되면 바꾼다
+        foreach (var p in Save.placed.FindAll(p => p.tank == 0))
+        {
+            var i = Ui.Img(tankProps, "prop_" + p.id, 0, 0);
+            var size = i.rectTransform.sizeDelta;
+            i.raycastTarget = false;
+            i.rectTransform.anchoredPosition = new Vector2(
+                8 + Mathf.Round(p.x / (250 - size.x) * (112 - size.x)), 24 + Mathf.Round(p.y / (122 - size.y) * (50 - size.y)));
+        }
         Ui.Clear(tankFish);
         foreach (var c in Save.kept.FindAll(c => c.shown))
-            Swimmer.Add(Ui.Img(tankFish, "fish_" + c.fish, 0, 0), new RectInt(8, 28, 112, 45));
+            Swimmer.Add(Ui.Img(tankFish, "fish_" + c.fish, 0, 0), c, new RectInt(8, 28, 112, 45));
     }
 
     /// 화면보다 큰 배율은 고를 수 없다.

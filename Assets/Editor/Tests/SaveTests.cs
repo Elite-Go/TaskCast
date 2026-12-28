@@ -31,6 +31,7 @@ public class SaveTests
         save.coins = 29;
         Assert.IsFalse(save.UpgradeDamage(data));
         Assert.IsFalse(save.UpgradeReel(data));
+        Assert.IsFalse(save.UpgradeSight(data));
         Assert.IsFalse(save.BuyRod(data.rods[1]));
         Assert.IsFalse(save.BuyProp(data.props[0]));
         Assert.IsFalse(save.BuyTank(data));
@@ -49,7 +50,8 @@ public class SaveTests
         save.coins = 1_000_000;
         while (save.UpgradeDamage(data)) { }
         while (save.UpgradeReel(data)) { }
-        Assert.AreEqual(12640 + 6130, 1_000_000 - save.coins);
+        while (save.UpgradeSight(data)) { }
+        Assert.AreEqual(12640 + 6130 + 7060, 1_000_000 - save.coins);
         int before = save.coins;
         foreach (var r in data.rods) save.BuyRod(r);
         foreach (var p in data.props) save.BuyProp(p);
@@ -76,7 +78,7 @@ public class SaveTests
             save.Land(Fish("minnow"), DateTime.Today);
             Assert.IsTrue(save.KeepPending(data));
         }
-        Assert.AreEqual(3, save.ShownCount);
+        Assert.AreEqual(6, save.ShownCount);
         save.Land(Fish("minnow"), DateTime.Today);
         Assert.IsFalse(save.KeepPending(data));
         Assert.IsTrue(save.HasPending);

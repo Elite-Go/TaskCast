@@ -53,14 +53,14 @@ public class FishingTests
         const double e = 1e-6;
         (Func<double> at, Judge want)[] cases =
         {
-            (() => game.zoneFrom - e, Judge.Miss),
-            (() => game.zoneFrom + e, Judge.Good),
+            (() => game.zoneFrom - Fishing.NeedleHalf / game.speed - e, Judge.Miss),
+            (() => game.zoneFrom - Fishing.NeedleHalf / game.speed + e, Judge.Good),
             (() => Mid - (game.zoneTo - game.zoneFrom) / 6 - e, Judge.Good),
             (() => Mid - (game.zoneTo - game.zoneFrom) / 6 + e, Judge.Perfect),
             (() => Mid + (game.zoneTo - game.zoneFrom) / 6 - e, Judge.Perfect),
             (() => Mid + (game.zoneTo - game.zoneFrom) / 6 + e, Judge.Good),
-            (() => game.zoneTo - e, Judge.Good),
-            (() => game.zoneTo + e, Judge.Miss),
+            (() => game.zoneTo + Fishing.NeedleHalf / game.speed - e, Judge.Good),
+            (() => game.zoneTo + Fishing.NeedleHalf / game.speed + e, Judge.Miss),
         };
         foreach (var (at, want) in cases)
         {
@@ -79,6 +79,63 @@ public class FishingTests
         game.Tick(edge + 0.005);
         game.Click(edge - 0.005);
         Assert.AreEqual(Judge.Perfect, judge);
+        // 구간 끝에서 누른 클릭이 다음 프레임에 도착해도 지나침이 되지 않는다.
+        judge = null;
+        edge = game.zoneTo;
+        game.Tick(edge + 0.04);
+        Assert.IsNull(judge);
+        game.Click(edge - 0.001);
+        Assert.AreEqual((Judge?)Judge.Good, judge);
+    }
+
+    [Test]
+    public void 새_구간이_나온_직후의_연타는_무시한다()
+    {
+        double now = Hook("carp");
+        game.Click(now + 0.15); // 입질을 두 번 누름
+        Assert.IsNull(judge);
+        double hit = Mid;
+        game.Click(hit);
+        judge = null;
+        game.Click(hit + 0.15);
+        Assert.IsNull(judge);
+        Assert.AreEqual(1, game.combo);
+        game.Click(hit + 0.4);
+        Assert.AreEqual((Judge?)Judge.Miss, judge);
+    }
+
+    [Test]
+    public void 맞히면_제한_시간이_늘지만_처음_시간을_넘지_않는다()
+    {
+        Hook("moonwhale");
+        double until = game.until;
+        game.Click(game.zoneFrom + 0.001);
+        Assert.AreEqual(Fishing.GoodTime, game.until - until, 1e-9);
+        until = game.until;
+        game.Click(Mid);
+        Assert.AreEqual(Fishing.PerfectTime, game.until - until, 1e-9);
+        until = game.until;
+        game.Click(game.zoneFrom - 0.2);
+        Assert.AreEqual(until, game.until);
+        game = Start();
+        Hook("moonwhale");
+        for (int i = 0; i < 20; i++)
+        {
+            double t = Mid;
+            game.Click(t);
+            Assert.LessOrEqual(game.until - t, game.fish.limit + 1e-9);
+        }
+    }
+
+    [Test]
+    public void 밝은_눈은_판정_구간을_넓힌다()
+    {
+        Hook("moonwhale");
+        double narrow = game.zoneTo - game.zoneFrom;
+        save.sight = data.sight.Length - 1;
+        game = Start();
+        Hook("moonwhale");
+        Assert.AreEqual(1.5, (game.zoneTo - game.zoneFrom) / narrow, 1e-3);
     }
 
     [Test]
@@ -110,11 +167,11 @@ public class FishingTests
                     game = Start();
                     double now = Hook(f.id);
                     roll = r;
-                    game.Click(now + 0.1); // 실패 뒤 새 구간
-                    game.Tick(now + 1);
-                    double lead = game.zoneFrom - (now + 1);
+                    game.Click(now + 0.3); // 실패 뒤 새 구간
+                    game.Tick(now + 1.2);
+                    double lead = game.zoneFrom - (now + 1.2);
                     Assert.That(lead, Is.InRange(0.75 - 1e-6, 1.25 + 1e-6), f.name);
-                    Assert.LessOrEqual((game.zoneTo - (now + 1)) * game.speed, 360 + 1e-3, f.name);
+                    Assert.LessOrEqual((game.zoneTo - (now + 1.2)) * game.speed, 360 + 1e-3, f.name);
                 }
     }
 
@@ -153,7 +210,7 @@ public class FishingTests
     {
         Hook("carp");
         int hp = game.hp;
-        game.Tick(game.zoneTo + 0.01);
+        game.Tick(game.zoneTo + 0.2);
         Assert.AreEqual((Judge?)Judge.Miss, judge);
         Assert.AreEqual(hp, game.hp);
     }
@@ -174,13 +231,13 @@ public class FishingTests
                 for (int n = 0; n < 50 && game.phase == Phase.Fight && !overlaps; n++)
                 {
                     overlaps = !game.resting && game.zoneFrom < game.until && game.zoneTo > game.until;
-                    if (!overlaps) game.Tick(game.resting ? game.restUntil : game.zoneTo + 1e-6);
+                    if (!overlaps) game.Tick(game.resting ? game.restUntil : game.zoneTo + 0.2);
                 }
             }
             Assert.IsTrue(overlaps);
             double click = game.until + offset;
             game.Click(click);
-            game.Tick(click + 0.05); // 화면 프레임은 제한 시간 뒤에 온다
+            game.Tick(click + 0.15); // 화면 프레임은 제한 시간 뒤에 온다
             Assert.AreEqual(want, game.phase);
         }
     }

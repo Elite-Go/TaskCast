@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: e2370a6e3e33506469bcb61ec085f1c4
+guid: 7286ae4c2d5d1044e94fdd488f5760d2
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3404545064477853235
-    second: tank_2_0
+      213: 562411493195670264
+    second: ring_time_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: tank_2_0
+      name: ring_time_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 118
-        height: 57
+        x: 13
+        y: 13
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3360306b2bf5f3f20800000000000000
-      internalID: 3404545064477853235
+      spriteID: 8f26685f5461ec700800000000000000
+      internalID: 562411493195670264
       vertices: []
       indices: 
       edges: []

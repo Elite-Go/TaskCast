@@ -31,6 +31,9 @@ public class GameData : ScriptableObject
     public int[] damage, damageCost;
     public float[] reel;
     public int[] reelCost;
+    /// 판정 구간의 너비 배율.
+    public float[] sight;
+    public int[] sightCost;
     public int[] tankSize, tankSizeCost, tankCost;
     public ItemDef[] rods, props;
 

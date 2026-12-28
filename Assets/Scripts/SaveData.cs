@@ -30,12 +30,11 @@ public class PlacedProp
 [Serializable]
 public class SaveData
 {
-    public const int MaxShown = 3;
     static readonly int[] QualityPercent = { 100, 125, 160 };
     public static readonly string[] QualityName = { "보통", "우수", "최상" };
 
     public int version;
-    public int coins, damage, reel;
+    public int coins, damage, reel, sight;
     public string rod;
     public List<string> rods = new(), props = new();
     /// 수조마다 크기 단계.
@@ -67,6 +66,7 @@ public class SaveData
 
     public bool UpgradeDamage(GameData d) => damage + 1 < d.damage.Length && Pay(d.damageCost[damage + 1]) && ++damage > 0;
     public bool UpgradeReel(GameData d) => reel + 1 < d.reel.Length && Pay(d.reelCost[reel + 1]) && ++reel > 0;
+    public bool UpgradeSight(GameData d) => sight + 1 < d.sight.Length && Pay(d.sightCost[sight + 1]) && ++sight > 0;
     public bool UpgradeTank(GameData d, int i) => tanks[i] + 1 < d.tankSize.Length && Pay(d.tankSizeCost[tanks[i] + 1]) && ++tanks[i] > 0;
 
     public bool BuyTank(GameData d)
@@ -131,7 +131,7 @@ public class SaveData
         int tank = FreeTank(d);
         if (tank < 0) return false;
         pending.tank = tank;
-        pending.shown = ShownCount < MaxShown;
+        pending.shown = true;
         kept.Add(pending);
         pending = new Catch();
         return true;
@@ -143,13 +143,6 @@ public class SaveData
     }
 
     public int ShownCount => kept.FindAll(c => c.shown).Count;
-
-    public bool ToggleShown(Catch c)
-    {
-        if (!c.shown && ShownCount >= MaxShown) return false;
-        c.shown = !c.shown;
-        return true;
-    }
 
     // ---- 파일
 
@@ -188,6 +181,7 @@ public class SaveData
         volume = Mathf.Clamp(volume, 0, 3);
         damage = Mathf.Clamp(damage, 0, d.damage.Length - 1);
         reel = Mathf.Clamp(reel, 0, d.reel.Length - 1);
+        sight = Mathf.Clamp(sight, 0, d.sight.Length - 1);
         rods.RemoveAll(id => !Array.Exists(d.rods, r => r.id == id));
         if (!rods.Contains(d.rods[0].id)) rods.Insert(0, d.rods[0].id);
         if (!rods.Contains(rod)) rod = d.rods[0].id;
