@@ -18,6 +18,8 @@ public static class DesktopWindow
     static float nextFullscreenCheck;
 
     public static int Left => left;
+    /// 최소화했거나 전체 화면 앱 때문에 숨었으면 false.
+    public static bool Visible => !hidden && !IsIconic(hwnd);
 
     public static void Open(int savedLeft, int w, int h)
     {
@@ -124,6 +126,7 @@ public static class DesktopWindow
 #else
     static int left;
     public static int Left => left;
+    public static bool Visible => true;
     public static void Open(int savedLeft, int w, int h) => left = savedLeft;
     public static void Follow(int foldedLeft) { }
     public static void MoveBy(int dx) => left += dx;

@@ -12,6 +12,7 @@ public class Swimmer : MonoBehaviour
     public static Swimmer Add(Image fish, RectInt water)
     {
         var s = fish.gameObject.AddComponent<Swimmer>();
+        fish.material = Ui.Wave;
         s.t = fish.rectTransform;
         s.t.pivot = new Vector2(0.5f, 0.5f);
         s.water = water;

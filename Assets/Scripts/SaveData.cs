@@ -48,6 +48,8 @@ public class SaveData
     public bool folded;
     /// 화면 배율. 0이면 화면에 맞춰 고른다.
     public int scale;
+    /// 소리 크기 0(끔)~3. 이 값이 없던 저장 파일은 기본값으로 열린다.
+    public int volume = 2;
     public int windowLeft = 1_000_000; // 처음에는 오른쪽 끝
 
     public bool HasPending => !string.IsNullOrEmpty(pending?.fish);
@@ -183,6 +185,7 @@ public class SaveData
     {
         coins = Mathf.Max(0, coins);
         scale = Mathf.Clamp(scale, 0, 3);
+        volume = Mathf.Clamp(volume, 0, 3);
         damage = Mathf.Clamp(damage, 0, d.damage.Length - 1);
         reel = Mathf.Clamp(reel, 0, d.reel.Length - 1);
         rods.RemoveAll(id => !Array.Exists(d.rods, r => r.id == id));

@@ -16,6 +16,7 @@ public class ArtImport : AssetPostprocessor
         t.mipmapEnabled = false;
         t.npotScale = TextureImporterNPOTScale.None;
         t.isReadable = true; // 투명한 픽셀의 클릭 통과 판정에 쓴다
+        t.sRGBTexture = !assetPath.Contains("/light_"); // 색이 아니라 곱할 배율이다
         // ui_ 로 시작하는 그림은 크기가 늘어나는 판이다.
         t.spriteBorder = System.IO.Path.GetFileName(assetPath).StartsWith("ui_") ? Vector4.one * 3 : Vector4.zero;
     }

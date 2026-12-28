@@ -11,6 +11,7 @@ public class Game : MonoBehaviour
     /// 수조를 접었을 때 비는 왼쪽 폭.
     const int FoldedWidth = 158;
     static readonly Vector2 RingCenter = new(302, 98);
+    static readonly float[] Volume = { 0, 0.25f, 0.55f, 1 };
 
     public GameData Data { get; private set; }
     public SaveData Save { get; private set; }
@@ -22,10 +23,14 @@ public class Game : MonoBehaviour
     Canvas canvas;
     Popups popups;
     RectTransform left, tankFish, pond, fight, card;
-    Image angler, rod, line, bobber, bite, pondFish, zone, perfect, needle, hpBar, timeBar, gradeDot, foldButton, groundEdge;
+    Image angler, rod, line, bobber, bite, pondFish, zone, perfect, needle, hpBar, timeBar, gradeDot, foldButton, groundEdge, water, tank, tankNight, lantern, splash, dayLight, hpLag;
     Text fishName, combo, verdict, damage;
     Phase shown = (Phase)(-1);
-    float verdictUntil;
+    float verdictStart, verdictUntil, splashStart = -1, hitStart = -1, lagWidth;
+    Vector2 shake;
+    int waterFrame, coins;
+    Daylight daylight;
+    AudioSource sound;
 
     void Awake()
     {
@@ -35,6 +40,9 @@ public class Game : MonoBehaviour
         path = Path.Combine(Application.persistentDataPath, Application.isEditor ? "save-editor.json" : "save.json");
         Save = SaveData.Load(path, Data);
         Scale = Save.scale > 0 && Fits(Save.scale) ? Save.scale : Fits(2) ? 2 : 1;
+        coins = Save.coins;
+        sound = gameObject.AddComponent<AudioSource>();
+        Resources.LoadAll<AudioClip>("Sound"); // 첫 소리가 늦지 않게 미리 읽는다
         DesktopWindow.Open(Save.windowLeft, Width * Scale, Height * Scale);
 
         new GameObject("EventSystem", typeof(EventSystem)).AddComponent<Pointer>();
@@ -44,6 +52,11 @@ public class Game : MonoBehaviour
         canvas.pixelPerfect = true;
 
         BuildScene(canvas.transform);
+        dayLight = Ui.Img(canvas.transform, "light_night", 0, 0); // 팝업과 고리는 이 위에 있어 늘 같은 밝기다
+        dayLight.raycastTarget = false;
+        dayLight.material = new Material(Resources.Load<Shader>("Shaders/TimeLight"));
+        bite = Ui.Img(canvas.transform, "bite", 261, 52);
+        bite.gameObject.AddComponent<PressArea>().pressed = ClickPond;
         popups = new Popups(this, Ui.Group(canvas.transform, "Popup", 2, 110));
         BuildFight(canvas.transform);
         card = Ui.Group(canvas.transform, "Card", 218, 97);
@@ -52,12 +65,14 @@ public class Game : MonoBehaviour
         Fishing.Judged += OnJudged;
         Fishing.Landed += () =>
         {
+            Play("catch");
             Save.Land(Fishing.caught, DateTime.Now);
             Persist();
             popups.Refresh();
         };
         Fold(Save.folded);
         RefreshTank();
+        ShowDaylight(DaylightClock.Now);
     }
 
     void BuildScene(Transform root)
@@ -65,7 +80,9 @@ public class Game : MonoBehaviour
         left = Ui.Group(root, "Left");
         WindowHandle(Ui.Img(left, "ground_left", 1, 0));
         Ui.Img(left, "tank_stand", 11, 12);
-        Ui.Img(left, "tank", 5, 21);
+        tank = Ui.Img(left, "tank", 5, 21);
+        tankNight = Ui.Img(left, "tank_night", 8, 70);
+        tankNight.raycastTarget = false;
         tankFish = Ui.Group(left, "TankFish");
         Ui.Img(left, "sign_post", 134, 11);
         string[] signs = { "sign_fish", "sign_tank", "sign_dex", "sign_shop" };
@@ -79,13 +96,15 @@ public class Game : MonoBehaviour
         groundEdge = Ui.Img(pond, "ground_edge", 149, 0);
         WindowHandle(groundEdge);
         WindowHandle(Ui.Img(pond, "ground_right", 158, 0));
-        Ui.Img(pond, "pond", 195, 0).gameObject.AddComponent<PressArea>().pressed = ClickPond;
+        water = Ui.Img(pond, "pond", 195, 0);
+        water.gameObject.AddComponent<PressArea>().pressed = ClickPond;
         pondFish = Ui.Img(pond, "fish_minnow", 0, 0);
         pondFish.raycastTarget = false;
         pondFish.color = new Color(0, 0.02f, 0.08f, 0.75f); // 물속에서는 그림과 상관없이 실루엣만 보인다
+        pondFish.material = Ui.Wave;
         Ui.Img(pond, "dock", 149, 9);
         Ui.Img(pond, "crate", 170, 52);
-        Ui.Img(pond, "lantern", 180, 52);
+        lantern = Ui.Img(pond, "lantern", 180, 52);
         angler = Ui.Img(pond, "angler", 195, 41);
         rod = Ui.Img(pond, "rod_0", 222, 52);
         line = Ui.Img(pond, "line", 261, 43);
@@ -93,8 +112,8 @@ public class Game : MonoBehaviour
         bobber = Ui.Img(pond, "bobber", 265, 40);
         bobber.raycastTarget = false;
         Ui.Img(pond, "reeds", 319, 29);
-        bite = Ui.Img(pond, "bite", 261, 52);
-        bite.gameObject.AddComponent<PressArea>().pressed = ClickPond;
+        splash = Ui.Img(pond, "splash", 0, 0);
+        splash.raycastTarget = false;
         foldButton = Ui.Img(pond, "btn_fold", 162, 1);
         Ui.Btn(foldButton, () => { Fold(!Save.folded); Persist(); });
         Ui.Btn(Ui.Img(pond, "btn_hide", 174, 1), DesktopWindow.Minimize);
@@ -117,6 +136,7 @@ public class Game : MonoBehaviour
         fishName = Ui.Label(fight, "", 270, 54, 50);
         gradeDot = Bar(326, 58, 6, 6, Color.white);
         Bar(270, 51, 62, 3, new Color32(0x5a, 0x2f, 0x42, 255));
+        hpLag = Bar(270, 51, 62, 3, new Color32(0xe8, 0xdc, 0xb0, 255));
         hpBar = Bar(270, 51, 62, 3, new Color32(0xc9, 0x52, 0x5a, 255));
         timeBar = Bar(270, 49, 62, 1, new Color32(0xd0, 0x8a, 0x34, 255));
 
@@ -169,17 +189,72 @@ public class Game : MonoBehaviour
                 Mathf.Round(248 + (Fishing.phase == Phase.Fight ? 14 * Mathf.Sin(Time.time * 2.3f) : 0) - pondFish.rectTransform.sizeDelta.x / 2),
                 Mathf.Round(26 - pondFish.rectTransform.sizeDelta.y / 2 + 2 * Mathf.Sin(Time.time * 3)));
         bobber.rectTransform.anchoredPosition = new Vector2(265, Fishing.phase == Phase.Bite ? 36 + Mathf.Round(Mathf.Sin(Time.time * 14)) : 40 + Mathf.Round(0.6f * Mathf.Sin(Time.time * 2)));
-        if (verdict.enabled && Time.time > verdictUntil) verdict.enabled = damage.enabled = false;
+        ShowEffects();
+        if (DaylightClock.Now != daylight) ShowDaylight(DaylightClock.Now);
+        AudioListener.volume = DesktopWindow.Visible ? Volume[Save.volume] : 0;
         DesktopWindow.Follow(Save.folded ? FoldedWidth * Scale : 0);
+    }
+
+    /// 물결, 물 튐, 흔들림. 판정은 실제 시각으로 하므로 시간을 멈추는 연출은 쓰지 않는다.
+    void ShowEffects()
+    {
+        int frame = (int)(Time.time / 0.35f) % 6;
+        if (frame != waterFrame)
+        {
+            waterFrame = frame;
+            string n = frame == 0 ? "" : "_" + frame;
+            water.sprite = Ui.Art("pond" + n);
+            tank.sprite = Ui.Art("tank" + n);
+        }
+
+        float t = Time.time - splashStart;
+        splash.enabled = splashStart >= 0 && t < 0.3f;
+        if (splash.enabled)
+        {
+            splash.sprite = Ui.Art(t < 0.12f ? "splash" : "splash_1");
+            splash.SetNativeSize();
+            splash.rectTransform.anchoredPosition = t < 0.12f ? new Vector2(259, 43) : new Vector2(256, 40);
+        }
+
+        t = Time.time - hitStart;
+        bool hit = hitStart >= 0 && t < 0.2f;
+        fight.anchoredPosition = hit ? shake * ((int)(t * 25) % 2 == 0 ? 1 : -1) : Vector2.zero;
+        // 맞은 물고기는 움찔한다
+        if (hit && t < 0.1f && Fishing.combo > 0) pondFish.rectTransform.anchoredPosition += new Vector2(-3, 2);
+
+        if (!verdict.enabled) return;
+        t = Time.time - verdictStart;
+        verdict.rectTransform.anchoredPosition = new Vector2(262, t < 0.05f ? 126 : t < 0.12f ? 131 : 129);
+        if (Time.time > verdictUntil) verdict.enabled = damage.enabled = false;
+    }
+
+    void Splash() => splashStart = Time.time;
+
+    void Play(string id, float pitch = 1)
+    {
+        sound.pitch = pitch;
+        sound.PlayOneShot(Resources.Load<AudioClip>("Sound/" + id));
+    }
+
+    void ShowDaylight(Daylight next)
+    {
+        daylight = next;
+        bool night = next == Daylight.Night;
+        dayLight.enabled = next != Daylight.Day;
+        dayLight.sprite = Ui.Art(night ? "light_night" : "light_dusk");
+        lantern.sprite = Ui.Art(night ? "lantern_lit" : "lantern");
+        tankNight.enabled = night;
     }
 
     void ClickPond(double time) => Fishing.Click(time);
 
     void ShowPhase()
     {
+        if (Fishing.phase == Phase.Wait || Fishing.phase == Phase.Bite || Fishing.phase == Phase.Escaped) Splash();
         shown = Fishing.phase;
+        if (shown == Phase.Bite) Play("bite");
         bool pull = shown is Phase.Fight or Phase.Caught;
-        angler.sprite = Ui.Art(pull ? "angler_pull" : "angler");
+        angler.sprite = Ui.Art(shown == Phase.Caught ? "angler_happy" : pull ? "angler_pull" : "angler");
         line.enabled = bobber.enabled = shown is Phase.Wait or Phase.Bite or Phase.Fight;
         line.sprite = Ui.Art(pull ? "line_pull" : "line");
         line.SetNativeSize();
@@ -196,10 +271,15 @@ public class Game : MonoBehaviour
         {
             fishName.text = Fishing.fish.name;
             gradeDot.color = Ui.GradeColor[(int)Fishing.fish.grade];
+            lagWidth = 62;
             zone.fillAmount = Fishing.fish.zone / 360;
             perfect.fillAmount = Fishing.fish.zone / 3 / 360;
         }
-        if (shown == Phase.Escaped) Say("도망갔다", "", (float)Fishing.EscapeTime);
+        if (shown == Phase.Escaped)
+        {
+            Play("escape");
+            Say("도망갔다", "", (float)Fishing.EscapeTime);
+        }
         RefreshRod();
         RefreshCard();
     }
@@ -213,6 +293,8 @@ public class Game : MonoBehaviour
         perfect.rectTransform.localEulerAngles = new Vector3(0, 0, -from - Fishing.fish.zone / 3);
         combo.text = Fishing.combo > 0 ? "x" + Fishing.combo : "";
         SetWidth(hpBar, (float)Fishing.hp / Fishing.fish.hp);
+        if (Time.time - hitStart > 0.25f) lagWidth = Mathf.MoveTowards(lagWidth, hpBar.rectTransform.sizeDelta.x, 60 * Time.deltaTime);
+        hpLag.rectTransform.sizeDelta = new Vector2(Mathf.Ceil(lagWidth), 3);
         SetWidth(timeBar, (float)((Fishing.until - now) / Fishing.fish.limit));
     }
 
@@ -221,6 +303,11 @@ public class Game : MonoBehaviour
     void OnJudged(Judge judge, int amount)
     {
         string[] words = { "완벽!", "성공", "빗나감" };
+        // 콤보가 쌓일수록 조금씩 높은 소리가 난다
+        Play(new[] { "perfect", "good", "miss" }[(int)judge], 1 + 0.04f * Mathf.Min(Fishing.combo, 5));
+        if (judge != Judge.Miss) Splash();
+        hitStart = Time.time;
+        shake = judge switch { Judge.Perfect => new Vector2(0, 2), Judge.Good => new Vector2(0, 1), _ => new Vector2(2, 0) };
         Say(words[(int)judge], amount > 0 ? "-" + amount : "", 0.7f);
         verdict.color = judge == Judge.Perfect ? Ui.Gold : Color.white;
     }
@@ -231,6 +318,7 @@ public class Game : MonoBehaviour
         verdict.color = Color.white;
         damage.text = number;
         verdict.enabled = damage.enabled = true;
+        verdictStart = Time.time;
         verdictUntil = Time.time + seconds;
     }
 
@@ -273,6 +361,8 @@ public class Game : MonoBehaviour
     /// 저장하고 관련 화면을 다시 그린다.
     public void Changed()
     {
+        if (Save.coins != coins) Play("coin");
+        coins = Save.coins;
         Persist();
         RefreshRod();
         RefreshTank();
@@ -306,6 +396,14 @@ public class Game : MonoBehaviour
         canvas.scaleFactor = scale;
         DesktopWindow.Resize(Width * scale, Height * scale);
         Changed();
+    }
+
+    public void SetVolume(int volume)
+    {
+        Save.volume = volume;
+        Changed();
+        AudioListener.volume = Volume[volume];
+        Play("good");
     }
 
     public void Quit()

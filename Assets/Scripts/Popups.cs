@@ -64,13 +64,19 @@ public class Popups
         var box = Ui.Group(root, "Settings", 158);
         Ui.Img(box, "popup_settings", 0, 0);
         Ui.Img(box, "tail", 24, -6);
-        Ui.Label(box, "설정", 10, 66, 60, 11, TextAnchor.MiddleLeft, Ui.Title);
-        Ui.Btn(Ui.Img(box, "btn_close", 88, 63), Close);
-        Ui.Label(box, "크기", 10, 38, 24);
+        Ui.Label(box, "설정", 10, 83, 60, 11, TextAnchor.MiddleLeft, Ui.Title);
+        Ui.Btn(Ui.Img(box, "btn_close", 88, 80), Close);
+        Ui.Label(box, "크기", 10, 55, 24);
         for (int i = 1; i <= 3; i++)
         {
             int scale = i;
-            Ui.Btn(box, "x" + i, 14 + i * 21, 37, 20, 15, () => game.SetScale(scale), i != game.Scale && game.Fits(i), "ui_button", i == game.Scale ? "ui_tab_on" : "ui_button_off");
+            Ui.Btn(box, "x" + i, 14 + i * 21, 54, 20, 15, () => game.SetScale(scale), i != game.Scale && game.Fits(i), "ui_button", i == game.Scale ? "ui_tab_on" : "ui_button_off");
+        }
+        Ui.Label(box, "소리", 10, 36, 24);
+        for (int i = 0; i <= 3; i++)
+        {
+            int volume = i;
+            Ui.Btn(box, i == 0 ? "끔" : i.ToString(), 35 + i * 15, 35, 14, 15, () => game.SetVolume(volume), i != Save.volume, "ui_button", "ui_tab_on");
         }
         Ui.Btn(box, "게임 종료", 10, 11, 84, 18, game.Quit);
     }

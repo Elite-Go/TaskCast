@@ -126,6 +126,25 @@ public class SaveTests
         Assert.AreEqual(0, SaveData.Load(path, data).coins);
     }
 
+    [TestCase("", 2)]
+    [TestCase(",\"volume\":0", 0)]
+    [TestCase(",\"volume\":9", 3)]
+    public void 소리_크기가_없던_저장은_기본값으로_열린다(string field, int expected)
+    {
+        File.WriteAllText(path, "{\"version\":1,\"coins\":5" + field + "}");
+        var s = SaveData.Load(path, data);
+        Assert.AreEqual((5, expected), (s.coins, s.volume));
+    }
+
+    [TestCase(5, Daylight.Night)]
+    [TestCase(6, Daylight.Day)]
+    [TestCase(16, Daylight.Day)]
+    [TestCase(17, Daylight.Dusk)]
+    [TestCase(18, Daylight.Dusk)]
+    [TestCase(19, Daylight.Night)]
+    [TestCase(0, Daylight.Night)]
+    public void 시간대는_정각에_바뀐다(int hour, Daylight expected) => Assert.AreEqual(expected, DaylightClock.At(hour));
+
     [Test]
     public void 범위를_벗어난_값은_바로잡는다()
     {

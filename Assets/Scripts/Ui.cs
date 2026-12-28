@@ -49,6 +49,10 @@ public static class Ui
         return i;
     }
 
+    static Material wave;
+    /// 헤엄치는 물고기가 함께 쓰는 물결.
+    public static Material Wave => wave ? wave : wave = new Material(Resources.Load<Shader>("Shaders/FishWave"));
+
     /// 가운데 좌표로 놓는다.
     public static Image Centered(Transform parent, string id, int cx, int cy)
     {

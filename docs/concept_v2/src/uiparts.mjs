@@ -9,7 +9,7 @@ const popup=(id,w,h,letters)=>make(id,w,h+4,c=>{const y=4;c.rr(0,y,w,h,K.plum,4)
  c.rr(2,y+2,w-4,15,K.terra2,2);c.rect(2,y+17,w-4,1,K.terra3);c.rr(4,y+18,w-8,h-22,K.terra3,2);c.rr(5,y+19,w-10,h-24,K.cream,2);c.rect(7,y+19,w-14,1,K.sand);
  for(const[a,b]of[[2,y+h-4],[w-4,y+h-4]])c.rect(a,b,2,2,K.gold);
  const t=letters*12+13;c.rr(4,0,t,18,K.plum,3);c.rr(5,1,t-2,16,K.cream,2);c.rect(7,15,t-6,1,K.cream2);c.px(7,8,K.terra2);c.px(t,8,K.terra2)});
-popup('popup_tank',262,200,5);popup('popup_dex',262,200,2);popup('popup_shop',262,200,2);popup('popup_settings',104,78,2);
+popup('popup_tank',262,200,5);popup('popup_dex',262,200,2);popup('popup_shop',262,200,2);popup('popup_settings',104,95,2);
 make('card',116,94,c=>box(c,1,1,114,92,null,{top:6}));
 make('tail',13,7,c=>{for(let j=0;j<7;j++)for(let i=-6+j;i<=6-j;i++)c.px(6+i,j,Math.abs(i)===6-j?K.plum:K.terra)});
 make('fight_plate',70,20,c=>{c.rr(0,0,70,20,K.plum,3);c.rr(1,1,68,18,K.cream,2);c.rect(3,18,64,1,K.cream2)});
