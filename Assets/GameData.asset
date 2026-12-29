@@ -195,9 +195,8 @@ MonoBehaviour:
   - 1.4
   - 1.5
   sightCost: 000000005000000018010000200300006c070000a00f0000i
-  tankSize: 060000000a00000010000000i
-  tankSizeCost: 00000000c8000000f4010000i
-  tankCost: 000000009001000058020000i
+  bucketSize: 060000000a0000000f00000014000000190000001e000000i
+  bucketCost: 00000000960000009001000020030000b0040000a4060000i
   rods:
   - name: "\uB300\uB098\uBB34 \uB09A\uC2EF\uB300"
     id: rod_0
@@ -229,52 +228,3 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: e2c33d15e153ebc438465d4046b22ac2, type: 3}
     pulled: {fileID: 21300000, guid: 48c3509d193a1bf428b9ef9111447b45, type: 3}
     icon: {fileID: 21300000, guid: c0215737980376e4594f6aaa9b4cabde, type: 3}
-  props:
-  - name: "\uBB3C\uD480"
-    id: weed
-    price: 60
-    sprite: {fileID: 21300000, guid: 2023f2a1b8f38f94b89a4a146833dda5, type: 3}
-    pulled: {fileID: 0}
-    icon: {fileID: 21300000, guid: 2023f2a1b8f38f94b89a4a146833dda5, type: 3}
-  - name: "\uC0B0\uD638"
-    id: coral
-    price: 80
-    sprite: {fileID: 21300000, guid: a051988290c5aaa48948c1f24b23ae68, type: 3}
-    pulled: {fileID: 0}
-    icon: {fileID: 21300000, guid: a051988290c5aaa48948c1f24b23ae68, type: 3}
-  - name: "\uD56D\uC544\uB9AC"
-    id: pot
-    price: 100
-    sprite: {fileID: 21300000, guid: 4fdf0bcaaf0dae24ea8cd615f78ebf47, type: 3}
-    pulled: {fileID: 0}
-    icon: {fileID: 21300000, guid: 4fdf0bcaaf0dae24ea8cd615f78ebf47, type: 3}
-  - name: "\uACF5\uAE30\uBC29\uC6B8"
-    id: bubbler
-    price: 120
-    sprite: {fileID: 21300000, guid: 723d2f9b5ae5c434d9a0edabb37e3de7, type: 3}
-    pulled: {fileID: 0}
-    icon: {fileID: 21300000, guid: 723d2f9b5ae5c434d9a0edabb37e3de7, type: 3}
-  - name: "\uBCF4\uBB3C\uC0C1\uC790"
-    id: chest
-    price: 140
-    sprite: {fileID: 21300000, guid: 501219c38510faa4289093e4e5c90b83, type: 3}
-    pulled: {fileID: 0}
-    icon: {fileID: 21300000, guid: 501219c38510faa4289093e4e5c90b83, type: 3}
-  - name: "\uC11D\uB4F1"
-    id: lamp
-    price: 180
-    sprite: {fileID: 21300000, guid: ae5421206145c1744a445689743effd7, type: 3}
-    pulled: {fileID: 0}
-    icon: {fileID: 21300000, guid: ae5421206145c1744a445689743effd7, type: 3}
-  - name: "\uB3CC\uC544\uCE58"
-    id: arch
-    price: 220
-    sprite: {fileID: 21300000, guid: 2d9867faad646c54790eb8ccf3a8440a, type: 3}
-    pulled: {fileID: 0}
-    icon: {fileID: 21300000, guid: 2d9867faad646c54790eb8ccf3a8440a, type: 3}
-  - name: "\uC791\uC740 \uC9D1"
-    id: house
-    price: 250
-    sprite: {fileID: 21300000, guid: f221601113ccdf04da4315e1253dfa89, type: 3}
-    pulled: {fileID: 0}
-    icon: {fileID: 21300000, guid: f221601113ccdf04da4315e1253dfa89, type: 3}

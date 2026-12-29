@@ -1,39 +1,29 @@
+using System;
 using UnityEngine;
 
-/// 이정표가 여는 팝업 3개와 설정. 한 번에 하나만 열린다.
+/// 창 4개(양동이, 도감, 상점, 설정). 여러 개를 함께 열어 둘 수 있다.
 public class Popups : MonoBehaviour
 {
-    [Tooltip("아쿠아리움, 도감, 상점, 설정 순서. 설정은 맨 끝이어야 한다")] [SerializeField] Popup[] windows;
-
-    Popup open;
-
-    /// 놓은 소품의 좌표가 기준으로 삼는 수조 크기.
-    public Vector2 TankSize => ((AquariumPopup)windows[0]).Size;
+    [Tooltip("양동이, 도감, 상점, 설정 순서")] [SerializeField] Popup[] windows;
 
     public void Setup(Game game)
     {
         foreach (var w in windows)
         {
             w.gameObject.SetActive(false);
-            w.Setup(game, Close);
+            w.Setup(game, () => w.gameObject.SetActive(false));
         }
     }
 
-    public void Toggle(int index) => Open(windows[index] == open ? null : windows[index]);
-    public void Close() => Open(null);
-
-    public void Refresh()
+    public void Toggle(int index)
     {
-        if (open) open.Refresh();
+        var w = windows[index];
+        w.gameObject.SetActive(!w.gameObject.activeSelf);
+        if (!w.gameObject.activeSelf) return;
+        w.transform.SetAsLastSibling();
+        w.Opened();
+        w.Refresh();
     }
 
-    void Open(Popup next)
-    {
-        if (open) open.gameObject.SetActive(false);
-        open = next;
-        if (!open) return;
-        open.gameObject.SetActive(true);
-        open.Opened();
-        open.Refresh();
-    }
+    public void Refresh() => Array.ForEach(windows, w => { if (w.gameObject.activeSelf) w.Refresh(); });
 }

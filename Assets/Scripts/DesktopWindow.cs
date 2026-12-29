@@ -42,11 +42,14 @@ public static class DesktopWindow
         SetLayeredWindowAttributes(hwnd, 0, 255, 2);
         var all = new Margins { a = -1, b = -1, c = -1, d = -1 };
         DwmExtendFrameIntoClientArea(hwnd, ref all);
-        Follow(0, SWP_FRAMECHANGED);
+        Follow(w, w, SWP_FRAMECHANGED);
     }
 
-    /// 작업 표시줄 위에 붙인다. foldedLeft: 접혀서 비어 있는 왼쪽 픽셀 수.
-    public static void Follow(int foldedLeft, uint flags = 0)
+    /// 화면 안에 들어와 있는 창의 왼쪽과 오른쪽 (창 안의 픽셀).
+    public static (float left, float right) VisibleX { get; private set; } = (0, float.MaxValue);
+
+    /// 작업 표시줄 위에 붙인다. 좌우의 빈 여백(픽셀)은 화면 밖으로 나가도 된다.
+    public static void Follow(int emptyLeft, int emptyRight, uint flags = 0)
     {
         if (Time.unscaledTime >= nextFullscreenCheck)
         {
@@ -57,7 +60,8 @@ public static class DesktopWindow
         }
         if (IsIconic(hwnd)) return;
         var work = WorkArea(left);
-        left = Mathf.Clamp(left, work.l - foldedLeft, Mathf.Max(work.l - foldedLeft, work.r - width));
+        left = Mathf.Clamp(left, work.l - emptyLeft, Mathf.Max(work.l - emptyLeft, work.r - width + emptyRight));
+        VisibleX = (work.l - left, work.r - left);
         int bottom = work.b;
         // 자동 숨김 작업 표시줄은 작업 영역에 반영되지 않으므로 실제 위치를 따라간다.
         if (GetWindowRect(FindWindow("Shell_TrayWnd", null), out var tray) && tray.Width > tray.Height
@@ -128,7 +132,8 @@ public static class DesktopWindow
     public static int Left => left;
     public static bool Visible => true;
     public static void Open(int savedLeft, int w, int h) => left = savedLeft;
-    public static void Follow(int foldedLeft) { }
+    public static (float left, float right) VisibleX => (0, float.MaxValue);
+    public static void Follow(int emptyLeft, int emptyRight) { }
     public static void MoveBy(int dx) => left += dx;
     public static void Resize(int w, int h) { }
     public static void Minimize() { }

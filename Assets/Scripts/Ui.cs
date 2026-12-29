@@ -13,24 +13,10 @@ public static class Ui
     public static void Put(Image image, Sprite sprite)
     {
         image.sprite = sprite;
-        image.SetNativeSize();
         var t = image.rectTransform;
+        t.sizeDelta = sprite.rect.size;
         var c = t.anchoredPosition;
         t.anchoredPosition = new Vector2(Mathf.Floor(c.x) + t.sizeDelta.x % 2 / 2, Mathf.Floor(c.y) + t.sizeDelta.y % 2 / 2);
-    }
-
-    /// 왼쪽 아래 좌표로 새 그림을 놓는다.
-    public static Image Picture(Transform parent, Sprite sprite, float x, float y)
-    {
-        var i = new GameObject(sprite.name, typeof(RectTransform)).AddComponent<Image>();
-        i.transform.SetParent(parent, false);
-        var t = i.rectTransform;
-        t.anchorMin = t.anchorMax = t.pivot = Vector2.zero;
-        i.sprite = sprite;
-        i.SetNativeSize();
-        t.anchoredPosition = new Vector2(x, y);
-        PixelHit(i);
-        return i;
     }
 
     /// 그려진 픽셀만 마우스를 받게 한다. 이 값은 씬에 저장되지 않아 실행할 때마다 넣는다.

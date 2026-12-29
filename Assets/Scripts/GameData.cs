@@ -8,7 +8,7 @@ public class FishDef
 {
     [Tooltip("화면에 나오는 이름")] public string name;
     [Tooltip("저장 파일에 쓰는 이름. 바꾸면 이미 잡은 기록이 사라진다")] public string id;
-    [Tooltip("연못, 수조, 도감에 쓰는 작은 그림. 물결에 밀릴 자리로 위아래 1픽셀을 비워 둔다")] public Sprite sprite;
+    [Tooltip("연못, 양동이, 도감에 쓰는 작은 그림")] public Sprite sprite;
     [Tooltip("낚았을 때 카드에 나오는 큰 그림")] public Sprite big;
     public Grade grade;
     [Tooltip("체력")] public int hp;
@@ -26,8 +26,8 @@ public class ItemDef
     [Tooltip("화면에 나오는 이름")] public string name;
     [Tooltip("저장 파일에 쓰는 이름. 바꾸면 이미 산 기록이 사라진다")] public string id;
     public int price;
-    [Tooltip("낚싯대는 기다릴 때, 소품은 수조에 놓았을 때의 그림")] public Sprite sprite;
-    [Tooltip("낚싯대만: 물고기를 당길 때의 그림")] public Sprite pulled;
+    [Tooltip("기다릴 때의 그림")] public Sprite sprite;
+    [Tooltip("물고기를 당길 때의 그림")] public Sprite pulled;
     [Tooltip("상점에 나오는 그림")] public Sprite icon;
 }
 
@@ -51,18 +51,14 @@ public class GameData : ScriptableObject
     [Tooltip("밝은 눈: 단계별 판정 구간 배율")] public float[] sight;
     public int[] sightCost;
 
-    [Header("수조")]
-    [Tooltip("단계별 마릿수")] public int[] tankSize;
-    public int[] tankSizeCost;
-    [Tooltip("첫 번째, 두 번째, 세 번째 수조의 값")] public int[] tankCost;
+    [Tooltip("양동이 용량: 단계별 마릿수")] public int[] bucketSize;
+    public int[] bucketCost;
 
-    [Header("상품")]
+    [Header("낚싯대")]
     public ItemDef[] rods;
-    public ItemDef[] props;
 
     public FishDef Fish(string id) => Array.Find(fish, f => f.id == id);
     public ItemDef Rod(string id) => Array.Find(rods, r => r.id == id);
-    public ItemDef Prop(string id) => Array.Find(props, p => p.id == id);
 
     public FishDef Roll(float r)
     {

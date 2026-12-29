@@ -8,8 +8,7 @@ public class Catch
 {
     public string fish;
     public float cm;
-    public int quality, tank;
-    public bool shown;
+    public int quality;
 }
 
 [Serializable]
@@ -21,31 +20,20 @@ public class DexEntry
 }
 
 [Serializable]
-public class PlacedProp
-{
-    public string id;
-    public int tank, x, y;
-}
-
-[Serializable]
 public class SaveData
 {
     static readonly int[] QualityPercent = { 100, 125, 160 };
     public static readonly string[] QualityName = { "보통", "우수", "최상" };
 
     public int version;
-    public int coins, damage, reel, sight;
+    public int coins, damage, reel, sight, bucket;
     public string rod;
-    public List<string> rods = new(), props = new();
-    /// 수조마다 크기 단계.
-    public List<int> tanks = new();
-    public List<PlacedProp> placed = new();
+    public List<string> rods = new();
     public List<Catch> kept = new();
     public List<DexEntry> dex = new();
     /// 판매/보관을 고르기 전에 꺼도 잃지 않도록 저장한다.
     public Catch pending = new();
-    public bool folded;
-    /// 화면 배율. 0이면 화면에 맞춰 고른다.
+    /// 화면 크기(1 작게, 2 보통, 3 크게). 0이면 화면에 맞춰 고른다.
     public int scale;
     /// 소리 크기 0(끔)~3. 이 값이 없던 저장 파일은 기본값으로 열린다.
     public int volume = 2;
@@ -67,27 +55,13 @@ public class SaveData
     public bool UpgradeDamage(GameData d) => damage + 1 < d.damage.Length && Pay(d.damageCost[damage + 1]) && ++damage > 0;
     public bool UpgradeReel(GameData d) => reel + 1 < d.reel.Length && Pay(d.reelCost[reel + 1]) && ++reel > 0;
     public bool UpgradeSight(GameData d) => sight + 1 < d.sight.Length && Pay(d.sightCost[sight + 1]) && ++sight > 0;
-    public bool UpgradeTank(GameData d, int i) => tanks[i] + 1 < d.tankSize.Length && Pay(d.tankSizeCost[tanks[i] + 1]) && ++tanks[i] > 0;
-
-    public bool BuyTank(GameData d)
-    {
-        if (tanks.Count >= d.tankCost.Length || !Pay(d.tankCost[tanks.Count])) return false;
-        tanks.Add(0);
-        return true;
-    }
+    public bool UpgradeBucket(GameData d) => bucket + 1 < d.bucketSize.Length && Pay(d.bucketCost[bucket + 1]) && ++bucket > 0;
 
     public bool BuyRod(ItemDef item)
     {
         if (rods.Contains(item.id) || !Pay(item.price)) return false;
         rods.Add(item.id);
         rod = item.id;
-        return true;
-    }
-
-    public bool BuyProp(ItemDef item)
-    {
-        if (props.Contains(item.id) || !Pay(item.price)) return false;
-        props.Add(item.id);
         return true;
     }
 
@@ -100,15 +74,7 @@ public class SaveData
 
     // ---- 물고기
 
-    public int CountIn(int tank) => kept.FindAll(c => c.tank == tank).Count;
-
-    /// 자리가 있는 첫 수조. 모두 찼으면 -1.
-    public int FreeTank(GameData d)
-    {
-        for (int i = 0; i < tanks.Count; i++)
-            if (CountIn(i) < d.tankSize[tanks[i]]) return i;
-        return -1;
-    }
+    public bool HasRoom(GameData d) => kept.Count < d.bucketSize[bucket];
 
     /// 낚은 순간: 도감에 적고 선택을 기다린다.
     public void Land(Catch c, DateTime today)
@@ -128,10 +94,7 @@ public class SaveData
 
     public bool KeepPending(GameData d)
     {
-        int tank = FreeTank(d);
-        if (tank < 0) return false;
-        pending.tank = tank;
-        pending.shown = true;
+        if (!HasRoom(d)) return false;
         kept.Add(pending);
         pending = new Catch();
         return true;
@@ -141,8 +104,6 @@ public class SaveData
     {
         if (kept.Remove(c)) coins += Price(d, c);
     }
-
-    public int ShownCount => kept.FindAll(c => c.shown).Count;
 
     // ---- 파일
 
@@ -185,17 +146,12 @@ public class SaveData
         rods.RemoveAll(id => !Array.Exists(d.rods, r => r.id == id));
         if (!rods.Contains(d.rods[0].id)) rods.Insert(0, d.rods[0].id);
         if (!rods.Contains(rod)) rod = d.rods[0].id;
-        props.RemoveAll(id => !Array.Exists(d.props, p => p.id == id));
-        if (tanks.Count == 0) tanks.Add(0);
-        for (int i = 0; i < tanks.Count; i++) tanks[i] = Mathf.Clamp(tanks[i], 0, d.tankSize.Length - 1);
-        placed.RemoveAll(p => !props.Contains(p.id) || p.tank < 0 || p.tank >= tanks.Count);
         dex.RemoveAll(e => d.Fish(e.fish) == null);
         kept.RemoveAll(c => d.Fish(c.fish) == null);
-        foreach (var c in kept)
-        {
-            c.tank = Mathf.Clamp(c.tank, 0, tanks.Count - 1);
-            c.quality = Mathf.Clamp(c.quality, 0, 2);
-        }
+        foreach (var c in kept) c.quality = Mathf.Clamp(c.quality, 0, 2);
+        // 수조가 있던 때의 저장 파일은 물고기가 더 많을 수 있다. 모두 담기는 단계까지 양동이를 넓혀 준다.
+        bucket = Mathf.Clamp(bucket, 0, d.bucketSize.Length - 1);
+        while (bucket + 1 < d.bucketSize.Length && kept.Count > d.bucketSize[bucket]) bucket++;
         if (HasPending && d.Fish(pending.fish) == null) pending = new Catch();
         if (HasPending) pending.quality = Mathf.Clamp(pending.quality, 0, 2);
     }

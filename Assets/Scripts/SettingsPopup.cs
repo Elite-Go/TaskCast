@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class SettingsPopup : Popup
 {
-    [Tooltip("x1, x2, x3")] [SerializeField] LabelButton[] scales;
+    [Tooltip("작게, 보통, 크게")] [SerializeField] LabelButton[] scales;
     [Tooltip("끔, 1, 2, 3")] [SerializeField] LabelButton[] volumes;
     [SerializeField] LabelButton quit;
 

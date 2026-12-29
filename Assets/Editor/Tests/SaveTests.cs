@@ -34,9 +34,7 @@ public class SaveTests
         Assert.IsFalse(save.UpgradeReel(data));
         Assert.IsFalse(save.UpgradeSight(data));
         Assert.IsFalse(save.BuyRod(data.rods[1]));
-        Assert.IsFalse(save.BuyProp(data.props[0]));
-        Assert.IsFalse(save.BuyTank(data));
-        Assert.IsFalse(save.UpgradeTank(data, 0));
+        Assert.IsFalse(save.UpgradeBucket(data));
         Assert.AreEqual(29, save.coins);
         Assert.AreEqual(0, save.damage);
         save.coins = 30;
@@ -55,13 +53,10 @@ public class SaveTests
         Assert.AreEqual(12640 + 6130 + 7060, 1_000_000 - save.coins);
         int before = save.coins;
         foreach (var r in data.rods) save.BuyRod(r);
-        foreach (var p in data.props) save.BuyProp(p);
-        while (save.BuyTank(data)) { }
-        for (int i = 0; i < save.tanks.Count; i++) while (save.UpgradeTank(data, i)) { }
+        while (save.UpgradeBucket(data)) { }
         Assert.AreEqual(6000, before - save.coins);
         Assert.IsFalse(save.BuyRod(data.rods[1]));
-        Assert.IsFalse(save.BuyProp(data.props[0]));
-        Assert.AreEqual(3, save.tanks.Count);
+        Assert.AreEqual(30, data.bucketSize[save.bucket]);
     }
 
     [Test]
@@ -72,23 +67,22 @@ public class SaveTests
     }
 
     [Test]
-    public void 수조가_가득_차면_보관은_막히고_판매는_된다()
+    public void 양동이가_가득_차면_보관은_막히고_판매는_된다()
     {
         for (int i = 0; i < 6; i++)
         {
             save.Land(Fish("minnow"), DateTime.Today);
             Assert.IsTrue(save.KeepPending(data));
         }
-        Assert.AreEqual(6, save.ShownCount);
         save.Land(Fish("minnow"), DateTime.Today);
         Assert.IsFalse(save.KeepPending(data));
         Assert.IsTrue(save.HasPending);
         save.SellPending(data);
         Assert.AreEqual(6, save.coins);
         Assert.IsFalse(save.HasPending);
-        save.coins = 400;
-        save.BuyTank(data);
-        Assert.AreEqual(1, save.FreeTank(data));
+        save.coins = 150;
+        Assert.IsTrue(save.UpgradeBucket(data));
+        Assert.IsTrue(save.HasRoom(data));
     }
 
     [Test]
@@ -151,13 +145,22 @@ public class SaveTests
     [Test]
     public void 범위를_벗어난_값은_바로잡는다()
     {
-        File.WriteAllText(path, "{\"version\":1,\"coins\":-5,\"damage\":99,\"reel\":-1,\"scale\":9,\"rod\":\"x\",\"tanks\":[9],"
-            + "\"kept\":[{\"fish\":\"nope\"},{\"fish\":\"carp\",\"tank\":7,\"quality\":9}]}");
+        File.WriteAllText(path, "{\"version\":1,\"coins\":-5,\"damage\":99,\"reel\":-1,\"scale\":9,\"rod\":\"x\",\"bucket\":9,"
+            + "\"kept\":[{\"fish\":\"nope\"},{\"fish\":\"carp\",\"quality\":9}]}");
         var s = SaveData.Load(path, data);
-        Assert.AreEqual((0, 9, 0, "rod_0", 2), (s.coins, s.damage, s.reel, s.rod, s.tanks[0]));
+        Assert.AreEqual((0, 9, 0, "rod_0", 5), (s.coins, s.damage, s.reel, s.rod, s.bucket));
         Assert.AreEqual(3, s.scale);
         Assert.AreEqual(1, s.kept.Count);
-        Assert.AreEqual((0, 2), (s.kept[0].tank, s.kept[0].quality));
+        Assert.AreEqual(2, s.kept[0].quality);
+    }
+
+    [Test]
+    public void 수조가_있던_저장의_물고기는_모두_양동이로_옮긴다()
+    {
+        string fish = string.Join(",", Enumerable.Repeat("{\"fish\":\"carp\",\"tank\":1,\"shown\":true}", 13));
+        File.WriteAllText(path, "{\"version\":1,\"coins\":7,\"tanks\":[1,0],\"props\":[\"arch\"],\"kept\":[" + fish + "]}");
+        var s = SaveData.Load(path, data);
+        Assert.AreEqual((13, 15, 7), (s.kept.Count, data.bucketSize[s.bucket], s.coins));
     }
 }
 
@@ -170,7 +173,6 @@ public class SlotTests
         var data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/GameData.asset");
         foreach (var f in data.fish) Assert.IsTrue(f.sprite && f.big, f.name);
         foreach (var r in data.rods) Assert.IsTrue(r.sprite && r.pulled && r.icon, r.name);
-        foreach (var p in data.props) Assert.IsTrue(p.sprite && p.icon, p.name);
 
         var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/SampleScene.unity");
         try
@@ -178,12 +180,16 @@ public class SlotTests
             foreach (var part in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MonoBehaviour>(true)))
             {
                 Assert.IsNotNull(part, "스크립트를 찾을 수 없는 컴포넌트");
-                if (part is not (Game or Popup or Popups or CatchCard)) continue;
+                if (part is not (Game or Popup or Popups or CatchCard or Window or SceneLight or Flipbook)) continue;
                 var p = new SerializedObject(part).GetIterator();
                 while (p.NextVisible(true))
                     if (p.propertyType == SerializedPropertyType.ObjectReference)
                         Assert.IsTrue(p.objectReferenceValue, $"{part.name}의 {p.displayName}");
             }
+            // 조명을 받는 그림에는 모두 노멀맵이 붙어 있어야 한다
+            foreach (var s in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<SpriteRenderer>(true)))
+                if (s.sharedMaterial.shader.name.Contains("Sprite-Lit"))
+                    Assert.AreEqual(1, s.sprite.GetSecondaryTextureCount(), s.sprite.name + "의 노멀맵");
         }
         finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
     }
