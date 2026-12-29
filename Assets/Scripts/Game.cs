@@ -290,7 +290,8 @@ public class Game : MonoBehaviour
     void RefreshRod()
     {
         var item = data.Rod(Save.rod);
-        rod.sprite = Fishing.phase is Phase.Fight or Phase.Caught ? item.pulled : item.sprite;
+        rod.sprite = Fishing.phase == Phase.Fight ? item.pulled : item.sprite;
+        rod.enabled = Fishing.phase != Phase.Caught; // 낚은 자세는 낚싯대를 잡고 있지 않다
     }
 
     void RefreshBucket() =>

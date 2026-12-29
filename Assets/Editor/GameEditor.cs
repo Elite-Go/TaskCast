@@ -49,7 +49,8 @@ public class GameEditor : Editor
         for (int i = 0; i < windows.arraySize; i++) Active(windows.GetArrayElementAtIndex(i), n == 4 + i);
         Picture("angler", (Sprite)Ref(fight ? "anglerPull" : caught ? "anglerHappy" : "anglerIdle"));
         var rod = ((GameData)Ref("data")).rods[0];
-        Picture("rod", fight || caught ? rod.pulled : rod.sprite);
+        Picture("rod", fight ? rod.pulled : rod.sprite);
+        ((SpriteRenderer)Ref("rod")).enabled = !caught;
     }
 
     public void ShowTime(int n)
