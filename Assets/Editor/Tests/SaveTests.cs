@@ -168,6 +168,15 @@ public class SaveTests
 public class SlotTests
 {
     [Test]
+    public void 모든_그림은_아틀라스_하나에만_들어간다()
+    {
+        T[] All<T>(string type) where T : UnityEngine.Object => AssetDatabase.FindAssets("t:" + type, new[] { "Assets/Art" })
+            .Select(g => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
+        var atlases = All<UnityEngine.U2D.SpriteAtlas>("SpriteAtlas");
+        foreach (var s in All<Sprite>("Sprite")) Assert.AreEqual(1, atlases.Count(a => a.CanBindTo(s)), s.name);
+    }
+
+    [Test]
     public void 그림과_소리_칸이_비어_있지_않다()
     {
         var data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/GameData.asset");

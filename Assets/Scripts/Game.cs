@@ -92,7 +92,6 @@ public class Game : MonoBehaviour
         verdictHome = verdict.rectTransform.anchoredPosition;
         barWidth = hpBar.rectTransform.sizeDelta.x;
 
-        foreach (var i in scaler.GetComponentsInChildren<Image>(true)) Ui.PixelHit(i);
         foreach (var p in FindObjectsByType<PressArea>(FindObjectsInactive.Include)) p.pressed = ClickPond;
         foreach (var h in FindObjectsByType<WindowHandle>(FindObjectsInactive.Include)) h.moved = Persist;
         for (int i = 0; i < menu.Length; i++)
@@ -180,7 +179,13 @@ public class Game : MonoBehaviour
         bite.SetActive(shown == Phase.Bite);
         fight.gameObject.SetActive(shown == Phase.Fight);
         pondFish.gameObject.SetActive(shown is Phase.Bite or Phase.Fight);
-        if (pondFish.gameObject.activeSelf) pondFish.sprite = Fishing.fish.sprite;
+        if (pondFish.gameObject.activeSelf)
+        {
+            pondFish.sprite = Fishing.fish.sprite;
+            // 꼬리만 흔들려면 셰이더가 아틀라스 안에서 이 물고기의 자리를 알아야 한다
+            var r = pondFish.sprite.textureRect;
+            pondFish.material.SetVector("_Rect", new Vector4(r.x, r.y, r.width, r.height));
+        }
         if (shown == Phase.Fight)
         {
             fishName.text = Fishing.fish.name;

@@ -8,6 +8,7 @@
 
 - 기준 그림은 `docs/concept_v3/A2_hamlet_dusk.png`의 가로등부터 오른쪽이다. 낚시터는 140x68픽셀, 모든 그림이 같은 픽셀 크기(PPU 16)를 쓴다.
 - 낚시터 그림에는 빛이 없다. 노멀맵(`_n.png`)과 URP 2D 조명이 밝은 면을 만든다. 시간대별 빛은 씬의 `Pond/Light`에서 바꾼다. Light 2D는 전체광(Ambient), 해·달(Sun), 등불(Lantern, 그림자 있음), 물에 비친 등불(Reflection) 넷이다. 창과 HUD는 조명을 받지 않는다.
+- 스프라이트는 아틀라스 두 개로 묶인다: `Assets/Art/Scene`(Pond, Rods, 노멀맵 포함)과 `Assets/Art/Ui`(Fish, Window, Hud, Icons). 폴더째 들어 있어 새 그림도 저절로 묶인다. Scene의 Read/Write는 클릭 판정에 쓰므로 켜 둔다.
 - 굽는 코드는 `docs/art_v4`. pixelcore의 `assets/engine`을 그 옆에 `engine`으로 복사하고 `node scene4.mjs out`, `fish4.mjs`, `ui4.mjs`, `halo4.mjs`를 돌린 뒤 `Assets/Art`에 같은 이름으로 덮어쓴다.
 - 아쿠아리움, 수조, 소품, 이정표, 접기를 없앴다. 잡은 물고기는 양동이(인벤토리)에 담고, 상점 강화에 양동이 용량(6→10→15→20→25→30마리)이 있다.
 - 메뉴 4개(양동이, 도감, 상점, 설정)는 끌어 옮기고 함께 열어 둘 수 있는 창이다. 흙 위의 단추로 열고, 양동이는 그림을 눌러도 열린다.

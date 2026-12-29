@@ -18,12 +18,4 @@ public static class Ui
         var c = t.anchoredPosition;
         t.anchoredPosition = new Vector2(Mathf.Floor(c.x) + t.sizeDelta.x % 2 / 2, Mathf.Floor(c.y) + t.sizeDelta.y % 2 / 2);
     }
-
-    /// 그려진 픽셀만 마우스를 받게 한다. 이 값은 씬에 저장되지 않아 실행할 때마다 넣는다.
-    public static void PixelHit(Image i)
-    {
-        if (i.type != Image.Type.Simple || !i.raycastTarget || !i.sprite) return;
-        if (i.sprite.texture.isReadable) i.alphaHitTestMinimumThreshold = 0.5f;
-        else Debug.LogWarning($"{i.name}: 그림의 Read/Write가 꺼져 있어 투명한 부분도 클릭을 막습니다.", i.sprite.texture);
-    }
 }

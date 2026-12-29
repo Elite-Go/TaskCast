@@ -19,7 +19,7 @@ public class SpriteRaycaster : BaseRaycaster
         {
             if (!s.TryGetComponent<IEventSystemHandler>(out _)) continue;
             if (s.sprite.texture.isReadable) sprites.Add(s);
-            else Debug.LogWarning($"{s.name}: 그림의 Read/Write가 꺼져 있어 마우스를 받지 못합니다.", s.sprite.texture);
+            else Debug.LogWarning($"{s.name}: 그림이나 아틀라스의 Read/Write가 꺼져 있어 마우스를 받지 못합니다.", s.sprite.texture);
         }
     }
 
@@ -35,7 +35,7 @@ public class SpriteRaycaster : BaseRaycaster
     {
         var sprite = s.sprite;
         Vector2 p = (Vector2)s.transform.InverseTransformPoint(world) * sprite.pixelsPerUnit + sprite.pivot;
-        var rect = sprite.rect;
+        var rect = sprite.textureRect; // 아틀라스 안의 자리
         if (p.x < 0 || p.y < 0 || p.x >= rect.width || p.y >= rect.height) return false;
         return sprite.texture.GetPixel((int)(rect.x + p.x), (int)(rect.y + p.y)).a > 0.5f;
     }
