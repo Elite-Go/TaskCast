@@ -17,6 +17,8 @@ public class SceneLight : MonoBehaviour
     }
 
     [SerializeField] Light2D ambient, sun, lantern;
+    [Tooltip("물에 비친 등불. 등불과 함께 켜지고 일렁인다")] [SerializeField] Light2D reflection;
+    [Tooltip("등불에 대한 반사의 세기")] [SerializeField] float reflected = 1.1f;
     [Tooltip("등불이 켜졌을 때만 보이는 것 (유리, 빛무리)")] [SerializeField] GameObject[] lit;
     [Tooltip("등불이 일렁이는 정도")] [SerializeField] float flicker = 0.06f;
     [Header("시간대별 빛")]
@@ -33,11 +35,19 @@ public class SceneLight : MonoBehaviour
         sun.color = look.sun;
         sun.intensity = look.sunIntensity;
         sun.transform.localPosition = look.sunPosition;
-        strength = lantern.intensity = look.lantern;
+        strength = look.lantern;
         lantern.gameObject.SetActive(strength > 0);
+        reflection.gameObject.SetActive(strength > 0);
+        Burn(1);
         foreach (var g in lit) g.SetActive(strength > 0);
     }
 
     // 불빛은 부드럽게 흐르지 않고 짧게 멈췄다 바뀐다
-    void Update() => lantern.intensity = strength * (1 + flicker * (Mathf.PerlinNoise1D(Mathf.Floor(Time.time * 8) * 0.37f) * 2 - 1));
+    void Update() => Burn(1 + flicker * (Mathf.PerlinNoise1D(Mathf.Floor(Time.time * 8) * 0.37f) * 2 - 1));
+
+    void Burn(float amount)
+    {
+        lantern.intensity = strength * amount;
+        reflection.intensity = strength * reflected * amount;
+    }
 }

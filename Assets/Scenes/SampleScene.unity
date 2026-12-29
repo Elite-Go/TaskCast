@@ -3859,8 +3859,8 @@ MonoBehaviour:
   m_SelectionSources:
     rid: 1633769361416912991
   m_FalloffIntensity: 0.5
-  m_Color: {r: 0.9098039, g: 0.93333334, b: 0.98039216, a: 1}
-  m_Intensity: 0.85
+  m_Color: {r: 0.8235294, g: 0.8627451, b: 0.9647059, a: 1}
+  m_Intensity: 0.74
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
   m_ApplyToSortingLayers: 00000000i
@@ -5095,6 +5095,7 @@ GameObject:
   - component: {fileID: 802981106}
   - component: {fileID: 802981108}
   - component: {fileID: 802981107}
+  - component: {fileID: 802981109}
   m_Layer: 0
   m_Name: dock
   m_TagString: Untagged
@@ -5189,6 +5190,139 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &802981109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 802981105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7db70e0ea77f5ac47a8f4565a9406397, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.ShadowCaster2D
+  m_ShadowGroup: 0
+  m_Priority: 10
+  m_ComponentVersion: 8
+  m_HasRenderer: 1
+  m_UseRendererSilhouette: 1
+  m_CastsShadows: 1
+  m_SelfShadows: 0
+  m_AlphaCutoff: 0.1
+  m_ApplyToSortingLayers: 00000000i
+  m_ShapePath:
+  - {x: 0.5625, y: 1.0625, z: 0}
+  - {x: 3.375, y: 1.0625, z: 0}
+  - {x: 3.375, y: 1.25, z: 0}
+  - {x: 0.5625, y: 1.25, z: 0}
+  m_ShapePathHash: 1853062
+  m_ShadowShape2DComponent: {fileID: 802981108}
+  m_ShadowShape2DProvider:
+    rid: 1633769384315977825
+  m_ShadowCastingSource: 1
+  m_ShadowMesh:
+    rid: 1633769384315977826
+  m_CastingOption: 1
+  m_PreviousTrimEdge: 0.07
+  m_PreviousGeneratorId: Unity.Legacy
+  m_PreviousFanSegments: 3
+  m_PreviousShadowCastingSource: 1
+  m_PreviousShadowShape2DSource: {fileID: 0}
+  m_PreviousShadowShape2DProviderHash: -646221079
+  m_SelectionSources:
+    rid: 1633769384315977827
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 1633769384315977825
+      type: {class: ShadowShape2DProvider_SpriteRenderer, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+    - rid: 1633769384315977826
+      type: {class: ShadowMesh2D, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Vertices:
+        - position: {x: 0.5625, y: 1.0625, z: 0}
+          tangent: {x: -1, y: 0, z: 3.375, w: 1.0625}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 3.375, y: 1.0625, z: 0}
+          tangent: {x: -1, y: 0, z: 3.375, w: 1.25}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 3.375, y: 1.25, z: 0}
+          tangent: {x: -1, y: 0, z: 0.5625, w: 1.25}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5625, y: 1.25, z: 0}
+          tangent: {x: -1, y: 0, z: 0.5625, w: 1.0625}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5625, y: 1.25, z: 0}
+          tangent: {x: 0, y: 0, z: 0.5625, w: 1.0625}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5625, y: 1.0625, z: 0}
+          tangent: {x: 0, y: 0, z: 0.5625, w: 1.25}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5625, y: 1.25, z: 0}
+          tangent: {x: 1, y: 0, z: 3.375, w: 1.25}
+          neighborNext: {x: 0.5625, y: 1.0625}
+        - position: {x: 0.5625, y: 1.25, z: 0}
+          tangent: {x: 3, y: 0, z: 3.375, w: 1.25}
+          neighborNext: {x: 0.5625, y: 1.0625}
+        - position: {x: 0.5625, y: 1.0625, z: 0}
+          tangent: {x: 0, y: 0, z: 3.375, w: 1.0625}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 3.375, y: 1.0625, z: 0}
+          tangent: {x: 0, y: 0, z: 0.5625, w: 1.0625}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5625, y: 1.0625, z: 0}
+          tangent: {x: 1, y: 0, z: 0.5625, w: 1.25}
+          neighborNext: {x: 3.375, y: 1.0625}
+        - position: {x: 0.5625, y: 1.0625, z: 0}
+          tangent: {x: 3, y: 0, z: 0.5625, w: 1.25}
+          neighborNext: {x: 3.375, y: 1.0625}
+        - position: {x: 3.375, y: 1.0625, z: 0}
+          tangent: {x: 0, y: 0, z: 3.375, w: 1.25}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 3.375, y: 1.25, z: 0}
+          tangent: {x: 0, y: 0, z: 3.375, w: 1.0625}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 3.375, y: 1.0625, z: 0}
+          tangent: {x: 1, y: 0, z: 0.5625, w: 1.0625}
+          neighborNext: {x: 3.375, y: 1.25}
+        - position: {x: 3.375, y: 1.0625, z: 0}
+          tangent: {x: 3, y: 0, z: 0.5625, w: 1.0625}
+          neighborNext: {x: 3.375, y: 1.25}
+        - position: {x: 3.375, y: 1.25, z: 0}
+          tangent: {x: 0, y: 0, z: 0.5625, w: 1.25}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5625, y: 1.25, z: 0}
+          tangent: {x: 0, y: 0, z: 3.375, w: 1.25}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 3.375, y: 1.25, z: 0}
+          tangent: {x: 1, y: 0, z: 3.375, w: 1.0625}
+          neighborNext: {x: 0.5625, y: 1.25}
+        - position: {x: 3.375, y: 1.25, z: 0}
+          tangent: {x: 3, y: 0, z: 3.375, w: 1.0625}
+          neighborNext: {x: 0.5625, y: 1.25}
+        m_Indices: 030000000400000005000000050000000000000003000000000000000800000009000000090000000100000000000000010000000c0000000d0000000d0000000200000001000000020000001000000011000000110000000300000002000000030000000600000007000000000000000a0000000b000000010000000e0000000f000000020000001200000013000000i
+        m_IsTransformable: 1
+        m_LocalBounds:
+          m_Center: {x: 1.96875, y: 1.15625, z: 0}
+          m_Extent: {x: 1.40625, y: 0.09375, z: 0}
+        m_TrimEdge: 0.07
+        m_FlipX: 0
+        m_FlipY: 0
+        m_InitialTrim: 0.07
+        m_GeneratorId: Unity.Legacy
+        m_FanSegments: 3
+        m_GeneratorVersion: 1
+        m_GeometryPath: -1
+    - rid: 1633769384315977827
+      type: {class: Shadow2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_SelectedHashCode: 0
+        m_SelectedSource:
+          rid: -2
 --- !u!1 &817590480
 GameObject:
   m_ObjectHideFlags: 0
@@ -5782,6 +5916,7 @@ Transform:
   m_Children:
   - {fileID: 993776734}
   - {fileID: 2114651268}
+  - {fileID: 2005391886}
   m_Father: {fileID: 1486344153}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &916523697
@@ -5799,31 +5934,33 @@ MonoBehaviour:
   ambient: {fileID: 619394801}
   sun: {fileID: 993776735}
   lantern: {fileID: 2114651269}
+  reflection: {fileID: 2005391887}
+  reflected: 1.1
   lit:
   - {fileID: 1982317350}
   - {fileID: 1353640620}
   flicker: 0.06
   day:
-    ambient: {r: 0.9098039, g: 0.93333334, b: 0.98039216, a: 1}
-    ambientIntensity: 0.85
-    sun: {r: 1, g: 0.9411765, b: 0.8, a: 1}
-    sunIntensity: 0.75
-    sunPosition: {x: -4, y: 12}
+    ambient: {r: 0.8235294, g: 0.8627451, b: 0.9647059, a: 1}
+    ambientIntensity: 0.74
+    sun: {r: 1, g: 0.8862745, b: 0.627451, a: 1}
+    sunIntensity: 1.6
+    sunPosition: {x: -6, y: 9}
     lantern: 0
   dusk:
-    ambient: {r: 0.56078434, g: 0.49803922, b: 0.6901961, a: 1}
-    ambientIntensity: 0.45
-    sun: {r: 1, g: 0.5411765, b: 0.36078432, a: 1}
-    sunIntensity: 0.55
-    sunPosition: {x: 20, y: 5}
-    lantern: 2.6
-  night:
-    ambient: {r: 0.34509805, g: 0.4, b: 0.6901961, a: 1}
+    ambient: {r: 0.49803922, g: 0.4392157, b: 0.7058824, a: 1}
     ambientIntensity: 0.36
+    sun: {r: 1, g: 0.41568628, b: 0.23529412, a: 1}
+    sunIntensity: 1.3
+    sunPosition: {x: 19, y: 4.5}
+    lantern: 3.4
+  night:
+    ambient: {r: 0.29803923, g: 0.36078432, b: 0.72156864, a: 1}
+    ambientIntensity: 0.27
     sun: {r: 0.5254902, g: 0.65882355, b: 1, a: 1}
-    sunIntensity: 0.5
-    sunPosition: {x: 16, y: 12}
-    lantern: 2.6
+    sunIntensity: 1.15
+    sunPosition: {x: 17, y: 10}
+    lantern: 3.4
 --- !u!1 &933912939
 GameObject:
   m_ObjectHideFlags: 0
@@ -6067,7 +6204,7 @@ Transform:
   m_GameObject: {fileID: 993776733}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4, y: 12, z: 0}
+  m_LocalPosition: {x: -6, y: 9, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6093,8 +6230,8 @@ MonoBehaviour:
   m_SelectionSources:
     rid: 1633769384315977821
   m_FalloffIntensity: 0.2
-  m_Color: {r: 1, g: 0.9411765, b: 0.8, a: 1}
-  m_Intensity: 0.75
+  m_Color: {r: 1, g: 0.8862745, b: 0.627451, a: 1}
+  m_Intensity: 1.6
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
   m_ApplyToSortingLayers: 00000000i
@@ -6104,12 +6241,12 @@ MonoBehaviour:
   m_LightOrder: 0
   m_AlphaBlendOnOverlap: 0
   m_OverlapOperation: 0
-  m_NormalMapDistance: 7
+  m_NormalMapDistance: 1.2
   m_NormalMapQuality: 1
   m_UseNormalMap: 0
-  m_ShadowsEnabled: 1
-  m_ShadowIntensity: 0.75
-  m_ShadowSoftness: 0.3
+  m_ShadowsEnabled: 0
+  m_ShadowIntensity: 0.4
+  m_ShadowSoftness: 0.05
   m_ShadowSoftnessFalloffIntensity: 0.5
   m_ShadowVolumeIntensityEnabled: 0
   m_ShadowVolumeIntensity: 0.75
@@ -6118,8 +6255,8 @@ MonoBehaviour:
     serializedVersion: 0
     m_Bits: 1
   m_LocalBounds:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
+    m_Center: {x: 0, y: -0.00000011920929, z: 0}
+    m_Extent: {x: 0.9985302, y: 0.99853027, z: 0}
   m_PointLightInnerAngle: 360
   m_PointLightOuterAngle: 360
   m_PointLightInnerRadius: 0
@@ -6156,6 +6293,7 @@ GameObject:
   - component: {fileID: 1028240737}
   - component: {fileID: 1028240739}
   - component: {fileID: 1028240738}
+  - component: {fileID: 1028240740}
   m_Layer: 0
   m_Name: angler
   m_TagString: Untagged
@@ -6250,6 +6388,139 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1028240740
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1028240736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7db70e0ea77f5ac47a8f4565a9406397, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.ShadowCaster2D
+  m_ShadowGroup: 0
+  m_Priority: 12
+  m_ComponentVersion: 8
+  m_HasRenderer: 1
+  m_UseRendererSilhouette: 1
+  m_CastsShadows: 1
+  m_SelfShadows: 0
+  m_AlphaCutoff: 0.1
+  m_ApplyToSortingLayers: 00000000i
+  m_ShapePath:
+  - {x: 0.4375, y: 0.4375, z: 0}
+  - {x: 1.125, y: 0.4375, z: 0}
+  - {x: 1.125, y: 1.375, z: 0}
+  - {x: 0.4375, y: 1.375, z: 0}
+  m_ShapePathHash: 788892
+  m_ShadowShape2DComponent: {fileID: 1028240739}
+  m_ShadowShape2DProvider:
+    rid: 1633769384315977831
+  m_ShadowCastingSource: 1
+  m_ShadowMesh:
+    rid: 1633769384315977832
+  m_CastingOption: 1
+  m_PreviousTrimEdge: 0.06
+  m_PreviousGeneratorId: Unity.Legacy
+  m_PreviousFanSegments: 3
+  m_PreviousShadowCastingSource: 1
+  m_PreviousShadowShape2DSource: {fileID: 0}
+  m_PreviousShadowShape2DProviderHash: -646221079
+  m_SelectionSources:
+    rid: 1633769384315977833
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 1633769384315977831
+      type: {class: ShadowShape2DProvider_SpriteRenderer, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+    - rid: 1633769384315977832
+      type: {class: ShadowMesh2D, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Vertices:
+        - position: {x: 0.4375, y: 0.4375, z: 0}
+          tangent: {x: -1, y: 0, z: 1.125, w: 0.4375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 1.125, y: 0.4375, z: 0}
+          tangent: {x: -1, y: 0, z: 1.125, w: 1.375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 1.125, y: 1.375, z: 0}
+          tangent: {x: -1, y: 0, z: 0.4375, w: 1.375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.4375, y: 1.375, z: 0}
+          tangent: {x: -1, y: 0, z: 0.4375, w: 0.4375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.4375, y: 1.375, z: 0}
+          tangent: {x: 0, y: 0, z: 0.4375, w: 0.4375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.4375, y: 0.4375, z: 0}
+          tangent: {x: 0, y: 0, z: 0.4375, w: 1.375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.4375, y: 1.375, z: 0}
+          tangent: {x: 1, y: 0, z: 1.125, w: 1.375}
+          neighborNext: {x: 0.4375, y: 0.4375}
+        - position: {x: 0.4375, y: 1.375, z: 0}
+          tangent: {x: 3, y: 0, z: 1.125, w: 1.375}
+          neighborNext: {x: 0.4375, y: 0.4375}
+        - position: {x: 0.4375, y: 0.4375, z: 0}
+          tangent: {x: 0, y: 0, z: 1.125, w: 0.4375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 1.125, y: 0.4375, z: 0}
+          tangent: {x: 0, y: 0, z: 0.4375, w: 0.4375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.4375, y: 0.4375, z: 0}
+          tangent: {x: 1, y: 0, z: 0.4375, w: 1.375}
+          neighborNext: {x: 1.125, y: 0.4375}
+        - position: {x: 0.4375, y: 0.4375, z: 0}
+          tangent: {x: 3, y: 0, z: 0.4375, w: 1.375}
+          neighborNext: {x: 1.125, y: 0.4375}
+        - position: {x: 1.125, y: 0.4375, z: 0}
+          tangent: {x: 0, y: 0, z: 1.125, w: 1.375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 1.125, y: 1.375, z: 0}
+          tangent: {x: 0, y: 0, z: 1.125, w: 0.4375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 1.125, y: 0.4375, z: 0}
+          tangent: {x: 1, y: 0, z: 0.4375, w: 0.4375}
+          neighborNext: {x: 1.125, y: 1.375}
+        - position: {x: 1.125, y: 0.4375, z: 0}
+          tangent: {x: 3, y: 0, z: 0.4375, w: 0.4375}
+          neighborNext: {x: 1.125, y: 1.375}
+        - position: {x: 1.125, y: 1.375, z: 0}
+          tangent: {x: 0, y: 0, z: 0.4375, w: 1.375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.4375, y: 1.375, z: 0}
+          tangent: {x: 0, y: 0, z: 1.125, w: 1.375}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 1.125, y: 1.375, z: 0}
+          tangent: {x: 1, y: 0, z: 1.125, w: 0.4375}
+          neighborNext: {x: 0.4375, y: 1.375}
+        - position: {x: 1.125, y: 1.375, z: 0}
+          tangent: {x: 3, y: 0, z: 1.125, w: 0.4375}
+          neighborNext: {x: 0.4375, y: 1.375}
+        m_Indices: 030000000400000005000000050000000000000003000000000000000800000009000000090000000100000000000000010000000c0000000d0000000d0000000200000001000000020000001000000011000000110000000300000002000000030000000600000007000000000000000a0000000b000000010000000e0000000f000000020000001200000013000000i
+        m_IsTransformable: 1
+        m_LocalBounds:
+          m_Center: {x: 0.78125, y: 0.90625, z: 0}
+          m_Extent: {x: 0.34375, y: 0.46875, z: 0}
+        m_TrimEdge: 0.06
+        m_FlipX: 0
+        m_FlipY: 0
+        m_InitialTrim: 0.06
+        m_GeneratorId: Unity.Legacy
+        m_FanSegments: 3
+        m_GeneratorVersion: 1
+        m_GeometryPath: -1
+    - rid: 1633769384315977833
+      type: {class: Shadow2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_SelectedHashCode: 0
+        m_SelectedSource:
+          rid: -2
 --- !u!1 &1033858763
 GameObject:
   m_ObjectHideFlags: 0
@@ -10513,6 +10784,7 @@ GameObject:
   - component: {fileID: 1704597443}
   - component: {fileID: 1704597445}
   - component: {fileID: 1704597444}
+  - component: {fileID: 1704597446}
   m_Layer: 0
   m_Name: bucket
   m_TagString: Untagged
@@ -10607,6 +10879,139 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1704597446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1704597442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7db70e0ea77f5ac47a8f4565a9406397, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.ShadowCaster2D
+  m_ShadowGroup: 0
+  m_Priority: 11
+  m_ComponentVersion: 8
+  m_HasRenderer: 1
+  m_UseRendererSilhouette: 1
+  m_CastsShadows: 1
+  m_SelfShadows: 0
+  m_AlphaCutoff: 0.1
+  m_ApplyToSortingLayers: 00000000i
+  m_ShapePath:
+  - {x: 0.0625, y: 0, z: 0}
+  - {x: 0.5, y: 0, z: 0}
+  - {x: 0.5, y: 0.5, z: 0}
+  - {x: 0.0625, y: 0.5, z: 0}
+  m_ShapePathHash: 8144
+  m_ShadowShape2DComponent: {fileID: 1704597445}
+  m_ShadowShape2DProvider:
+    rid: 1633769384315977828
+  m_ShadowCastingSource: 1
+  m_ShadowMesh:
+    rid: 1633769384315977829
+  m_CastingOption: 1
+  m_PreviousTrimEdge: 0.02
+  m_PreviousGeneratorId: Unity.Legacy
+  m_PreviousFanSegments: 3
+  m_PreviousShadowCastingSource: 1
+  m_PreviousShadowShape2DSource: {fileID: 0}
+  m_PreviousShadowShape2DProviderHash: -646221079
+  m_SelectionSources:
+    rid: 1633769384315977830
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 1633769384315977828
+      type: {class: ShadowShape2DProvider_SpriteRenderer, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+    - rid: 1633769384315977829
+      type: {class: ShadowMesh2D, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Vertices:
+        - position: {x: 0.0625, y: 0, z: 0}
+          tangent: {x: -1, y: 0, z: 0.5, w: 0}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5, y: 0, z: 0}
+          tangent: {x: -1, y: 0, z: 0.5, w: 0.5}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5, y: 0.5, z: 0}
+          tangent: {x: -1, y: 0, z: 0.0625, w: 0.5}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.0625, y: 0.5, z: 0}
+          tangent: {x: -1, y: 0, z: 0.0625, w: 0}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.0625, y: 0.5, z: 0}
+          tangent: {x: 0, y: 0, z: 0.0625, w: 0}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.0625, y: 0, z: 0}
+          tangent: {x: 0, y: 0, z: 0.0625, w: 0.5}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.0625, y: 0.5, z: 0}
+          tangent: {x: 1, y: 0, z: 0.5, w: 0.5}
+          neighborNext: {x: 0.0625, y: 0}
+        - position: {x: 0.0625, y: 0.5, z: 0}
+          tangent: {x: 3, y: 0, z: 0.5, w: 0.5}
+          neighborNext: {x: 0.0625, y: 0}
+        - position: {x: 0.0625, y: 0, z: 0}
+          tangent: {x: 0, y: 0, z: 0.5, w: 0}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5, y: 0, z: 0}
+          tangent: {x: 0, y: 0, z: 0.0625, w: 0}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.0625, y: 0, z: 0}
+          tangent: {x: 1, y: 0, z: 0.0625, w: 0.5}
+          neighborNext: {x: 0.5, y: 0}
+        - position: {x: 0.0625, y: 0, z: 0}
+          tangent: {x: 3, y: 0, z: 0.0625, w: 0.5}
+          neighborNext: {x: 0.5, y: 0}
+        - position: {x: 0.5, y: 0, z: 0}
+          tangent: {x: 0, y: 0, z: 0.5, w: 0.5}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5, y: 0.5, z: 0}
+          tangent: {x: 0, y: 0, z: 0.5, w: 0}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5, y: 0, z: 0}
+          tangent: {x: 1, y: 0, z: 0.0625, w: 0}
+          neighborNext: {x: 0.5, y: 0.5}
+        - position: {x: 0.5, y: 0, z: 0}
+          tangent: {x: 3, y: 0, z: 0.0625, w: 0}
+          neighborNext: {x: 0.5, y: 0.5}
+        - position: {x: 0.5, y: 0.5, z: 0}
+          tangent: {x: 0, y: 0, z: 0.0625, w: 0.5}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.0625, y: 0.5, z: 0}
+          tangent: {x: 0, y: 0, z: 0.5, w: 0.5}
+          neighborNext: {x: 0, y: 0}
+        - position: {x: 0.5, y: 0.5, z: 0}
+          tangent: {x: 1, y: 0, z: 0.5, w: 0}
+          neighborNext: {x: 0.0625, y: 0.5}
+        - position: {x: 0.5, y: 0.5, z: 0}
+          tangent: {x: 3, y: 0, z: 0.5, w: 0}
+          neighborNext: {x: 0.0625, y: 0.5}
+        m_Indices: 030000000400000005000000050000000000000003000000000000000800000009000000090000000100000000000000010000000c0000000d0000000d0000000200000001000000020000001000000011000000110000000300000002000000030000000600000007000000000000000a0000000b000000010000000e0000000f000000020000001200000013000000i
+        m_IsTransformable: 1
+        m_LocalBounds:
+          m_Center: {x: 0.28125, y: 0.25, z: 0}
+          m_Extent: {x: 0.21875, y: 0.25, z: 0}
+        m_TrimEdge: 0.02
+        m_FlipX: 0
+        m_FlipY: 0
+        m_InitialTrim: 0.02
+        m_GeneratorId: Unity.Legacy
+        m_FanSegments: 3
+        m_GeneratorVersion: 1
+        m_GeometryPath: -1
+    - rid: 1633769384315977830
+      type: {class: Shadow2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_SelectedHashCode: 0
+        m_SelectedSource:
+          rid: -2
 --- !u!1 &1738287794
 GameObject:
   m_ObjectHideFlags: 0
@@ -12367,6 +12772,110 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1988118468}
   m_CullTransparentMesh: 1
+--- !u!1 &2005391885
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2005391886}
+  - component: {fileID: 2005391887}
+  m_Layer: 0
+  m_Name: Reflection
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &2005391886
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2005391885}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.625, y: 1.5, z: 0}
+  m_LocalScale: {x: 1.2, y: 0.2, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 916523696}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2005391887
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2005391885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.Light2D
+  m_ComponentVersion: 4
+  m_LightType: 3
+  m_BlendStyleIndex: 0
+  m_Light2DProvider:
+    rid: -2
+  m_SelectionSources:
+    rid: 1633769384315977824
+  m_FalloffIntensity: 0.6
+  m_Color: {r: 1, g: 0.3529412, b: 0.0627451, a: 1}
+  m_Intensity: 0
+  m_LightVolumeIntensity: 1
+  m_LightVolumeEnabled: 0
+  m_ApplyToSortingLayers: 00000000i
+  m_LightCookieSprite: {fileID: 0}
+  m_Material: {fileID: 0}
+  m_DeprecatedPointLightCookieSprite: {fileID: 0}
+  m_LightOrder: 0
+  m_AlphaBlendOnOverlap: 0
+  m_OverlapOperation: 0
+  m_NormalMapDistance: 3
+  m_NormalMapQuality: 2
+  m_UseNormalMap: 0
+  m_ShadowsEnabled: 0
+  m_ShadowIntensity: 0.75
+  m_ShadowSoftness: 0.3
+  m_ShadowSoftnessFalloffIntensity: 0.5
+  m_ShadowVolumeIntensityEnabled: 0
+  m_ShadowVolumeIntensity: 0.75
+  m_ShadowMaterial: {fileID: 0}
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_LocalBounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_PointLightInnerAngle: 360
+  m_PointLightOuterAngle: 360
+  m_PointLightInnerRadius: 0
+  m_PointLightOuterRadius: 1.7
+  m_ShapeLightParametricSides: 5
+  m_ShapeLightParametricAngleOffset: 0
+  m_ShapeLightParametricRadius: 1
+  m_ShapeLightFalloffSize: 0.5
+  m_ShapeLightFalloffOffset: {x: 0, y: 0}
+  m_ShapePath:
+  - {x: -0.5, y: -0.5, z: 0}
+  - {x: 0.5, y: -0.5, z: 0}
+  - {x: 0.5, y: 0.5, z: 0}
+  - {x: -0.5, y: 0.5, z: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 1633769384315977824
+      type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_SelectedHashCode: 3
+        m_SelectedSource:
+          rid: -2
 --- !u!1 &2007093759
 GameObject:
   m_ObjectHideFlags: 0
@@ -12959,12 +13468,12 @@ MonoBehaviour:
   m_LightOrder: 0
   m_AlphaBlendOnOverlap: 0
   m_OverlapOperation: 0
-  m_NormalMapDistance: 0.7
+  m_NormalMapDistance: 0.35
   m_NormalMapQuality: 1
   m_UseNormalMap: 0
   m_ShadowsEnabled: 1
-  m_ShadowIntensity: 0.75
-  m_ShadowSoftness: 0.3
+  m_ShadowIntensity: 0.65
+  m_ShadowSoftness: 0.08
   m_ShadowSoftnessFalloffIntensity: 0.5
   m_ShadowVolumeIntensityEnabled: 0
   m_ShadowVolumeIntensity: 0.75
@@ -12978,7 +13487,7 @@ MonoBehaviour:
   m_PointLightInnerAngle: 360
   m_PointLightOuterAngle: 360
   m_PointLightInnerRadius: 0
-  m_PointLightOuterRadius: 5.6
+  m_PointLightOuterRadius: 6.2
   m_ShapeLightParametricSides: 5
   m_ShapeLightParametricAngleOffset: 0
   m_ShapeLightParametricRadius: 1
