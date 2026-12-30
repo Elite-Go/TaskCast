@@ -15,12 +15,14 @@ public class GameEditor : Editor
     static readonly (string what, string hint, Type part, string path)[] Guide =
     {
         ("월드·물고기", "월드마다 물고기의 체력·가격·그림, 해금 가격", typeof(WorldData), "Assets/Data/Worlds"),
-        ("강화·낚싯대·보상", "단계별 수치와 값, 낚싯대 그림", typeof(GameData), "Assets/Data/GameData.asset"),
+        ("강화·낚싯대·보상", "단계별 수치와 값, 낚싯대 그림, 도감 테두리의 횟수", typeof(GameData), "Assets/Data/GameData.asset"),
         ("낚시꾼", "자세 그림, 낚싯대 자리", typeof(AnglerView), null),
         ("연못", "찌, 줄, 물고기 그림자, 물 튐, 말풍선", typeof(PondView), null),
         ("양동이 (선착장)", "담긴 양에 따른 그림", typeof(BucketView), null),
         ("싸움 HUD", "고리, 체력, 시간, 판정 글자, 튀는 피해 숫자, 포기 깃발", typeof(FightHud), null),
-        ("메뉴 단추", "단추와 열리는 창의 짝", typeof(MenuBar), null),
+        ("메뉴", "오른쪽 아래 단추, 펼쳐지는 항목과 창의 짝", typeof(MenuBar), null),
+        ("코인 숫자", "낚시터의 코인. 숫자가 차오르는 시간", typeof(CoinLabel), null),
+        ("코인 효과", "팔거나 납품할 때 퍼졌다 모이는 코인", typeof(CoinBurst), null),
         ("지도 창", "월드 칸의 자리, 올리고 고를 때의 효과", typeof(MapPopup), null),
         ("상점 창", "상품 목록의 배치", typeof(ShopPopup), null),
         ("의뢰 창", "의뢰 목록의 배치. 보상 배수는 강화·낚싯대·보상에", typeof(OrderPopup), null),

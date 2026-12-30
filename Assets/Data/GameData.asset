@@ -31,6 +31,19 @@ MonoBehaviour:
   orderReward: 2.5
   bigOrderReward: 3.5
   orderSwap: 0.2
+  medals:
+  - name: "\uB3D9"
+    count: 10
+    frame: {fileID: 21300000, guid: 946ed859c6f727b4e9ad39c14ce9335d, type: 3}
+  - name: "\uC740"
+    count: 25
+    frame: {fileID: 21300000, guid: ff21ed65748637d4f884f74bc3bc5cf0, type: 3}
+  - name: "\uAE08"
+    count: 40
+    frame: {fileID: 21300000, guid: 4cb969c9701abda44b4c0e10efd314c1, type: 3}
+  - name: "\uBB34\uC9C0\uAC1C"
+    count: 60
+    frame: {fileID: 21300000, guid: a5f80c1cd14e14047ae110b3217bb791, type: 3}
   upgrades:
   - name: "\uCC54\uC9C8 \uAC15\uD654"
     kind: 0

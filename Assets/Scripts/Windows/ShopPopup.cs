@@ -1,11 +1,9 @@
 using System;
 using UnityEngine;
-using UnityEngine.UI;
 
 /// 상점. 강화와 낚싯대의 목록은 GameData에 있고, 칸의 모양은 ShopCell 프리팹에 있다.
 public class ShopPopup : Popup
 {
-    [SerializeField] Text coins;
     [Tooltip("강화, 낚싯대")] [SerializeField] LabelButton[] tabs;
     [Tooltip("상품 칸이 들어가는 곳. 칸 크기와 간격은 Grid Layout Group에서 바꾼다")] [SerializeField] RectTransform list;
     [SerializeField] ShopCell cellPrefab;
@@ -23,7 +21,6 @@ public class ShopPopup : Popup
 
     protected override void Refresh()
     {
-        coins.text = $"{Save.coins:N0} 코인";
         for (int i = 0; i < tabs.Length; i++) tabs[i].Show(tabs[i].label.text, i == tab ? LabelButton.State.Selected : LabelButton.State.Normal);
         Ui.Clear(list);
         if (tab == 0)

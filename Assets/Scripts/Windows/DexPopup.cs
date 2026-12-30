@@ -15,6 +15,7 @@ public class DexPopup : Popup
     [SerializeField] Text hint;
     [SerializeField] GameObject record;
     [SerializeField] Text title, grade, size, count, first;
+    [Tooltip("등급 글자의 색. 일반, 고급, 희귀, 에픽, 전설 순서. 밝은 바탕에서 읽히게 등급 색보다 진하다")] [SerializeField] Color[] gradeText;
 
     readonly List<LabelButton> tabButtons = new();
     readonly List<DexCell> cells = new();
@@ -47,7 +48,8 @@ public class DexPopup : Popup
         for (int i = 0; i < cells.Count; i++)
         {
             var f = Data.worlds[world].fish[i];
-            cells[i].Show(f, Save.Record(f) != null, Data.gradeColor[(int)f.grade], f.id == picked);
+            var caught = Save.Record(f);
+            cells[i].Show(f, caught != null, Data.Medal(caught?.count ?? 0)?.frame, f.id == picked);
         }
 
         var fish = picked == null ? null : Data.Fish(picked);
@@ -58,6 +60,7 @@ public class DexPopup : Popup
         if (entry == null) return;
         title.text = fish.name;
         grade.text = fish.grade.ToString();
+        grade.color = gradeText[(int)fish.grade];
         size.text = $"최대 크기  {entry.maxCm:0.0} cm";
         count.text = $"잡은 수  {entry.count} 마리";
         first.text = $"첫 기록  {entry.first}";

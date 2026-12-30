@@ -20,7 +20,7 @@ public class BucketPopup : Popup
     public override void Bind(Session session)
     {
         base.Bind(session);
-        sell.OnClick(() => { Save.SellKept(Data, picked); picked = null; session.Commit(); });
+        sell.OnClick(() => session.SellKept(picked));
     }
 
     protected override void Opened() => picked = null;

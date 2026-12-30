@@ -26,6 +26,8 @@ public class Session
     public event Action<Phase> PhaseChanged;
     /// 저장할 내용(코인, 양동이, 강화, 월드, 설정)이 바뀌었다.
     public event Action Changed;
+    /// 물고기를 팔거나 납품해 코인을 벌었다. 번 양이 함께 온다.
+    public event Action<int> Earned;
 
     public Session(GameData data, string path, bool devMode)
     {
@@ -84,8 +86,17 @@ public class Session
 
     public void SellPending()
     {
+        int price = SaveData.Price(Data, Save.pending);
         Save.SellPending(Data);
+        Earned?.Invoke(price);
         Recast();
+    }
+
+    public void SellKept(Catch c)
+    {
+        Save.SellKept(Data, c);
+        Earned?.Invoke(SaveData.Price(Data, c));
+        Commit();
     }
 
     public void KeepPending()
@@ -95,7 +106,9 @@ public class Session
 
     public void Deliver(Order order)
     {
-        if (Save.Deliver(Data, order, Random)) Commit();
+        if (!Save.Deliver(Data, order, Random)) return;
+        Earned?.Invoke(order.reward);
+        Commit();
     }
 
     public void SwapOrder(Order order)

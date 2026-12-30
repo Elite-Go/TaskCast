@@ -34,9 +34,9 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 6959255548497654660}
   - {fileID: 3573823511936222270}
   - {fileID: 1507206972611926456}
-  - {fileID: 3934085137385544467}
   - {fileID: 5047039646726768410}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -141,7 +141,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DexCell
   slot: {fileID: 5239844358545206320}
   fish: {fileID: 148313538981851686}
-  frame: {fileID: 7589193168581574144}
+  medal: {fileID: 7788905610561670199}
   title: {fileID: 6986139211837591142}
   normal: {fileID: 21300000, guid: c78073996ece26d429f2e9ac0fcf5e12, type: 3}
   selected: {fileID: 21300000, guid: ec3c5a311fde4dc4ca6c4c8e00d6c5da, type: 3}
@@ -202,8 +202,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -1, y: -1}
+  m_SizeDelta: {x: 2, y: 2}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &3935687761766217368
 CanvasRenderer:
@@ -243,7 +243,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!1 &5438889923563417211
+--- !u!1 &6245997009262231869
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -251,23 +251,23 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3934085137385544467}
-  - component: {fileID: 2840051295335075899}
-  - component: {fileID: 7589193168581574144}
+  - component: {fileID: 6959255548497654660}
+  - component: {fileID: 1314601690194964374}
+  - component: {fileID: 7788905610561670199}
   m_Layer: 0
-  m_Name: grade
+  m_Name: medal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &3934085137385544467
+--- !u!224 &6959255548497654660
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5438889923563417211}
+  m_GameObject: {fileID: 6245997009262231869}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -277,40 +277,40 @@ RectTransform:
   m_Father: {fileID: 1443379231391407718}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 2, y: 26}
-  m_SizeDelta: {x: 3, y: 3}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
---- !u!222 &2840051295335075899
+--- !u!222 &1314601690194964374
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5438889923563417211}
+  m_GameObject: {fileID: 6245997009262231869}
   m_CullTransparentMesh: 1
---- !u!114 &7589193168581574144
+--- !u!114 &7788905610561670199
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5438889923563417211}
-  m_Enabled: 1
+  m_GameObject: {fileID: 6245997009262231869}
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.6039216, g: 0.5803922, b: 0.5254902, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 770eb1ab99c82cf4c903a87a3e0ab675, type: 3}
-  m_Type: 1
+  m_Sprite: {fileID: 21300000, guid: 946ed859c6f727b4e9ad39c14ce9335d, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4

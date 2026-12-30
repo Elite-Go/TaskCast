@@ -35,6 +35,15 @@ public class UpgradeDef
         prefix + values[level].ToString(format) + (level < Max ? "→" + values[level + 1].ToString(format) : "") + suffix;
 }
 
+/// 도감의 테두리. 같은 물고기를 count번 낚으면 씌워진다.
+[Serializable]
+public class MedalDef
+{
+    public string name;
+    public int count;
+    public Sprite frame;
+}
+
 /// 게임 전체의 목록과 수치. 물고기는 월드마다 WorldData에 있다.
 [CreateAssetMenu(menuName = "Task&Cast/Game Data")]
 public class GameData : ScriptableObject
@@ -56,6 +65,9 @@ public class GameData : ScriptableObject
     [Tooltip("크기 조건이 붙은 의뢰의 보상 배수")] public float bigOrderReward = 3.5f;
     [Tooltip("의뢰를 바꾸는 값. 보상에 대한 비율")] [Range(0, 1)] public float orderSwap = 0.2f;
 
+    [Header("도감")]
+    [Tooltip("적은 횟수부터 순서대로. 닿은 것 중 마지막 테두리가 보인다")] public MedalDef[] medals;
+
     [Header("상점")]
     public UpgradeDef[] upgrades;
     public ItemDef[] rods;
@@ -72,6 +84,8 @@ public class GameData : ScriptableObject
     public WorldData WorldOf(FishDef fish) => Array.Find(worlds, w => Array.IndexOf(w.fish, fish) >= 0);
     public ItemDef Rod(string id) => Array.Find(rods, r => r.id == id);
     public UpgradeDef Upgrade(UpgradeKind kind) => Array.Find(upgrades, u => u.kind == kind);
+    /// 이만큼 낚았을 때의 도감 테두리. 아직 없으면 null.
+    public MedalDef Medal(int count) => Array.FindLast(medals, m => count >= m.count);
     /// 지금 단계의 값.
     public float Value(UpgradeKind kind, SaveData save) => Upgrade(kind).values[save.Level(kind)];
 }

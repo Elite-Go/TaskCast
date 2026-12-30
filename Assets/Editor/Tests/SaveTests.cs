@@ -7,6 +7,29 @@ using UnityEngine;
 
 public class SaveTests
 {
+    [TestCase(9, null), TestCase(10, "medal_bronze"), TestCase(24, "medal_bronze"), TestCase(25, "medal_silver"), TestCase(39, "medal_silver"), TestCase(40, "medal_gold"), TestCase(59, "medal_gold"), TestCase(60, "medal_rainbow")]
+    public void 많이_낚을수록_도감_테두리가_좋아진다(int count, string frame) => Assert.AreEqual(frame, data.Medal(count)?.frame.name);
+
+    [Test]
+    public void 팔거나_납품할_때만_번_코인을_알린다()
+    {
+        var s = new Session(data, path, false);
+        int earned = 0;
+        s.Earned += n => earned += n;
+        s.Save.pending = new Catch { fish = "carp", cm = 50, quality = 2 };
+        s.SellPending();
+        s.Save.kept.Add(new Catch { fish = "carp", cm = 50 });
+        s.SellKept(s.Save.kept[0]);
+        var o = s.Save.orders[0];
+        for (int i = 0; i < o.count; i++) s.Save.kept.Add(new Catch { fish = o.fish, cm = 999 });
+        s.Deliver(o);
+        Assert.AreEqual(s.Save.coins, earned);
+        Assert.Greater(earned, o.reward);
+        int before = earned;
+        s.SwapOrder(s.Save.orders[0]);
+        Assert.AreEqual(before, earned);
+    }
+
     Order Wants(string id, int count, float minCm = 0)
     {
         var o = new Order { fish = id, count = count, minCm = minCm, reward = 500 };
@@ -363,6 +386,7 @@ public class SlotTests
             foreach (var f in w.fish) Assert.IsTrue(f.sprite && f.big, f.name);
         }
         foreach (var u in data.upgrades) Assert.IsTrue(u.icon, u.name);
+        foreach (var m in data.medals) Assert.IsTrue(m.frame, m.name);
         foreach (var r in data.rods) Assert.IsTrue(r.sprite && r.pulled && r.icon, r.name);
 
         var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/SampleScene.unity");

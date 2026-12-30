@@ -5,7 +5,6 @@ using UnityEngine.UI;
 /// 월드 지도. 칸을 고르면 아래에 설명이 나오고, 해금하거나 옮겨 갈 수 있다.
 public class MapPopup : Popup
 {
-    [SerializeField] Text coins;
     [Tooltip("월드 순서대로. 자리는 씬에서 옮기면 된다")] [SerializeField] MapNode[] nodes;
     [Header("아래쪽 설명")]
     [SerializeField] Text title;
@@ -30,7 +29,6 @@ public class MapPopup : Popup
 
     protected override void Refresh()
     {
-        coins.text = $"{Save.coins:N0} 코인";
         for (int i = 0; i < nodes.Length; i++)
         {
             nodes[i].gameObject.SetActive(i < Data.worlds.Length);
