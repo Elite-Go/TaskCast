@@ -22,7 +22,7 @@ public class DexEntry
 [Serializable]
 public class SaveData
 {
-    static readonly int[] QualityPercent = { 100, 125, 160 };
+    static readonly int[] QualityPercent = { 100, 140, 220 };
     public static readonly string[] QualityName = { "보통", "우수", "최상" };
 
     public int version;

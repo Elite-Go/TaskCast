@@ -42,6 +42,10 @@ public class GameData : ScriptableObject
     public float goodTime = 0.6f;
     public float perfectTime = 1;
 
+    [Header("품질: 낚을 때 정해지는 확률")]
+    [Tooltip("모두 완벽으로 맞혔을 때 최상이 나올 확률. 완벽이 절반이면 이 확률도 절반이다")] [Range(0, 1)] public float bestChance = 0.35f;
+    [Tooltip("우수가 나올 확률. 나머지는 보통이다")] [Range(0, 1)] public float goodChance = 0.45f;
+
     [Header("상점")]
     public UpgradeDef[] upgrades;
     public ItemDef[] rods;

@@ -54,6 +54,8 @@ public class FightHud : MonoBehaviour, IGameView
     void Show(Phase phase)
     {
         fight.gameObject.SetActive(phase == Phase.Fight);
+        giveUp.gameObject.SetActive(phase == Phase.Fight);
+        verdict.enabled = damage.enabled = false; // 싸움이 끝나면 앞의 판정 글자도 함께 사라진다
         if (phase == Phase.Escaped) Say("도망갔다", (float)Fishing.EscapeTime);
         if (phase != Phase.Fight) return;
         fishName.text = fishing.fish.name;
@@ -65,6 +67,7 @@ public class FightHud : MonoBehaviour, IGameView
 
     void OnJudged(Judge judge, int amount)
     {
+        if (fishing.hp == 0) return; // 마지막 타격은 바로 낚은 카드로 넘어간다
         bool hit = judge != Judge.Miss;
         hitStart = Time.time;
         shake = judge switch { Judge.Perfect => new Vector2(0, 2), Judge.Good => new Vector2(0, 1), _ => new Vector2(2, 0) };

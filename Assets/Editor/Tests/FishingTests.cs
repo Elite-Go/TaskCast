@@ -268,10 +268,13 @@ public class FishingTests
     {
         Assert.AreEqual(1, Fishing.Damage(1, false));
         Assert.AreEqual(52, Fishing.Damage(26, true));
-        Assert.AreEqual(2, Fishing.Quality(6, 10));
-        Assert.AreEqual(1, Fishing.Quality(3, 10));
-        Assert.AreEqual(1, Fishing.Quality(59, 100));
-        Assert.AreEqual(0, Fishing.Quality(29, 100));
+        float best = data.bestChance, good = data.goodChance;
+        Assert.AreEqual(2, Fishing.Quality(data, 1, best - 0.01f));
+        Assert.AreEqual(1, Fishing.Quality(data, 1, best + 0.01f));
+        Assert.AreEqual(1, Fishing.Quality(data, 1, best + good - 0.01f));
+        Assert.AreEqual(0, Fishing.Quality(data, 1, best + good + 0.01f));
+        Assert.AreEqual(1, Fishing.Quality(data, 0.5f, best - 0.01f), "완벽이 절반이면 최상도 절반");
+        Assert.AreEqual(1, Fishing.Quality(data, 0, 0), "완벽이 없으면 최상도 없다");
     }
 
     [Test]

@@ -61,10 +61,10 @@ public class SaveTests
     }
 
     [Test]
-    public void 판매가는_시안과_같다()
+    public void 판매가는_품질만큼_오른다()
     {
-        Assert.AreEqual(163, SaveData.Price(data, Fish("salmon", 1)));
-        Assert.AreEqual(832, SaveData.Price(data, Fish("goldkoi", 2)));
+        Assert.AreEqual(182, SaveData.Price(data, Fish("salmon", 1)));
+        Assert.AreEqual(1144, SaveData.Price(data, Fish("goldkoi", 2)));
     }
 
     [Test]

@@ -102,7 +102,7 @@ public class GameEditor : Editor
         Active(pond, !fight && !caught, "line");
         Active(pond, !caught, "bobber");
         Active(pond, false, "splashes");
-        Active(new SerializedObject(All<FightHud>()[0]), fight, "fight", "verdict", "damage");
+        Active(new SerializedObject(All<FightHud>()[0]), fight, "fight", "verdict", "damage", "giveUp");
         SetActive(All<CatchCard>()[0].gameObject, caught);
         ShowPopup(null);
 

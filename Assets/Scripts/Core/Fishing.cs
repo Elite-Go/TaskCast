@@ -174,13 +174,18 @@ public class Fishing
         {
             fish = fish.id,
             cm = (float)Math.Round(fish.minCm + (fish.maxCm - fish.minCm) * random(), 1),
-            quality = Quality(perfects, judged),
+            // 한 번도 치지 않고 낚으면(개발자 모드) 모두 완벽인 것으로 친다
+            quality = Quality(data, judged == 0 ? 1 : (float)perfects / judged, random()),
         };
         Landed?.Invoke();
     }
 
     public static int Damage(int power, bool perfect) => power * (perfect ? 2 : 1);
 
-    public static int Quality(int perfects, int judged) =>
-        perfects * 10 >= judged * 6 ? 2 : perfects * 10 >= judged * 3 ? 1 : 0;
+    /// 보통 0, 우수 1, 최상 2. perfect는 완벽으로 맞힌 비율, roll은 0에서 1까지의 난수.
+    public static int Quality(GameData data, float perfect, float roll)
+    {
+        float best = data.bestChance * perfect;
+        return roll < best ? 2 : roll < best + data.goodChance ? 1 : 0;
+    }
 }
