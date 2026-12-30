@@ -58,6 +58,8 @@ public class SaveData
     public int volume = 2;
     /// 입질 소리만 끈다.
     public bool biteMuted;
+    /// 전체 화면 영상 위에도 보인다.
+    public bool overFullscreen;
     /// 낚시터의 자리. 처음에는 오른쪽 끝.
     public int windowLeft = 1_000_000;
 
@@ -74,7 +76,7 @@ public class SaveData
     public void Reset(GameData d)
     {
         var fresh = New(d);
-        (fresh.scale, fresh.volume, fresh.biteMuted, fresh.windowLeft) = (scale, volume, biteMuted, windowLeft);
+        (fresh.scale, fresh.volume, fresh.biteMuted, fresh.overFullscreen, fresh.windowLeft) = (scale, volume, biteMuted, overFullscreen, windowLeft);
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(fresh), this);
     }
 

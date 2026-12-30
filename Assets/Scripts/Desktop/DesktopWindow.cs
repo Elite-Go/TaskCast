@@ -13,7 +13,8 @@ public static class DesktopWindow
     const uint SWP_NOACTIVATE = 0x10, SWP_FRAMECHANGED = 0x20;
 
     static IntPtr hwnd;
-    static bool through, hidden;
+    static bool through, hidden, covered;
+    static int state;
     static float nextFullscreenCheck;
     static uint reframe;
 
@@ -50,29 +51,34 @@ public static class DesktopWindow
         reframe = SWP_FRAMECHANGED;
     }
 
-    /// x가 있는 모니터를 덮는다.
-    public static void Follow(int x)
+    /// x가 있는 모니터를 덮는다. overFullscreen이면 영상 같은 전체 화면 위에도 남는다.
+    public static void Follow(int x, bool overFullscreen)
     {
         if (Time.unscaledTime >= nextFullscreenCheck)
         {
             nextFullscreenCheck = Time.unscaledTime + 0.5f;
-            SHQueryUserNotificationState(out int state);
-            bool fullscreen = state >= 2 && state <= 4;
-            if (fullscreen != hidden) ShowWindow(hwnd, (hidden = fullscreen) ? 0 : 8);
+            SHQueryUserNotificationState(out state);
+            // 2 테두리 없는 전체 화면(브라우저 영상 등), 3 독점 전체 화면, 4 발표 모드
+            bool hide = state >= (overFullscreen ? 3 : 2) && state <= 4;
+            if (hide != hidden) ShowWindow(hwnd, (hidden = hide) ? 0 : 8);
         }
         if (IsIconic(hwnd)) return;
         GetWindowRect(hwnd, out var now);
         var info = new MonitorInfo { size = Marshal.SizeOf<MonitorInfo>() };
         GetMonitorInfo(MonitorFromPoint(new Point { x = x, y = (now.t + now.b) / 2 }, 2), ref info);
-        var work = info.work;
+        // 전체 화면 앱이 작업 표시줄을 가린 동안에는 화면 맨 아래까지 쓴다.
+        bool wasCovered = covered;
+        covered = overFullscreen && state == 2 && GetWindowRect(GetForegroundWindow(), out var front)
+            && front.l <= info.monitor.l && front.t <= info.monitor.t && front.r >= info.monitor.r && front.b >= info.monitor.b;
+        var work = covered ? info.monitor : info.work;
         work.t++; // 모니터와 똑같은 크기면 전체 화면 앱으로 오인된다
         Area = new RectInt(work.l, work.t, work.Width, work.Height);
         // 자동 숨김 작업 표시줄은 작업 영역에 반영되지 않으므로 실제 위치를 본다. 창은 그대로 두고 낚시터만 올린다.
         bool tray = GetWindowRect(FindWindow("Shell_TrayWnd", null), out var bar) && bar.Width > bar.Height
-            && bar.l < work.r && bar.r > work.l && bar.t > work.b - work.Height / 2;
+            && bar.l < work.r && bar.r > work.l && bar.t > work.b - work.Height / 2 && !covered;
         Lift = tray ? Mathf.Max(0, work.b - bar.t) : 0;
         bool topmost = ((long)GetWindowLongPtr(hwnd, GWL_EXSTYLE) & EX_TOPMOST) != 0;
-        if (reframe != 0 || !topmost || now.l != work.l || now.t != work.t || now.Width != work.Width || now.Height != work.Height)
+        if (reframe != 0 || !topmost || covered && !wasCovered || now.l != work.l || now.t != work.t || now.Width != work.Width || now.Height != work.Height)
             SetWindowPos(hwnd, (IntPtr)(-1), work.l, work.t, work.Width, work.Height, SWP_NOACTIVATE | reframe);
         reframe = 0;
     }
@@ -112,6 +118,7 @@ public static class DesktopWindow
     [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h, uint key, byte alpha, uint flags);
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hh, uint flags);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect4 r);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern bool GetCursorPos(out Point p);
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
@@ -125,7 +132,7 @@ public static class DesktopWindow
     public static int Lift => 0;
     public static int ScreenCursorX => (int)Cursor().x;
     public static void Open() { }
-    public static void Follow(int x) { }
+    public static void Follow(int x, bool overFullscreen) { }
     public static void Minimize() { }
     public static void SetClickThrough(bool on) { }
     public static Vector2 Cursor() => UnityEngine.InputSystem.Mouse.current?.position.ReadValue() ?? Vector2.zero;

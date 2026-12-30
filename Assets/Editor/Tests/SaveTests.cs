@@ -102,6 +102,7 @@ public class SaveTests
         Assert.AreEqual(88, first.coins);
         Assert.AreEqual(1, first.kept.Count);
         Assert.IsFalse(first.biteMuted);
+        Assert.IsFalse(first.overFullscreen);
         Assert.AreEqual(data.orderCount, first.orders.Count);
         Assert.AreEqual(JsonUtility.ToJson(first), JsonUtility.ToJson(new Session(data, path, false).Save));
     }
@@ -331,10 +332,10 @@ public class SaveTests
         save.Land(Fish("carp"), DateTime.Today);
         save.KeepPending(data);
         save.Land(Fish("eel"), DateTime.Today);
-        (save.scale, save.volume, save.biteMuted, save.windowLeft) = (3, 1, true, 77);
+        (save.scale, save.volume, save.biteMuted, save.overFullscreen, save.windowLeft) = (3, 1, true, true, 77);
         save.Reset(data);
         var want = SaveData.New(data);
-        (want.scale, want.volume, want.biteMuted, want.windowLeft) = (3, 1, true, 77);
+        (want.scale, want.volume, want.biteMuted, want.overFullscreen, want.windowLeft) = (3, 1, true, true, 77);
         Assert.AreEqual(JsonUtility.ToJson(want), JsonUtility.ToJson(save));
         Assert.IsFalse(save.HasPending);
     }

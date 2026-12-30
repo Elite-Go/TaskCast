@@ -43,7 +43,7 @@ public class ScreenLayout : MonoBehaviour, IGameView
 
     public void MoveTo(int left)
     {
-        DesktopWindow.Follow(left + PondWidth * Zoom / 2);
+        DesktopWindow.Follow(left + PondWidth * Zoom / 2, session.Save.overFullscreen);
         var area = DesktopWindow.Area;
         PondLeft = Mathf.Clamp(left, area.xMin, Mathf.Max(area.xMin, area.xMax - PondWidth * Zoom));
         session.Save.windowLeft = PondLeft - SavedMargin * Zoom;
