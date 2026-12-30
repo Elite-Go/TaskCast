@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEngine;
 
 /// 진행 중인 게임. 데이터, 저장, 낚시 규칙을 묶고 바뀐 것을 신호로 알린다. 화면이 어떻게 생겼는지는 모른다.
@@ -13,7 +14,12 @@ public class Session
     public readonly Fishing Fishing;
     public readonly bool DevMode;
 
+    /// 저장하지 못했을 때 다시 해 보는 간격(초).
+    const double RetryTime = 2;
+
     readonly string path;
+    /// 저장하지 못한 내용이 있으면 다시 저장할 시각.
+    double? retryAt;
     Phase shown = (Phase)(-1);
 
     /// 낚시 단계가 바뀌었다. 시작할 때도 한 번 온다.
@@ -42,6 +48,7 @@ public class Session
 
     public void Tick()
     {
+        if (Now >= retryAt) Write();
         Fishing.Tick(Now);
         if (shown == Fishing.phase) return;
         shown = Fishing.phase;
@@ -57,7 +64,20 @@ public class Session
         Changed?.Invoke();
     }
 
-    public void Write() => Save.Write(path);
+    /// 백신이나 백업 프로그램이 파일을 잠깐 잡고 있어도 게임은 멈추지 않고, 조금 뒤에 다시 저장한다.
+    public void Write()
+    {
+        try
+        {
+            Save.Write(path);
+            retryAt = null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            retryAt = Now + RetryTime;
+            Debug.LogWarning($"저장하지 못해 {RetryTime}초 뒤에 다시 합니다: {e.Message}");
+        }
+    }
 
     public void SellPending()
     {

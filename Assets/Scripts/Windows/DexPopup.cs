@@ -28,7 +28,7 @@ public class DexPopup : Popup
         {
             int n = i;
             tabButtons.Add(Instantiate(tabPrefab, tabs));
-            tabButtons[i].OnClick(() => { world = n; picked = null; Refresh(); });
+            tabButtons[i].OnClick(() => { world = n; Refresh(); });
         }
     }
 
@@ -67,6 +67,7 @@ public class DexPopup : Popup
     void BuildCells()
     {
         shown = world;
+        picked = null; // 다른 월드에서 고른 물고기의 기록이 남지 않게 한다
         Ui.Clear(list);
         cells.Clear();
         foreach (var f in Data.worlds[world].fish)

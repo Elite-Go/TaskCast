@@ -7,6 +7,21 @@ using UnityEngine;
 
 public class SaveTests
 {
+    [Test]
+    public void 저장_파일이_잠겨도_멈추지_않고_풀리면_저장된다()
+    {
+        var session = new Session(data, path, false);
+        session.Commit();
+        int notified = 0;
+        session.Changed += () => notified++;
+        session.Save.coins = 77;
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None)) session.Commit();
+        Assert.AreEqual(1, notified, "화면에는 바로 알린다");
+        Assert.AreEqual(0, SaveData.Load(path, data).coins);
+        session.Commit();
+        Assert.AreEqual(77, SaveData.Load(path, data).coins);
+    }
+
     GameData data;
     SaveData save;
     string dir, path;
