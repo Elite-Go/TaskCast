@@ -9587,7 +9587,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game
   data: {fileID: 11400000, guid: f7cd32f26f389dc4dab39e89aca69afe, type: 2}
-  devModeInBuild: 0
+  devModeInBuild: 1
 --- !u!4 &1167955380
 Transform:
   m_ObjectHideFlags: 0
