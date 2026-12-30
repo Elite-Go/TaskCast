@@ -2,6 +2,8 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 /// 게임의 시작점. 저장을 읽어 Session을 만들고 씬의 부품(IGameView)에 나눠 준다.
 /// 화면이나 소리를 바꾸려면 이 코드가 아니라 각 부품을 고친다. 어디에 있는지는 이 컴포넌트의 인스펙터에 나온다.
@@ -23,5 +25,11 @@ public class Game : MonoBehaviour
         foreach (var view in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include).OfType<IGameView>()) view.Bind(Session);
     }
 
-    void Update() => Session.Tick();
+    void Update()
+    {
+        Session.Tick();
+        // 바늘이 돌거나 무언가를 끌 때만 60번 그리고, 나머지는 절반만 그려 GPU를 아낀다. 입력과 판정은 늘 60번 처리한다.
+        bool smooth = Session.Fishing.phase == Phase.Fight || Mouse.current?.leftButton.isPressed == true;
+        OnDemandRendering.renderFrameInterval = smooth ? 1 : 2;
+    }
 }
