@@ -20,8 +20,6 @@ public abstract class Popup : MonoBehaviour, IGameView
         gameObject.SetActive(false);
         close.onClick.AddListener(Toggle);
         session.Changed += RefreshIfOpen;
-        // 싸움이 시작되면 고리를 가리지 않게 닫는다
-        session.PhaseChanged += phase => { if (phase == Phase.Fight) gameObject.SetActive(false); };
     }
 
     public void Toggle()
