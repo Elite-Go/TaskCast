@@ -10,7 +10,8 @@ public class CoinBurst : MonoBehaviour, IGameView
     [Tooltip("코인이 모이는 곳")] [SerializeField] RectTransform target;
     [Tooltip("가장 많이 날아가는 수. 적게 벌면 적게 날아간다")] [SerializeField] int most = 16;
     [Tooltip("퍼지는 거리 (그림 픽셀)")] [SerializeField] float spread = 24;
-    [Tooltip("퍼지는 시간과 모이는 시간(초)")] [SerializeField] float spreadTime = 0.3f, gatherTime = 0.4f;
+    [Tooltip("첫 코인이 닿는 시간(초)")] [SerializeField] float flyTime = 0.42f;
+    [Tooltip("다음 코인이 늦게 닿는 간격(초)")] [SerializeField] float gap = 0.012f;
 
     public void Bind(Session session)
     {
@@ -22,21 +23,22 @@ public class CoinBurst : MonoBehaviour, IGameView
     {
         var from = DesktopWindow.Cursor();
         int count = Mathf.Min(most, 5 + amount / 20);
-        for (int i = 0; i < count; i++) StartCoroutine(Fly(from, i * 0.02f));
+        for (int i = 0; i < count; i++) StartCoroutine(Fly(from, flyTime + i * gap));
     }
 
-    IEnumerator Fly(Vector2 from, float delay)
+    /// 빠르게 튀어 나가다가 멈추지 않고 휘어지며 빨려 들어간다.
+    IEnumerator Fly(Vector2 from, float duration)
     {
         var t = Instantiate(coin, transform).rectTransform;
         t.gameObject.SetActive(true);
-        float zoom = t.lossyScale.x, start = Time.unscaledTime, time;
-        var far = from + Random.insideUnitCircle.normalized * (Random.Range(0.35f, 1) * spread * zoom);
-        while ((time = Time.unscaledTime - start) < spreadTime + delay + gatherTime)
+        float start = Time.unscaledTime, u;
+        var burst = Random.insideUnitCircle.normalized * (Random.Range(0.35f, 1) * spread * t.lossyScale.x);
+        while ((u = (Time.unscaledTime - start) / duration) < 1)
         {
             OnDemandRendering.renderFrameInterval = 1; // 나는 동안은 60번 그린다
-            float a = 1 - Mathf.Clamp01(time / spreadTime), b = Mathf.Clamp01((time - spreadTime - delay) / gatherTime);
-            var p = Vector2.Lerp(Vector2.Lerp(from, far, 1 - a * a), target.TransformPoint(target.rect.center), b * b);
-            t.position = new Vector2(Mathf.Round(p.x / zoom), Mathf.Round(p.y / zoom)) * zoom;
+            float left = 1 - u;
+            var p = Vector2.Lerp(from + burst * (1 - left * left * left), target.TransformPoint(target.rect.center), u * u * u);
+            t.position = new Vector2(Mathf.Round(p.x), Mathf.Round(p.y));
             yield return null;
         }
         Destroy(t.gameObject);

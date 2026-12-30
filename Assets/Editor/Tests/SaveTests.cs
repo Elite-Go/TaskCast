@@ -354,6 +354,16 @@ public class SaveTests
 /// 인스펙터의 칸을 비워 두면 재생 중에야 드러나므로 미리 찾는다.
 public class WindowTests
 {
+    [TestCase(0, "0")]
+    [TestCase(999, "999")]
+    [TestCase(1000, "1K")]
+    [TestCase(1599, "1.5K")]
+    [TestCase(117357, "117.3K")]
+    [TestCase(999999, "999.9K")]
+    [TestCase(1000000, "1M")]
+    [TestCase(int.MaxValue, "2147.4M")]
+    public void 코인은_단위로_줄여_쓰고_버림한다(int coins, string want) => Assert.AreEqual(want, Ui.Coins(coins));
+
     static readonly Rect Other = new(100, 100, 200, 150);
 
     [TestCase(304, 120, 300, 120, TestName = "오른쪽에 나란히")]
@@ -396,7 +406,7 @@ public class SlotTests
             foreach (var part in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MonoBehaviour>(true)))
             {
                 Assert.IsNotNull(part, "스크립트를 찾을 수 없는 컴포넌트");
-                if (part is not (IGameView or Game or Window or SelectEffect or MapNode or Flipbook)) continue;
+                if (part is not (IGameView or Game or Window or SelectEffect or MapNode or MapScroll or Flipbook)) continue;
                 var p = new SerializedObject(part).GetIterator();
                 while (p.NextVisible(true))
                     if (p.propertyType == SerializedPropertyType.ObjectReference)

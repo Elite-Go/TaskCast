@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class MapPopup : Popup
 {
     [Tooltip("월드 순서대로. 자리는 씬에서 옮기면 된다")] [SerializeField] MapNode[] nodes;
+    [SerializeField] MapScroll scroll;
     [Header("아래쪽 설명")]
     [SerializeField] Text title;
     [SerializeField] Text description, progress;
@@ -19,13 +20,22 @@ public class MapPopup : Popup
         for (int i = 0; i < nodes.Length; i++)
         {
             int n = i;
-            nodes[i].OnClick(() => { picked = n; Refresh(); });
+            nodes[i].OnClick(() =>
+            {
+                picked = n;
+                scroll.Center((RectTransform)nodes[n].transform, false);
+                Refresh();
+            });
         }
         action.OnClick(Act);
         session.PhaseChanged += _ => RefreshIfOpen();
     }
 
-    protected override void Opened() => picked = Save.world;
+    protected override void Opened()
+    {
+        picked = Save.world;
+        scroll.Center((RectTransform)nodes[picked].transform, true);
+    }
 
     protected override void Refresh()
     {
@@ -41,7 +51,7 @@ public class MapPopup : Popup
         progress.text = open ? $"발견 {w.fish.Count(f => Save.Record(f) != null)}/{w.fish.Length}" : $"물고기 {w.fish.Length}종";
         if (picked == Save.world) action.Show("현재 위치", false);
         else if (open) action.Show(session.CanTravel ? "이동" : "낚시 중", session.CanTravel);
-        else action.Show($"해금 {w.price:N0}", picked == Save.unlocked + 1 && Save.coins >= w.price);
+        else action.Show($"해금 {Ui.Coins(w.price)}", picked == Save.unlocked + 1 && Save.coins >= w.price);
     }
 
     void Act()

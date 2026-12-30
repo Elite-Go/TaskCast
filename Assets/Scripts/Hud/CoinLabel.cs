@@ -5,8 +5,8 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Text))]
 public class CoinLabel : MonoBehaviour, IGameView
 {
-    [Tooltip("늘어난 뒤 숫자가 차오르기 시작할 때까지(초)")] [SerializeField] float wait = 0.6f;
-    [Tooltip("숫자가 차오르는 시간(초)")] [SerializeField] float rollTime = 0.4f;
+    [Tooltip("늘어난 뒤 숫자가 차오르기 시작할 때까지(초)")] [SerializeField] float wait = 0.35f;
+    [Tooltip("숫자가 차오르는 시간(초)")] [SerializeField] float rollTime = 0.25f;
 
     SaveData save;
     int shown, from, target;
@@ -29,6 +29,6 @@ public class CoinLabel : MonoBehaviour, IGameView
     void Show(int coins)
     {
         shown = coins;
-        GetComponent<Text>().text = coins.ToString("N0");
+        GetComponent<Text>().text = Ui.Coins(coins);
     }
 }

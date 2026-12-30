@@ -41,7 +41,7 @@ public class ShopPopup : Popup
 
     /// price가 음수면 더 살 수 없는 항목.
     void Sale(Sprite icon, string name, string detail, int price, Action buy) =>
-        Cell(icon, name, detail, price < 0 ? "최대" : $"{price:N0}", price >= 0 && Save.coins >= price, buy);
+        Cell(icon, name, detail, price < 0 ? "최대" : Ui.Coins(price), price >= 0 && Save.coins >= price, buy);
 
     void Cell(Sprite icon, string name, string detail, string button, bool enabled, Action act) =>
         Instantiate(cellPrefab, list).Show(icon, name, detail, button, enabled, () => { act(); session.Commit(); });

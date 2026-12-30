@@ -1,3 +1,4 @@
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,6 +8,14 @@ public static class Ui
     public static void Clear(Transform t)
     {
         foreach (Transform c in t) Object.Destroy(c.gameObject);
+    }
+
+    /// 코인을 1.5K, 12K, 1.2M처럼 줄여 쓴다. 가진 것보다 많아 보이지 않게 버림한다.
+    public static string Coins(int n)
+    {
+        string unit = n >= 1_000_000 ? "M" : n >= 1000 ? "K" : "";
+        int tenth = unit == "M" ? 100_000 : 100;
+        return unit == "" ? n.ToString() : (n / tenth / 10m).ToString("0.#", CultureInfo.InvariantCulture) + unit;
     }
 
     /// 그림을 원래 크기로 바꿔 끼운다. 가운데를 기준으로 하되 모서리를 정수 픽셀에 맞춘다.

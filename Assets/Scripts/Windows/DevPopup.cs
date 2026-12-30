@@ -20,7 +20,7 @@ public class DevPopup : Popup
     {
         Ui.Clear(list);
         var fishing = session.Fishing;
-        Add("코인 +10,000", () => Save.coins += 10_000);
+        Add("코인 +10K", () => Save.coins += 10_000);
         Add("모든 월드 해금", () => Save.unlocked = Data.worlds.Length - 1);
         Add("강화 모두 최대", () => SetUpgrades(u => u.Max));
         Add("강화 모두 처음", () => SetUpgrades(_ => 0));

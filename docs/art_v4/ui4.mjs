@@ -52,11 +52,18 @@ make('bite',11,15,c=>{c.rr(0,0,11,12,K.ink,2);c.rr(1,1,9,10,K.cream,1);for(let k
 // ---- 월드 지도
 const h2=(x,y,s)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(s,1274126177)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
 hud('hud_map',['.#rr..','.#rrr.','.#rr..','.#....','.#....','###...'],M);
-const PATH=[[30,60],[78,38],[128,62],[178,36]]; // 월드 칸의 가운데. 씬의 칸 자리와 같다
-make('map_back',208,96,c=>{c.rr(0,0,208,96,K.ink,2);c.rr(1,1,206,94,0x2b5c86,1);for(let y=2;y<94;y++)for(let x=2;x<206;x++)if(Math.min(x-1,206-x,y-1,94-y)<4+Math.sin(x*.3+y*.4)*1.5)c.px(x,y,0x24507a);
- for(let q=0;q<9;q++)for(let p=0;p<11;p++)if(h2(p,q,4)>.45){const x=8+p*18+Math.round(h2(p,q,5)*10),y=8+q*10+Math.round(h2(p,q,6)*4);for(const[a,b]of[[0,1],[1,0],[2,0],[3,1],[4,1],[5,0],[6,0],[7,1]])c.px(x+a,y+b,0x4583a8)}
- for(let i=0;i<3;i++){const[a,b]=PATH[i],[p,q]=PATH[i+1];for(let k=0;k<=9;k++){const t=k/9,x=a+(p-a)*t,y=b+(q-b)*t+Math.sin(t*Math.PI)*(i%2?7:-7);c.rect(Math.round(x)-1,Math.round(y)-1,2,2,K.cream);c.px(Math.round(x)-1,Math.round(y)+1,0x1d4268);c.px(Math.round(x),Math.round(y)+1,0x1d4268)}}
- const X=190,Y=78;c.rr(X-9,Y-9,19,19,0x1d4268,6);for(let k=0;k<7;k++){c.px(X,Y-k,k>4?K.red:K.cream);c.px(X,Y+k,K.cream2);c.px(X-k,Y,K.cream2);c.px(X+k,Y,K.cream2)}for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1],[2,2],[-2,2],[2,-2],[-2,-2]])c.px(X+a,Y+b,K.cream3)});
+const PATH=[[34,59],[94,37],[154,61],[214,35],[274,59]],SW=312,SH=94; // 월드 칸의 가운데. 씬의 칸 자리와 같다. 마지막은 준비 중인 섬
+make('map_back',208,96,c=>{c.rr(0,0,208,96,K.ink,2);c.rr(1,1,206,94,0x24507a,1)});
+// 테두리 안에서 좌우로 움직이는 바다
+make('map_sea',SW,SH,c=>{c.rect(0,0,SW,SH,0x2b5c86);for(let y=0;y<SH;y++)for(let x=0;x<SW;x++)if(Math.min(x,SW-1-x,y,SH-1-y)<4+Math.sin(x*.3+y*.4)*1.5)c.px(x,y,0x24507a);
+ for(let q=0;q<9;q++)for(let p=0;p<17;p++)if(h2(p,q,4)>.45){const x=8+p*18+Math.round(h2(p,q,5)*10),y=8+q*10+Math.round(h2(p,q,6)*4);for(const[a,b]of[[0,1],[1,0],[2,0],[3,1],[4,1],[5,0],[6,0],[7,1]])c.px(x+a,y+b,0x4583a8)}
+ for(let i=0;i<4;i++){const[a,b]=PATH[i],[p,q]=PATH[i+1];for(let k=0;k<=9;k++){const t=k/9,x=a+(p-a)*t,y=b+(q-b)*t+Math.sin(t*Math.PI)*(i%2?7:-7);c.rect(Math.round(x)-1,Math.round(y)-1,2,2,i<3?K.cream:0x7fa6bd);c.px(Math.round(x)-1,Math.round(y)+1,0x1d4268);c.px(Math.round(x),Math.round(y)+1,0x1d4268)}}
+ const X=228,Y=80;c.rr(X-9,Y-9,19,19,0x1d4268,6);for(let k=0;k<7;k++){c.px(X,Y-k,k>4?K.red:K.cream);c.px(X,Y+k,K.cream2);c.px(X-k,Y,K.cream2);c.px(X+k,Y,K.cream2)}for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1],[2,2],[-2,2],[2,-2],[-2,-2]])c.px(X+a,Y+b,K.cream3)});
+// 준비 중인 섬: 안개에 싸인 그림자와 물음표
+make('map_soon',38,30,c=>{const E=(x,y,a,b,f)=>{for(let j=Math.floor(y-b);j<=y+b;j++)for(let i=Math.floor(x-a);i<=x+a;i++)if(((i-x)/a)**2+((j-y)/b)**2<1)c.px(i,j,typeof f==='function'?f(i,j):f)};
+ E(18.5,21,17,6,0x3f7398);E(18.5,17,12,8,0x35506f);E(14,11,5,7,0x35506f);E(24,13,5,5,0x35506f);
+ for(const[x,y,a,b]of[[8,21,7,3.6],[29,21,8,3.8],[19,23,10,3.6],[30,15,5,2.4],[6,15,4,2]]){E(x,y+1,a,b,0x8fabc4);E(x,y,a,b,0xc3d3e2);E(x-1,y-1,a*.6,b*.5,0xe6eef5)}
+ const Q=['.###.','##.##','...##','..##.','..##.','.....','..##.'];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])c.art(16+a,8+b,Q,{'#':0x1f3350});c.art(16,8,Q,{'#':K.goldL})});
 /** 섬 그림: 물결 테두리 위에 땅을 얹는다. 외곽선 그림은 바깥으로 1px 넓힌 흰 실루엣이다 */
 const island=(n,land,top,deco)=>{const c=new C(38,30),cx=18.5;for(let y=17;y<28;y++)for(let x=1;x<37;x++){const a=(x-cx)/17.5,b=(y-21)/6;if(a*a+b*b<1)c.px(x,y,b>.55||(x+y)%7===0?0x8fd0dc:0x5fb0cc)}
  for(let y=12;y<27;y++)for(let x=3;x<35;x++){const a=(x-cx)/14.5,b=(y-19)/5.4,d=a*a+b*b;if(d<1)c.px(x,y,b>.35?land[b>.7?0:1]:top[h2(x>>1,y,n)>.7?1:b<-.5?2:0])}deco(c);

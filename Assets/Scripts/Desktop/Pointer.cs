@@ -41,6 +41,8 @@ public class Pointer : MonoBehaviour
         data.pointerCurrentRaycast = hits.Count > 0 ? hits[0] : default;
 
         Hover(top);
+        data.scrollDelta = Mouse.current?.scroll.ReadValue() ?? Vector2.zero;
+        if (top && data.scrollDelta.y != 0) ExecuteEvents.ExecuteHierarchy(top, data, ExecuteEvents.scrollHandler);
         // 놓기보다 먼저 처리해야 마지막 이동이 빠지지 않는다.
         if (dragged && data.delta != Vector2.zero) ExecuteEvents.Execute(dragged, data, ExecuteEvents.dragHandler);
         while (edges.TryDequeue(out var e))
@@ -82,7 +84,9 @@ public class Pointer : MonoBehaviour
         {
             ExecuteEvents.ExecuteHierarchy(pressed, data, ExecuteEvents.pointerUpHandler);
             var click = ExecuteEvents.GetEventHandler<IPointerClickHandler>(pressed);
-            if (click && top && click == ExecuteEvents.GetEventHandler<IPointerClickHandler>(top))
+            // 끌고 나서 놓은 것은 클릭이 아니다. 지도의 섬은 마우스를 따라 움직여 늘 그 위에서 놓인다
+            bool moved = dragged && (data.position - data.pressPosition).magnitude > EventSystem.current.pixelDragThreshold;
+            if (!moved && click && top && click == ExecuteEvents.GetEventHandler<IPointerClickHandler>(top))
                 ExecuteEvents.Execute(click, data, ExecuteEvents.pointerClickHandler);
         }
         if (dragged) ExecuteEvents.Execute(dragged, data, ExecuteEvents.endDragHandler);

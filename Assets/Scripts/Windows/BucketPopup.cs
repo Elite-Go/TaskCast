@@ -44,6 +44,6 @@ public class BucketPopup : Popup
         grade.text = f.grade.ToString();
         gradeBadge.color = Data.gradeColor[(int)f.grade];
         stats.text = $"{picked.cm:0.0} cm  {SaveData.QualityName[picked.quality]}";
-        sell.Show($"판매 {SaveData.Price(Data, picked):N0}", true);
+        sell.Show($"판매 {Ui.Coins(SaveData.Price(Data, picked))}", true);
     }
 }

@@ -62,7 +62,7 @@ public class CatchCard : MonoBehaviour, IGameView
         gradeSlot.color = session.Data.gradeColor[(int)f.grade];
         size.text = $"{c.cm:0.0} cm";
         quality.text = SaveData.QualityName[c.quality];
-        sell.Show($"판매 {SaveData.Price(session.Data, c):N0}", true);
+        sell.Show($"판매 {Ui.Coins(SaveData.Price(session.Data, c))}", true);
         bool open = session.Save.HasRoom(session.Data);
         keep.Show(open ? "보관" : "가득 참", open);
     }
