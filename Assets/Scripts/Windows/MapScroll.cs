@@ -26,8 +26,14 @@ public class MapScroll : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
 
     public void OnBeginDrag(PointerEventData e) => grab = target = x;
     public void OnDrag(PointerEventData e) => Target = grab + (e.position.x - e.pressPosition.x) / transform.lossyScale.x;
-    public void OnEndDrag(PointerEventData e) => Target = target + (target - x) * glide;
-    public void OnScroll(PointerEventData e) => Target = target + Mathf.Sign(e.scrollDelta.y) * wheelStep;
+    public void OnScroll(PointerEventData e) => Target = target + e.scrollDelta.y * wheelStep;
+
+    public void OnEndDrag(PointerEventData e)
+    {
+        // 제자리에서 놓은 것은 클릭이다. 방금 고른 섬으로 가는 중이므로 건드리지 않는다
+        if ((e.position - e.pressPosition).magnitude > EventSystem.current.pixelDragThreshold)
+            Target = target + (target - x) * glide;
+    }
 
     void LateUpdate()
     {
