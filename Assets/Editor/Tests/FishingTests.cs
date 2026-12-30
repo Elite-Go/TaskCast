@@ -137,7 +137,7 @@ public class FishingTests
         save.sight = data.Upgrade(UpgradeKind.판정구간).Max;
         game = Start();
         Hook("moonwhale");
-        Assert.AreEqual(1.5, (game.zoneTo - game.zoneFrom) / narrow, 1e-3);
+        Assert.AreEqual(1.8, (game.zoneTo - game.zoneFrom) / narrow, 1e-3);
     }
 
     [Test]

@@ -18,7 +18,7 @@ public class GameSound : MonoBehaviour, IGameView
         session.Fishing.Landed += () => Play(catchSound);
         session.PhaseChanged += phase =>
         {
-            if (phase == Phase.Bite) Play(biteSound);
+            if (phase == Phase.Bite && !save.biteMuted) Play(biteSound);
             if (phase == Phase.Escaped) Play(escapeSound);
         };
         session.Changed += () =>

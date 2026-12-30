@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 [Serializable]
@@ -19,6 +20,19 @@ public class DexEntry
     public int count;
 }
 
+/// 의뢰. 조건에 맞는 물고기를 양동이에서 납품하면 보상을 받는다.
+[Serializable]
+public class Order
+{
+    public string fish;
+    public int count;
+    /// 이보다 커야 한다. 0이면 크기를 따지지 않는다.
+    public float minCm;
+    public int reward;
+
+    public bool Accepts(Catch c) => c.fish == fish && c.cm >= minCm;
+}
+
 [Serializable]
 public class SaveData
 {
@@ -35,12 +49,15 @@ public class SaveData
     public List<string> rods = new();
     public List<Catch> kept = new();
     public List<DexEntry> dex = new();
+    public List<Order> orders = new();
     /// 판매/보관을 고르기 전에 꺼도 잃지 않도록 저장한다.
     public Catch pending = new();
     /// 화면 크기(1 작게, 2 보통, 3 크게). 0이면 화면에 맞춰 고른다.
     public int scale;
     /// 소리 크기 0(끔)~3. 이 값이 없던 저장 파일은 기본값으로 열린다.
     public int volume = 2;
+    /// 입질 소리만 끈다.
+    public bool biteMuted;
     /// 낚시터의 자리. 처음에는 오른쪽 끝.
     public int windowLeft = 1_000_000;
 
@@ -53,11 +70,11 @@ public class SaveData
         return s;
     }
 
-    /// 화면 크기, 소리, 자리만 남기고 처음으로 되돌린다. 같은 객체를 쓰므로 들고 있던 쪽은 그대로 쓰면 된다.
+    /// 화면 크기, 소리, 자리 설정만 남기고 처음으로 되돌린다. 같은 객체를 쓰므로 들고 있던 쪽은 그대로 쓰면 된다.
     public void Reset(GameData d)
     {
         var fresh = New(d);
-        (fresh.scale, fresh.volume, fresh.windowLeft) = (scale, volume, windowLeft);
+        (fresh.scale, fresh.volume, fresh.biteMuted, fresh.windowLeft) = (scale, volume, biteMuted, windowLeft);
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(fresh), this);
     }
 
@@ -80,7 +97,7 @@ public class SaveData
     public bool Upgrade(UpgradeDef u)
     {
         ref int level = ref Level(u.kind);
-        if (level >= u.Max || !Pay(u.costs[level + 1])) return false;
+        if (level >= u.Cap(unlocked) || !Pay(u.costs[level + 1])) return false;
         level++;
         return true;
     }
@@ -144,6 +161,60 @@ public class SaveData
         if (kept.Remove(c)) coins += Price(d, c);
     }
 
+    // ---- 의뢰
+
+    public int Held(Order o) => kept.Count(o.Accepts);
+
+    /// 이 물고기를 보관하면 아직 덜 모은 의뢰에 쓸 수 있는가.
+    public bool Wanted(Catch c) => orders.Exists(o => o.Accepts(c) && Held(o) < o.count);
+
+    public int SwapPrice(GameData d, Order o) => Mathf.CeilToInt(o.reward * d.orderSwap);
+
+    /// 조건에 맞는 물고기 중 싼 것부터 내고 보상을 받는다.
+    public bool Deliver(GameData d, Order o, Func<float> random)
+    {
+        if (Held(o) < o.count) return false;
+        foreach (var c in kept.Where(o.Accepts).OrderBy(c => Price(d, c)).Take(o.count).ToList()) kept.Remove(c);
+        coins += o.reward;
+        orders[orders.IndexOf(o)] = NewOrder(d, random);
+        return true;
+    }
+
+    public bool SwapOrder(GameData d, Order o, Func<float> random)
+    {
+        if (!Pay(SwapPrice(d, o))) return false;
+        orders[orders.IndexOf(o)] = NewOrder(d, random);
+        return true;
+    }
+
+    /// 빈 자리를 새 의뢰로 채운다. 채운 것이 있으면 true.
+    public bool FillOrders(GameData d, Func<float> random)
+    {
+        bool added = false;
+        for (; orders.Count < d.orderCount; added = true) orders.Add(NewOrder(d, random));
+        return added;
+    }
+
+    /// 지금 월드에서 잡을 수 있는 물고기만 부탁한다: 일반이거나, 잡아 본 희귀까지. 이미 걸린 물고기는 뺀다.
+    Order NewOrder(GameData d, Func<float> random)
+    {
+        List<FishDef> pool = null;
+        for (int w = world; w >= 0 && pool is not { Count: > 0 }; w--)
+            pool = d.worlds[w].fish.Where(f => (f.grade == Grade.일반 || f.grade <= Grade.희귀 && Record(f) != null) && !orders.Exists(o => o.fish == f.id)).ToList();
+        var fish = WorldData.Roll(pool, random());
+        // 일반 2~4마리, 고급 1~3마리, 희귀 1~2마리
+        int least = fish.grade == Grade.일반 ? 2 : 1, most = 4 - (int)fish.grade;
+        int count = Mathf.Min(most, least + (int)((most - least + 1) * random()));
+        bool big = random() < 0.5f;
+        return new Order
+        {
+            fish = fish.id,
+            count = count,
+            minCm = big ? Mathf.Round(Mathf.Lerp(fish.minCm, fish.maxCm, 0.4f)) : 0,
+            reward = Mathf.RoundToInt(fish.price * count * (big ? d.bigOrderReward : d.orderReward)),
+        };
+    }
+
     // ---- 파일
 
     public static SaveData Load(string path, GameData d)
@@ -187,6 +258,7 @@ public class SaveData
         if (!rods.Contains(rod)) rod = d.rods[0].id;
         dex.RemoveAll(e => d.Fish(e.fish) == null);
         kept.RemoveAll(c => d.Fish(c.fish) == null);
+        orders.RemoveAll(o => d.Fish(o.fish) == null || o.count <= 0);
         foreach (var c in kept) c.quality = Mathf.Clamp(c.quality, 0, 2);
         // 수조가 있던 때의 저장 파일은 물고기가 더 많을 수 있다. 모두 담기는 단계까지 양동이를 넓혀 준다.
         while (bucket < d.Upgrade(UpgradeKind.양동이).Max && kept.Count > Room(d)) bucket++;

@@ -8,6 +8,7 @@ public class SettingsPopup : Popup
     [SerializeField] ScreenLayout layout;
     [Tooltip("작게, 보통, 크게")] [SerializeField] LabelButton[] scales;
     [Tooltip("끔, 1, 2, 3")] [SerializeField] LabelButton[] volumes;
+    [Tooltip("입질 소리: 켬, 끔")] [SerializeField] LabelButton[] bites;
     [SerializeField] LabelButton reset, quit;
     [Header("개발자 모드 (빌드에 넣을지는 Game에서 정한다)")]
     [SerializeField] LabelButton dev;
@@ -29,6 +30,11 @@ public class SettingsPopup : Popup
             int volume = i;
             volumes[i].OnClick(() => { Save.volume = volume; session.Commit(); });
         }
+        for (int i = 0; i < bites.Length; i++)
+        {
+            bool muted = i == 1;
+            bites[i].OnClick(() => { Save.biteMuted = muted; session.Commit(); });
+        }
         reset.OnClick(Reset);
         quit.OnClick(() => { session.Write(); Application.Quit(); });
         dev.OnClick(devWindow.Toggle);
@@ -43,6 +49,8 @@ public class SettingsPopup : Popup
             scales[i].Show(scales[i].label.text, i + 1 == layout.Scale ? LabelButton.State.Selected : layout.Fits(i + 1) ? LabelButton.State.Normal : LabelButton.State.Disabled);
         for (int i = 0; i < volumes.Length; i++)
             volumes[i].Show(volumes[i].label.text, i == Save.volume ? LabelButton.State.Selected : LabelButton.State.Normal);
+        for (int i = 0; i < bites.Length; i++)
+            bites[i].Show(bites[i].label.text, i == 1 == Save.biteMuted ? LabelButton.State.Selected : LabelButton.State.Normal);
     }
 
     /// 되돌릴 수 없으므로 두 번 눌러야 지운다.

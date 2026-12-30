@@ -25,7 +25,11 @@ public class UpgradeDef
     [Tooltip("단계별 값. 첫 칸은 처음부터 가진 값이다")] public float[] values;
     [Tooltip("그 단계로 올리는 값. 첫 칸은 쓰지 않는다")] public int[] costs;
 
+    [Tooltip("월드를 해금할 때마다 오를 수 있는 마지막 단계. 첫 칸은 첫 월드. 비우면 처음부터 끝까지 오른다")] public int[] worldMax = { };
+
     public int Max => values.Length - 1;
+    /// 가장 멀리 해금한 월드에서 오를 수 있는 단계.
+    public int Cap(int unlocked) => worldMax.Length == 0 ? Max : Mathf.Min(Max, worldMax[Mathf.Min(unlocked, worldMax.Length - 1)]);
 
     public string Describe(int level) =>
         prefix + values[level].ToString(format) + (level < Max ? "→" + values[level + 1].ToString(format) : "") + suffix;
@@ -46,6 +50,12 @@ public class GameData : ScriptableObject
     [Tooltip("모두 완벽으로 맞혔을 때 최상이 나올 확률. 완벽이 절반이면 이 확률도 절반이다")] [Range(0, 1)] public float bestChance = 0.35f;
     [Tooltip("우수가 나올 확률. 나머지는 보통이다")] [Range(0, 1)] public float goodChance = 0.45f;
 
+    [Header("의뢰")]
+    [Tooltip("한 번에 걸려 있는 의뢰 수")] public int orderCount = 3;
+    [Tooltip("보상은 기본 판매가의 몇 배인지. 최상 품질의 판매가(2.2배)보다 커야 납품할 이유가 있다")] public float orderReward = 2.5f;
+    [Tooltip("크기 조건이 붙은 의뢰의 보상 배수")] public float bigOrderReward = 3.5f;
+    [Tooltip("의뢰를 바꾸는 값. 보상에 대한 비율")] [Range(0, 1)] public float orderSwap = 0.2f;
+
     [Header("상점")]
     public UpgradeDef[] upgrades;
     public ItemDef[] rods;
@@ -59,6 +69,7 @@ public class GameData : ScriptableObject
         return null;
     }
 
+    public WorldData WorldOf(FishDef fish) => Array.Find(worlds, w => Array.IndexOf(w.fish, fish) >= 0);
     public ItemDef Rod(string id) => Array.Find(rods, r => r.id == id);
     public UpgradeDef Upgrade(UpgradeKind kind) => Array.Find(upgrades, u => u.kind == kind);
     /// 지금 단계의 값.

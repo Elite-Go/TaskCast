@@ -33,13 +33,16 @@ public class Session
         DevMode = devMode;
         this.path = path;
         Save = SaveData.Load(path, data);
-        Fishing = new Fishing(data, Save, () => UnityEngine.Random.value, Now);
+        if (Save.FillOrders(Data, Random)) Write(); // 다시 켜도 같은 의뢰가 나오도록 바로 저장한다
+        Fishing = new Fishing(data, Save, Random, Now);
         Fishing.Landed += () =>
         {
             Save.Land(Fishing.caught, DateTime.Now);
             Commit();
         };
     }
+
+    static float Random() => UnityEngine.Random.value;
 
     public static double Now => Time.realtimeSinceStartupAsDouble;
     public WorldData World => Data.worlds[Save.world];
@@ -90,6 +93,16 @@ public class Session
         if (Save.KeepPending(Data)) Recast();
     }
 
+    public void Deliver(Order order)
+    {
+        if (Save.Deliver(Data, order, Random)) Commit();
+    }
+
+    public void SwapOrder(Order order)
+    {
+        if (Save.SwapOrder(Data, order, Random)) Commit();
+    }
+
     /// 싸우던 물고기를 놓아주고 바로 다시 던진다.
     public void GiveUp()
     {
@@ -103,11 +116,12 @@ public class Session
         Recast();
     }
 
-    /// 처음 상태로 되돌린다. 화면 크기, 소리, 자리는 남긴다. 직전 저장은 옆에 따로 남긴다.
+    /// 처음 상태로 되돌린다. 화면 크기, 소리, 자리 설정은 남긴다. 직전 저장은 옆에 따로 남긴다.
     public void Reset()
     {
         Save.Write(path + ".before-reset");
         Save.Reset(Data);
+        Save.FillOrders(Data, Random);
         Recast();
     }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum Grade { 일반, 고급, 희귀, 에픽, 전설 }
@@ -42,7 +43,10 @@ public class WorldData : ScriptableObject
     [Header("물고기")]
     public FishDef[] fish;
 
-    public FishDef Roll(float r)
+    public FishDef Roll(float r) => Roll(fish, r);
+
+    /// 등장 가중치에 따라 하나를 고른다. r은 0에서 1까지의 난수.
+    public static FishDef Roll(IReadOnlyList<FishDef> fish, float r)
     {
         float total = 0;
         foreach (var f in fish) total += f.weight;

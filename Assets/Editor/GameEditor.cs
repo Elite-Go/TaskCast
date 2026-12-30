@@ -23,6 +23,7 @@ public class GameEditor : Editor
         ("메뉴 단추", "단추와 열리는 창의 짝", typeof(MenuBar), null),
         ("지도 창", "월드 칸의 자리, 올리고 고를 때의 효과", typeof(MapPopup), null),
         ("상점 창", "상품 목록의 배치", typeof(ShopPopup), null),
+        ("의뢰 창", "의뢰 목록의 배치. 보상 배수는 강화·낚싯대·보상에", typeof(OrderPopup), null),
         ("도감 창", "월드 탭, 물고기 칸, 기록", typeof(DexPopup), null),
         ("양동이 창", "보관 칸, 고른 물고기 정보", typeof(BucketPopup), null),
         ("설정 창", "크기, 소리, 초기화, 종료", typeof(SettingsPopup), null),
@@ -31,7 +32,7 @@ public class GameEditor : Editor
         ("조명", "시간대별 해, 등불, 전체 빛", typeof(SceneLight), null),
         ("소리", "일마다 나는 효과음, 크기", typeof(GameSound), null),
         ("화면 배치", "낚시터의 자리와 크기", typeof(ScreenLayout), null),
-        ("반복되는 칸", "상점·도감·양동이·개발자 창의 한 칸 (프리팹)", null, "Assets/Prefabs"),
+        ("반복되는 칸", "상점·의뢰·도감·양동이·개발자 창의 한 칸 (프리팹)", null, "Assets/Prefabs"),
     };
 
     static readonly (string label, string path)[] Folders =

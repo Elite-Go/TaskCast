@@ -25,6 +25,12 @@ MonoBehaviour:
   - {r: 0.8862745, g: 0.627451, b: 0.22745098, a: 1}
   goodTime: 0.6
   perfectTime: 1
+  bestChance: 0.35
+  goodChance: 0.45
+  orderCount: 3
+  orderReward: 2.5
+  bigOrderReward: 3.5
+  orderSwap: 0.2
   upgrades:
   - name: "\uCC54\uC9C8 \uAC15\uD654"
     kind: 0
@@ -43,7 +49,17 @@ MonoBehaviour:
     - 15
     - 20
     - 26
-    costs: 000000001e00000050000000aa000000540100006c0200004c0400006c070000800c000050140000i
+    - 33
+    - 41
+    - 50
+    - 62
+    - 76
+    - 92
+    - 112
+    - 136
+    - 165
+    costs: 000000001e00000050000000aa000000540100006c0200004c0400006c070000800c0000501400007c15000064190000401f0000983a0000384a0000c05d0000c8af000060ea000080380100i
+    worldMax: 090000000c0000000f00000012000000i
   - name: "\uB290\uAE0B\uD55C \uB9B4"
     kind: 1
     icon: {fileID: 21300000, guid: 6417a5748f588bb469c6d2cf59e84da1, type: 3}
@@ -57,7 +73,11 @@ MonoBehaviour:
     - 0.82
     - 0.76
     - 0.7
-    costs: 000000003c000000dc0000008a02000040060000100e0000i
+    - 0.66
+    - 0.62
+    - 0.58
+    costs: 000000003c000000dc0000008a02000040060000100e000064190000f055000070110100i
+    worldMax: 05000000060000000700000008000000i
   - name: "\uBC1D\uC740 \uB208"
     kind: 2
     icon: {fileID: 21300000, guid: ec3bc8bfd1f27134583acf99e67165d3, type: 3}
@@ -71,7 +91,11 @@ MonoBehaviour:
     - 1.3
     - 1.4
     - 1.5
-    costs: 000000005000000018010000200300006c070000a00f0000i
+    - 1.6
+    - 1.7
+    - 1.8
+    costs: 000000005000000018010000200300006c070000a00f000064190000f055000070110100i
+    worldMax: 05000000060000000700000008000000i
   - name: "\uC591\uB3D9\uC774 \uC6A9\uB7C9"
     kind: 3
     icon: {fileID: 21300000, guid: d69c201207f688448b7fbe9fcf2b3776, type: 3}
@@ -86,6 +110,7 @@ MonoBehaviour:
     - 25
     - 30
     costs: 00000000960000009001000020030000b0040000a4060000i
+    worldMax: 
   rods:
   - name: "\uB300\uB098\uBB34 \uB09A\uC2EF\uB300"
     id: rod_0

@@ -30,7 +30,9 @@ public class ShopPopup : Popup
             foreach (var u in Data.upgrades)
             {
                 int level = Save.Level(u.kind);
-                Sale(u.icon, $"{u.name} {level}/{u.Max}", u.Describe(level), level == u.Max ? -1 : u.costs[level + 1], () => Save.Upgrade(u));
+                string title = $"{u.name} {level}/{u.Max}";
+                if (level < u.Max && level >= u.Cap(Save.unlocked)) Cell(u.icon, title, "다음 월드에서", "잠김", false, null);
+                else Sale(u.icon, title, u.Describe(level), level == u.Max ? -1 : u.costs[level + 1], () => Save.Upgrade(u));
             }
         else
             foreach (var item in Data.rods)

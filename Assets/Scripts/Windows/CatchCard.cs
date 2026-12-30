@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class CatchCard : MonoBehaviour, IGameView
 {
     [SerializeField] Image fish, gradeSlot;
+    [Tooltip("제목 줄")] [SerializeField] Text banner;
     [SerializeField] Text title, grade, size, quality;
     [SerializeField] LabelButton sell, keep;
 
@@ -37,6 +38,7 @@ public class CatchCard : MonoBehaviour, IGameView
         var c = session.Save.pending;
         var f = session.Data.Fish(c.fish);
         Ui.Put(fish, f.big);
+        banner.text = session.Save.Wanted(c) ? "낚았다! 의뢰 물고기" : "낚았다!";
         title.text = f.name;
         grade.text = f.grade.ToString();
         gradeSlot.color = session.Data.gradeColor[(int)f.grade];

@@ -71,3 +71,4 @@ make('map_here',9,12,c=>{c.rect(1,0,1,12,K.ink);c.rect(2,1,6,5,K.red);c.rect(2,1
 make('ui_outline',12,12,c=>{for(let y=0;y<12;y++)for(let x=0;x<12;x++){const u=Math.min(x,11-x),v=Math.min(y,11-y);if(Math.min(u,v)<2&&u+v>0)c.px(x,y,0xffffff)}});
 // 낚시 포기: 낚시꾼 머리 위의 흰 깃발
 make('hud_giveup',12,13,c=>c.art(0,0,['.###........','#oo####.###.','#owwwww#www#','#owwwwwwwww#','#owwwwwwwww#','#owwcccwwww#','#occ###cccc#','#o##...####.','#o#.........','#o#.........','#o#.........','#o#.........','.#..........'],{'#':K.ink,o:K.wood,w:K.white,c:K.cream3}));
+hud('hud_orders',['......','######','##ww##','#wrrw#','#wwww#','######'],M);

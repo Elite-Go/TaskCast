@@ -41,7 +41,7 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 75a7b9b199e5b334aafd06e29dd06a18, type: 3}
     big: {fileID: 21300000, guid: 757b1e40a32e80f449e31a804083640f, type: 3}
     grade: 0
-    hp: 90
+    hp: 170
     limit: 14
     speed: 205
     zone: 40
@@ -54,7 +54,7 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 9b03ec736efe63d49aec781af20b1ec4, type: 3}
     big: {fileID: 21300000, guid: 75c3943ab0ebdcc42a1198690357bbae, type: 3}
     grade: 1
-    hp: 170
+    hp: 400
     limit: 16
     speed: 250
     zone: 34
@@ -67,7 +67,7 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 01617a1f1f4b7f6469461d89f82f0ab6, type: 3}
     big: {fileID: 21300000, guid: 7bd867b8aa3767c45854490bd12eb8c1, type: 3}
     grade: 2
-    hp: 300
+    hp: 820
     limit: 18
     speed: 290
     zone: 28
@@ -80,7 +80,7 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 45aecd008cdb01e4193ab99e351720f8, type: 3}
     big: {fileID: 21300000, guid: a8d791fdb32190244a5f3c165221e64c, type: 3}
     grade: 3
-    hp: 500
+    hp: 1500
     limit: 20
     speed: 335
     zone: 23
@@ -93,7 +93,7 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 4222d55b533f76043a079a9b7275a981, type: 3}
     big: {fileID: 21300000, guid: 31531f42376e7574abc93166ce3d8e6a, type: 3}
     grade: 4
-    hp: 800
+    hp: 2600
     limit: 20
     speed: 380
     zone: 19

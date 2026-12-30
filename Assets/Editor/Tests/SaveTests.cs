@@ -7,6 +7,99 @@ using UnityEngine;
 
 public class SaveTests
 {
+    Order Wants(string id, int count, float minCm = 0)
+    {
+        var o = new Order { fish = id, count = count, minCm = minCm, reward = 500 };
+        save.orders.Add(o);
+        return o;
+    }
+
+    [Test]
+    public void 의뢰는_조건에_맞는_싼_물고기부터_가져간다()
+    {
+        var o = Wants("carp", 2, 20);
+        save.kept.Add(new Catch { fish = "carp", cm = 50, quality = 2 });
+        save.kept.Add(new Catch { fish = "carp", cm = 19, quality = 0 });
+        save.kept.Add(new Catch { fish = "carp", cm = 50, quality = 0 });
+        save.kept.Add(new Catch { fish = "trout", cm = 50, quality = 0 });
+        save.kept.Add(new Catch { fish = "carp", cm = 50, quality = 1 });
+        Assert.IsTrue(save.Deliver(data, o, () => 0));
+        Assert.AreEqual(500, save.coins);
+        CollectionAssert.AreEqual(new[] { "carp2", "carp0", "trout0" }, save.kept.Select(c => c.fish + c.quality));
+        Assert.AreEqual(19, save.kept[1].cm, "작은 것은 그대로");
+        Assert.IsFalse(save.orders.Contains(o), "새 의뢰로 바뀐다");
+        Assert.AreEqual(1, save.orders.Count);
+    }
+
+    [Test]
+    public void 모자란_의뢰는_납품할_수_없고_필요한_물고기를_알려_준다()
+    {
+        var o = Wants("carp", 1, 20);
+        Assert.IsFalse(save.Wanted(new Catch { fish = "carp", cm = 19 }));
+        Assert.IsTrue(save.Wanted(new Catch { fish = "carp", cm = 20 }));
+        Assert.IsFalse(save.Deliver(data, o, () => 0));
+        Assert.IsFalse(save.SwapOrder(data, o, () => 0), "코인이 없으면 바꾸지 못한다");
+        Assert.AreEqual(0, save.coins);
+        save.kept.Add(new Catch { fish = "carp", cm = 20 });
+        Assert.IsFalse(save.Wanted(new Catch { fish = "carp", cm = 20 }), "다 모았으면 더 필요 없다");
+        save.coins = 100;
+        Assert.IsTrue(save.SwapOrder(data, o, () => 0));
+        Assert.AreEqual(0, save.coins);
+        Assert.AreEqual(1, save.kept.Count);
+    }
+
+    [Test]
+    public void 새_의뢰는_늘_할_수_있는_것이고_파는_것보다_낫다()
+    {
+        var random = new System.Random(1);
+        for (int n = 0; n < 400; n++)
+        {
+            var s = SaveData.New(data);
+            s.world = s.unlocked = n % data.worlds.Length;
+            if (n % 3 == 0) foreach (var w in data.worlds) foreach (var f in w.fish) s.Land(new Catch { fish = f.id }, DateTime.Now);
+            s.FillOrders(data, () => n % 5 == 0 ? 1 : (float)random.NextDouble());
+            Assert.AreEqual(data.orderCount, s.orders.Select(o => o.fish).Distinct().Count());
+            foreach (var o in s.orders)
+            {
+                var f = data.Fish(o.fish);
+                Assert.IsTrue(f.grade == Grade.일반 || f.grade <= Grade.희귀 && s.Record(f) != null, f.name);
+                Assert.LessOrEqual(o.count, data.Upgrade(UpgradeKind.양동이).values[0]);
+                Assert.Greater(o.count, 0);
+                Assert.IsTrue(o.minCm == 0 || o.minCm > f.minCm && o.minCm < f.maxCm, f.name);
+                Assert.Greater(o.reward, o.count * SaveData.Price(data, new Catch { fish = f.id, quality = 2 }), f.name);
+            }
+        }
+    }
+
+    [Test]
+    public void 의뢰와_입질_설정이_없던_저장_파일도_열리고_의뢰는_다시_켜도_같다()
+    {
+        File.WriteAllText(path, "{\"version\":1,\"coins\":88,\"kept\":[{\"fish\":\"carp\",\"cm\":50}]}");
+        var first = new Session(data, path, false).Save;
+        Assert.AreEqual(88, first.coins);
+        Assert.AreEqual(1, first.kept.Count);
+        Assert.IsFalse(first.biteMuted);
+        Assert.AreEqual(data.orderCount, first.orders.Count);
+        Assert.AreEqual(JsonUtility.ToJson(first), JsonUtility.ToJson(new Session(data, path, false).Save));
+    }
+
+    [Test]
+    public void 강화는_해금한_월드의_단계까지만_오른다()
+    {
+        foreach (var u in data.upgrades)
+        {
+            Assert.AreEqual(u.values.Length, u.costs.Length, u.name);
+            Assert.AreEqual(u.Max, u.Cap(data.worlds.Length - 1), u.name + ": 마지막 월드에서는 끝까지 오른다");
+            for (save.unlocked = 0; save.unlocked < data.worlds.Length; save.unlocked++)
+            {
+                save.coins = int.MaxValue;
+                while (save.Upgrade(u)) { }
+                Assert.AreEqual(u.Cap(save.unlocked), save.Level(u.kind), u.name);
+            }
+        }
+        Assert.Less(data.Upgrade(UpgradeKind.피해).Cap(0), data.Upgrade(UpgradeKind.피해).Cap(1));
+    }
+
     [Test]
     public void 저장_파일이_잠겨도_멈추지_않고_풀리면_저장된다()
     {
@@ -164,7 +257,7 @@ public class SaveTests
         File.WriteAllText(path, "{\"version\":1,\"coins\":-5,\"damage\":99,\"reel\":-1,\"scale\":9,\"rod\":\"x\",\"bucket\":9,"
             + "\"kept\":[{\"fish\":\"nope\"},{\"fish\":\"carp\",\"quality\":9}]}");
         var s = SaveData.Load(path, data);
-        Assert.AreEqual((0, 9, 0, "rod_0", 5), (s.coins, s.damage, s.reel, s.rod, s.bucket));
+        Assert.AreEqual((0, 18, 0, "rod_0", 5), (s.coins, s.damage, s.reel, s.rod, s.bucket));
         Assert.AreEqual(3, s.scale);
         Assert.AreEqual(1, s.kept.Count);
         Assert.AreEqual(2, s.kept[0].quality);
@@ -215,10 +308,10 @@ public class SaveTests
         save.Land(Fish("carp"), DateTime.Today);
         save.KeepPending(data);
         save.Land(Fish("eel"), DateTime.Today);
-        (save.scale, save.volume, save.windowLeft) = (3, 1, 77);
+        (save.scale, save.volume, save.biteMuted, save.windowLeft) = (3, 1, true, 77);
         save.Reset(data);
         var want = SaveData.New(data);
-        (want.scale, want.volume, want.windowLeft) = (3, 1, 77);
+        (want.scale, want.volume, want.biteMuted, want.windowLeft) = (3, 1, true, 77);
         Assert.AreEqual(JsonUtility.ToJson(want), JsonUtility.ToJson(save));
         Assert.IsFalse(save.HasPending);
     }
