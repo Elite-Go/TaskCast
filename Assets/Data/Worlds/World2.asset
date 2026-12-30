@@ -93,7 +93,7 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 5defb7380a4aa30448dd77c8c8ab2f54, type: 3}
     big: {fileID: 21300000, guid: b26ad1f88c43a2a469236b66cae386f4, type: 3}
     grade: 4
-    hp: 1150
+    hp: 2000
     limit: 20
     speed: 365
     zone: 22
