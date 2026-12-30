@@ -46,7 +46,7 @@ MonoBehaviour:
     speed: 220
     zone: 36
     price: 170
-    weight: 40
+    weight: 50
     minCm: 5
     maxCm: 15
   - name: "\uC568\uD241\uC774"
@@ -59,7 +59,7 @@ MonoBehaviour:
     speed: 265
     zone: 30
     price: 360
-    weight: 28
+    weight: 27
     minCm: 4
     maxCm: 12
   - name: "\uCD08\uB871\uC544\uADC0"
@@ -72,7 +72,7 @@ MonoBehaviour:
     speed: 305
     zone: 25
     price: 780
-    weight: 18
+    weight: 14.5
     minCm: 30
     maxCm: 100
   - name: "\uC0B0\uAC08\uCE58"
@@ -85,7 +85,7 @@ MonoBehaviour:
     speed: 350
     zone: 20
     price: 1800
-    weight: 10
+    weight: 6
     minCm: 300
     maxCm: 800
   - name: "\uC2EC\uD574\uC6A9"
@@ -98,6 +98,6 @@ MonoBehaviour:
     speed: 400
     zone: 16
     price: 6000
-    weight: 4
+    weight: 2.5
     minCm: 500
     maxCm: 900

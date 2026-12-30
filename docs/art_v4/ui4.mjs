@@ -72,11 +72,10 @@ make('ui_outline',12,12,c=>{for(let y=0;y<12;y++)for(let x=0;x<12;x++){const u=M
 // 낚시 포기: 낚시꾼 머리 위의 흰 깃발
 make('hud_giveup',12,13,c=>c.art(0,0,['.###........','#oo####.###.','#owwwww#www#','#owwwwwwwww#','#owwwwwwwww#','#owwcccwwww#','#occ###cccc#','#o##...####.','#o#.........','#o#.........','#o#.........','#o#.........','.#..........'],{'#':K.ink,o:K.wood,w:K.white,c:K.cream3}));
 hud('hud_orders',['......','######','##ww##','#wrrw#','#wwww#','######'],M);
-// 메뉴 묶음: 단추와 위로 펼쳐지는 판
+// 메뉴 묶음 단추
 hud('hud_menu',['######','......','######','......','######','......'],M);
-make('ui_menu',12,12,c=>{c.rr(0,0,12,12,K.ink,1);c.rect(1,1,10,10,K.wood);c.rect(1,1,10,1,K.woodH);c.rect(2,2,8,8,K.cream)});
-// 도감 칸을 두르는 테두리 (칸과 같은 51x31): 바깥은 어둡게, 안쪽은 밝게
-const medal=(id,f)=>make('medal_'+id,51,31,c=>{for(let y=0;y<31;y++)for(let x=0;x<51;x++){const u=Math.min(x,50-x),v=Math.min(y,30-y),d=Math.min(u,v);if(d<2&&u+v>0)c.px(x,y,f(d,x,y))}});
+// 도감 칸을 두르는 테두리 (칸과 같은 31x26): 바깥은 어둡게, 안쪽은 밝게
+const medal=(id,f)=>make('medal_'+id,31,26,c=>{for(let y=0;y<26;y++)for(let x=0;x<31;x++){const u=Math.min(x,30-x),v=Math.min(y,25-y),d=Math.min(u,v);if(d<2&&u+v>0)c.px(x,y,f(d,x,y))}});
 for(const[id,lo,mid,hi]of[['bronze',0x7a4527,0xd08850,0xf6c394],['silver',0x66708a,0xc3ccd9,0xffffff],['gold',0xa8641f,0xffc83a,0xfff3b0]])medal(id,(d,x,y)=>!d?lo:(x+y)%26<4?hi:mid);
 const RAIN=[[0xa8323f,0xff6b6b],[0xb05a1c,0xffa64a],[0xa08a1c,0xffe45c],[0x2f8a44,0x6fe07a],[0x2a6fb0,0x5cc4ff],[0x5a48b0,0x9a8cff],[0xa03f96,0xff8ae0]];
 medal('rainbow',(d,x,y)=>RAIN[Math.floor((x+y)/5.7)%7][d]);

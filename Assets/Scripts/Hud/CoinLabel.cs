@@ -18,12 +18,6 @@ public class CoinLabel : MonoBehaviour, IGameView
         Show(target = save.coins);
     }
 
-    // 닫혀 있던 창의 숫자는 열릴 때 맞춘다
-    void OnEnable()
-    {
-        if (save != null) Show(target = save.coins);
-    }
-
     void Update()
     {
         if (save.coins != target) (from, target, since) = (shown, save.coins, Time.unscaledTime);

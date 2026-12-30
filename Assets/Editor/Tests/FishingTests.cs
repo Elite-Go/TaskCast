@@ -295,9 +295,9 @@ public class FishingTests
     [Test]
     public void 등장_확률()
     {
-        Assert.AreEqual(100, data.worlds[0].fish.Sum(f => f.weight), 1e-3);
+        foreach (var w in data.worlds) Assert.AreEqual(100, w.fish.Sum(f => f.weight), 1e-3, w.title);
         Assert.AreEqual("minnow", data.worlds[0].Roll(0).id);
-        Assert.AreEqual("crucian", data.worlds[0].Roll(0.2201f).id);
+        Assert.AreEqual("crucian", data.worlds[0].Roll(0.2301f).id);
         Assert.AreEqual("moonwhale", data.worlds[0].Roll(0.9999f).id);
         Assert.AreEqual("moonwhale", data.worlds[0].Roll(1).id);
     }

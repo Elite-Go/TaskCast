@@ -56,7 +56,7 @@ public class DexPopup : Popup
         var entry = fish == null ? null : Save.Record(fish);
         record.SetActive(entry != null);
         hint.gameObject.SetActive(entry == null);
-        hint.text = picked == null ? "물고기를 고르면 기록이 보여요" : "아직 잡지 못한 물고기예요";
+        hint.text = picked == null ? "물고기를 골라 보세요" : "아직 잡지 못한 물고기예요";
         if (entry == null) return;
         title.text = fish.name;
         grade.text = fish.grade.ToString();
