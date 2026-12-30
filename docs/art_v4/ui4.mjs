@@ -82,7 +82,8 @@ hud('hud_orders',['......','######','##ww##','#wrrw#','#wwww#','######'],M);
 // 메뉴 묶음 단추
 hud('hud_menu',['######','......','######','......','######','......'],M);
 // 도감 칸을 두르는 테두리 (칸과 같은 31x26): 바깥은 어둡게, 안쪽은 밝게
-const medal=(id,f)=>make('medal_'+id,31,26,c=>{for(let y=0;y<26;y++)for(let x=0;x<31;x++){const u=Math.min(x,30-x),v=Math.min(y,25-y),d=Math.min(u,v);if(d<2&&u+v>0)c.px(x,y,f(d,x,y))}});
+// 두께 4픽셀. 안팎 끝의 어두운 줄이 고를 때의 외곽선이나 칸 바탕과 섞이지 않게 나눈다
+const medal=(id,f)=>make('medal_'+id,31,26,c=>{for(let y=0;y<26;y++)for(let x=0;x<31;x++){const u=Math.min(x,30-x),v=Math.min(y,25-y),d=Math.min(u,v);if(d<4&&u+v>0)c.px(x,y,f(d%3?1:0,x,y))}});
 for(const[id,lo,mid,hi]of[['bronze',0x7a4527,0xd08850,0xf6c394],['silver',0x66708a,0xc3ccd9,0xffffff],['gold',0xa8641f,0xffc83a,0xfff3b0]])medal(id,(d,x,y)=>!d?lo:(x+y)%26<4?hi:mid);
 const RAIN=[[0xa8323f,0xff6b6b],[0xb05a1c,0xffa64a],[0xa08a1c,0xffe45c],[0x2f8a44,0x6fe07a],[0x2a6fb0,0x5cc4ff],[0x5a48b0,0x9a8cff],[0xa03f96,0xff8ae0]];
 medal('rainbow',(d,x,y)=>RAIN[Math.floor((x+y)/5.7)%7][d]);
