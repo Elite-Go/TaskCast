@@ -16,7 +16,7 @@ public class FishingTests
     [SetUp]
     public void SetUp()
     {
-        data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/GameData.asset");
+        data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset");
         save = SaveData.New(data);
         roll = 0; // 피라미, 대기 4초, 구간은 0.75초 뒤
         game = Start();
@@ -33,8 +33,8 @@ public class FishingTests
     /// 물고기를 물게 하고 싸움을 시작한다. 시작 시각을 돌려준다.
     double Hook(string id)
     {
-        float before = 0, total = data.fish.Sum(f => f.weight);
-        foreach (var f in data.fish) { if (f.id == id) break; before += f.weight; }
+        float before = 0, total = data.worlds[0].fish.Sum(f => f.weight);
+        foreach (var f in data.worlds[0].fish) { if (f.id == id) break; before += f.weight; }
         game.Tick(1);
         roll = (before + 0.01f) / total;
         game.Tick(20);
@@ -134,7 +134,7 @@ public class FishingTests
     {
         Hook("moonwhale");
         double narrow = game.zoneTo - game.zoneFrom;
-        save.sight = data.sight.Length - 1;
+        save.sight = data.Upgrade(UpgradeKind.판정구간).Max;
         game = Start();
         Hook("moonwhale");
         Assert.AreEqual(1.5, (game.zoneTo - game.zoneFrom) / narrow, 1e-3);
@@ -161,9 +161,9 @@ public class FishingTests
     [Test]
     public void 구간은_약_1초_뒤이고_바늘이_미리_지나치지_않는다()
     {
-        foreach (var f in data.fish)
+        foreach (var f in data.worlds[0].fish)
             foreach (float r in new[] { 0f, 0.5f, 1f })
-                for (int reel = 0; reel < data.reel.Length; reel++)
+                for (int reel = 0; reel < data.Upgrade(UpgradeKind.바늘속도).values.Length; reel++)
                 {
                     save.reel = reel;
                     game = Start();
@@ -218,7 +218,7 @@ public class FishingTests
     [Test]
     public void 제한_시간과_겹친_마지막_타격은_입력_시각으로_가른다()
     {
-        save.damage = data.damage.Length - 1;
+        save.damage = data.Upgrade(UpgradeKind.피해).Max;
         foreach (var (offset, want) in new[] { (0, Phase.Caught), (1e-4, Phase.Escaped) })
         {
             // 제한 시간이 구간 안에 들어오는 배치를 찾는다.
@@ -277,8 +277,8 @@ public class FishingTests
     [Test]
     public void 완벽만_치면_모든_물고기를_낚는다()
     {
-        save.damage = data.damage.Length - 1;
-        foreach (var f in data.fish)
+        save.damage = data.Upgrade(UpgradeKind.피해).Max;
+        foreach (var f in data.worlds[0].fish)
         {
             game = Start();
             Hook(f.id);
@@ -292,10 +292,10 @@ public class FishingTests
     [Test]
     public void 등장_확률()
     {
-        Assert.AreEqual(100, data.fish.Sum(f => f.weight), 1e-3);
-        Assert.AreEqual("minnow", data.Roll(0).id);
-        Assert.AreEqual("crucian", data.Roll(0.2201f).id);
-        Assert.AreEqual("moonwhale", data.Roll(0.9999f).id);
-        Assert.AreEqual("moonwhale", data.Roll(1).id);
+        Assert.AreEqual(100, data.worlds[0].fish.Sum(f => f.weight), 1e-3);
+        Assert.AreEqual("minnow", data.worlds[0].Roll(0).id);
+        Assert.AreEqual("crucian", data.worlds[0].Roll(0.2201f).id);
+        Assert.AreEqual("moonwhale", data.worlds[0].Roll(0.9999f).id);
+        Assert.AreEqual("moonwhale", data.worlds[0].Roll(1).id);
     }
 }

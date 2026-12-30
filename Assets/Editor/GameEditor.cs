@@ -1,87 +1,145 @@
+using System;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
-/// Game 인스펙터 위쪽의 미리보기 단추. 재생하지 않고 화면을 바꿔 보며 고칠 수 있다.
-/// 켜고 끈 상태가 씬에 저장돼도 게임은 시작할 때 모두 다시 정하므로 문제없다.
+/// Game 인스펙터: 재생하지 않고 화면을 바꿔 보는 미리보기와, 고칠 곳으로 바로 가는 안내.
+/// 미리보기로 켜고 끈 상태가 씬에 저장돼도 게임은 시작할 때 모두 다시 정하므로 문제없다.
 [CustomEditor(typeof(Game))]
 public class GameEditor : Editor
 {
-    static readonly string[] Screens = { "기다림", "입질", "싸움", "낚은 카드", "양동이", "도감", "상점", "설정" };
+    static readonly string[] Phases = { "기다림", "입질", "싸움", "낚은 카드" };
+
+    /// 무엇을 고치려면 어디를 여는지. 부품은 형식으로, 에셋과 폴더는 경로로 적는다.
+    static readonly (string what, string hint, Type part, string path)[] Guide =
+    {
+        ("월드·물고기", "월드마다 물고기의 체력·가격·그림, 해금 가격", typeof(WorldData), "Assets/Data/Worlds"),
+        ("강화·낚싯대·보상", "단계별 수치와 값, 낚싯대 그림", typeof(GameData), "Assets/Data/GameData.asset"),
+        ("낚시꾼", "자세 그림, 낚싯대 자리", typeof(AnglerView), null),
+        ("연못", "찌, 줄, 물고기 그림자, 물 튐, 말풍선", typeof(PondView), null),
+        ("양동이 (선착장)", "담긴 양에 따른 그림", typeof(BucketView), null),
+        ("싸움 HUD", "고리, 체력, 시간, 판정 글자와 색", typeof(FightHud), null),
+        ("메뉴 단추", "단추와 열리는 창의 짝", typeof(MenuBar), null),
+        ("조명", "시간대별 해, 등불, 전체 빛", typeof(SceneLight), null),
+        ("소리", "일마다 나는 효과음, 크기", typeof(GameSound), null),
+        ("화면 배치", "낚시터의 자리와 크기", typeof(ScreenLayout), null),
+        ("반복되는 칸", "상점·도감·양동이의 한 칸 (프리팹)", null, "Assets/Prefabs"),
+    };
+
+    static readonly (string label, string path)[] Folders =
+    {
+        ("그림", "Assets/Art"), ("소리", "Assets/Sound"), ("데이터", "Assets/Data"), ("프리팹", "Assets/Prefabs"), ("코드", "Assets/Scripts"),
+    };
 
     public override void OnInspectorGUI()
     {
-        if (!Application.isPlaying)
-        {
-            EditorGUILayout.LabelField("미리보기", EditorStyles.boldLabel);
-            int screen = GUILayout.SelectionGrid(-1, Screens, 4);
-            if (screen >= 0) ShowScreen(screen);
-            int time = GUILayout.SelectionGrid(-1, new[] { "낮", "해 질 녘", "밤" }, 3);
-            if (time >= 0) ShowTime(time);
-
-            EditorGUILayout.LabelField("고칠 곳 열기", EditorStyles.boldLabel);
-            int open = GUILayout.SelectionGrid(-1, new[] { "물고기·낚싯대·가격", "그림 폴더", "소리 폴더", "반복되는 칸 (프리팹)", "시간대별 빛", "창과 HUD 그림" }, 2);
-            if (open == 4) Selection.activeObject = ((SceneLight)Ref("lights")).gameObject;
-            else if (open >= 0) Open(new[] { "Assets/GameData.asset", "Assets/Art/Pond", "Assets/Sound/bite.wav", "Assets/Prefabs/ShopCell.prefab", "", "Assets/Art/Window" }[open]);
-            EditorGUILayout.Space();
-        }
         DrawDefaultInspector();
+        if (Application.isPlaying) return;
+
+        Title("미리보기");
+        int phase = GUILayout.SelectionGrid(-1, Phases, 4);
+        if (phase >= 0) ShowPhase(phase);
+        var popups = All<Popup>().OrderBy(p => p.name).ToArray();
+        int popup = GUILayout.SelectionGrid(-1, popups.Select(p => p.name).ToArray(), 4);
+        if (popup >= 0) ShowPopup(popups[popup]);
+        int time = GUILayout.SelectionGrid(-1, new[] { "낮", "해 질 녘", "밤" }, 3);
+        if (time >= 0) ShowTime((Daylight)time);
+        var worlds = ((GameData)serializedObject.FindProperty("data").objectReferenceValue).worlds;
+        int world = GUILayout.SelectionGrid(-1, worlds.Select(w => w.title).ToArray(), 4);
+        if (world >= 0) ShowWorld(worlds[world]);
+
+        Title("무엇을 고칠까요?");
+        foreach (var (what, hint, part, path) in Guide)
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button(what, GUILayout.Width(110))) Open(path != null ? Asset(path) : All<MonoBehaviour>().First(part.IsInstanceOfType).gameObject);
+                EditorGUILayout.LabelField(hint, EditorStyles.miniLabel, GUILayout.MinWidth(60));
+                using (new EditorGUI.DisabledScope(part == null))
+                    if (GUILayout.Button("코드", GUILayout.Width(40))) AssetDatabase.OpenAsset(Script(part));
+            }
+
+        Title("폴더");
+        int folder = GUILayout.SelectionGrid(-1, Folders.Select(f => f.label).ToArray(), Folders.Length);
+        if (folder >= 0) Open(Asset(Folders[folder].path));
     }
 
-    static void Open(string path)
+    static void Title(string text)
     {
-        var asset = AssetDatabase.LoadMainAssetAtPath(path);
-        Selection.activeObject = asset;
-        EditorGUIUtility.PingObject(asset);
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField(text, EditorStyles.boldLabel);
     }
 
-    public void ShowScreen(int n)
+    static T[] All<T>() where T : Object => FindObjectsByType<T>(FindObjectsInactive.Include);
+
+    static Object Asset(string path) => AssetDatabase.LoadMainAssetAtPath(path);
+
+    public static Object Script(Type type) => AssetDatabase.FindAssets(type.Name + " t:MonoScript", new[] { "Assets/Scripts" })
+        .Select(g => AssetDatabase.LoadAssetAtPath<MonoScript>(AssetDatabase.GUIDToAssetPath(g))).First(s => s.name == type.Name);
+
+    static void Open(Object target)
+    {
+        Selection.activeObject = target;
+        EditorGUIUtility.PingObject(target);
+    }
+
+    // ---- 미리보기
+
+    public void ShowPhase(int n)
     {
         bool fight = n == 2, caught = n == 3;
-        Active(n == 1, "bite");
-        Active(fight, "fight", "verdict", "damage", "gain", "linePull");
-        Active(n == 1 || fight, "pondFish");
-        Active(!fight && !caught, "line");
-        Active(!caught, "bobber");
-        Active(caught, "card");
-        Active(false, "splashes");
-        var windows = new SerializedObject(Ref("popups")).FindProperty("windows");
-        for (int i = 0; i < windows.arraySize; i++) Active(windows.GetArrayElementAtIndex(i), n == 4 + i);
-        Picture("angler", (Sprite)Ref(fight ? "anglerPull" : caught ? "anglerHappy" : "anglerIdle"));
-        var rod = ((GameData)Ref("data")).rods[0];
-        Picture("rod", fight ? rod.pulled : rod.sprite);
-        ((SpriteRenderer)Ref("rod")).enabled = !caught;
+        var pond = new SerializedObject(All<PondView>()[0]);
+        Active(pond, n == 1, "bite");
+        Active(pond, fight, "linePull");
+        Active(pond, n == 1 || fight, "pondFish");
+        Active(pond, !fight && !caught, "line");
+        Active(pond, !caught, "bobber");
+        Active(pond, false, "splashes");
+        Active(new SerializedObject(All<FightHud>()[0]), fight, "fight", "verdict", "damage", "gain");
+        SetActive(All<CatchCard>()[0].gameObject, caught);
+        ShowPopup(null);
+
+        var view = new SerializedObject(All<AnglerView>()[0]);
+        Picture(view, "angler", (Sprite)view.FindProperty(fight ? "anglerPull" : caught ? "anglerHappy" : "anglerIdle").objectReferenceValue, true);
+        var rod = ((GameData)serializedObject.FindProperty("data").objectReferenceValue).rods[0];
+        Picture(view, "rod", fight ? rod.pulled : rod.sprite, !caught);
     }
 
-    public void ShowTime(int n)
+    public void ShowPopup(Popup shown)
     {
-        var light = (SceneLight)Ref("lights");
-        foreach (var o in light.GetComponentsInChildren<Component>(true)) Undo.RecordObject(o, "미리보기");
-        light.Show((Daylight)n);
-        EditorUtility.SetDirty(light.gameObject);
+        foreach (var p in All<Popup>()) SetActive(p.gameObject, p == shown);
     }
 
-    Object Ref(string field) => serializedObject.FindProperty(field).objectReferenceValue;
+    public void ShowTime(Daylight time) => Change(All<SceneLight>()[0], v => v.Show(time));
+    public void ShowWorld(WorldData world) => Change(All<WorldView>()[0], v => v.Show(world));
 
-    void Picture(string image, Sprite sprite)
+    static void Change<T>(T view, Action<T> act) where T : Component
     {
-        var i = (SpriteRenderer)Ref(image);
+        var parts = view.GetComponentsInChildren<Component>(true);
+        foreach (var o in parts) Undo.RecordObject(o, "미리보기");
+        act(view);
+        foreach (var o in parts) EditorUtility.SetDirty(o);
+    }
+
+    static void Picture(SerializedObject view, string field, Sprite sprite, bool on)
+    {
+        var i = (SpriteRenderer)view.FindProperty(field).objectReferenceValue;
         Undo.RecordObject(i, "미리보기");
         i.sprite = sprite;
+        i.enabled = on;
         EditorUtility.SetDirty(i);
     }
 
-    void Active(bool on, params string[] fields)
+    static void Active(SerializedObject view, bool on, params string[] fields)
     {
-        foreach (var p in fields.Select(serializedObject.FindProperty))
+        foreach (var p in fields.Select(view.FindProperty))
             if (p.isArray)
-                for (int i = 0; i < p.arraySize; i++) Active(p.GetArrayElementAtIndex(i), on);
-            else Active(p, on);
+                for (int i = 0; i < p.arraySize; i++) SetActive(p.GetArrayElementAtIndex(i).objectReferenceValue, on);
+            else SetActive(p.objectReferenceValue, on);
     }
 
-    static void Active(SerializedProperty p, bool on)
+    static void SetActive(Object o, bool on)
     {
-        var o = p.objectReferenceValue;
         if (!o) return;
         var g = o as GameObject ? (GameObject)o : ((Component)o).gameObject;
         Undo.RecordObject(g, "미리보기");

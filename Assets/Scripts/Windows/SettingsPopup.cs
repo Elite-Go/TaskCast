@@ -1,0 +1,60 @@
+using UnityEngine;
+
+public class SettingsPopup : Popup
+{
+    /// 초기화를 한 번 누른 뒤 다시 눌러야 하는 시간(초).
+    const float ConfirmTime = 3;
+
+    [SerializeField] ScreenLayout layout;
+    [Tooltip("작게, 보통, 크게")] [SerializeField] LabelButton[] scales;
+    [Tooltip("끔, 1, 2, 3")] [SerializeField] LabelButton[] volumes;
+    [SerializeField] LabelButton reset, quit;
+    [Header("개발자 모드 (빌드에 넣을지는 Game에서 정한다)")]
+    [SerializeField] LabelButton dev;
+    [SerializeField] Popup devWindow;
+    [Tooltip("개발자 모드가 없을 때 줄어드는 창 높이")] [SerializeField] float devHeight = 19;
+
+    float confirmUntil;
+
+    public override void Bind(Session session)
+    {
+        base.Bind(session);
+        for (int i = 0; i < scales.Length; i++)
+        {
+            int scale = i + 1;
+            scales[i].OnClick(() => layout.SetScale(scale));
+        }
+        for (int i = 0; i < volumes.Length; i++)
+        {
+            int volume = i;
+            volumes[i].OnClick(() => { Save.volume = volume; session.Commit(); });
+        }
+        reset.OnClick(Reset);
+        quit.OnClick(() => { session.Write(); Application.Quit(); });
+        dev.OnClick(devWindow.Toggle);
+        if (session.DevMode) return;
+        dev.gameObject.SetActive(false);
+        ((RectTransform)transform).sizeDelta -= Vector2.up * devHeight;
+    }
+
+    protected override void Refresh()
+    {
+        for (int i = 0; i < scales.Length; i++)
+            scales[i].Show(scales[i].label.text, i + 1 == layout.Scale ? LabelButton.State.Selected : layout.Fits(i + 1) ? LabelButton.State.Normal : LabelButton.State.Disabled);
+        for (int i = 0; i < volumes.Length; i++)
+            volumes[i].Show(volumes[i].label.text, i == Save.volume ? LabelButton.State.Selected : LabelButton.State.Normal);
+    }
+
+    /// 되돌릴 수 없으므로 두 번 눌러야 지운다.
+    void Reset()
+    {
+        if (Time.unscaledTime < confirmUntil)
+        {
+            confirmUntil = 0;
+            session.Reset();
+        }
+        else confirmUntil = Time.unscaledTime + ConfirmTime;
+    }
+
+    void Update() => reset.label.text = Time.unscaledTime < confirmUntil ? "한 번 더 누르면 지워져요" : "데이터 초기화";
+}

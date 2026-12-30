@@ -14,7 +14,7 @@ public class SaveTests
     [SetUp]
     public void SetUp()
     {
-        data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/GameData.asset");
+        data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset");
         save = SaveData.New(data);
         dir = Path.Combine(Path.GetTempPath(), "taskcast-" + Guid.NewGuid());
         Directory.CreateDirectory(dir);
@@ -24,21 +24,22 @@ public class SaveTests
     [TearDown]
     public void TearDown() => Directory.Delete(dir, true);
 
+    bool Buy(UpgradeKind kind) => save.Upgrade(data.Upgrade(kind));
     Catch Fish(string id, int quality = 0) => new() { fish = id, cm = 10, quality = quality };
 
     [Test]
     public void 코인이_부족하면_아무것도_바뀌지_않는다()
     {
         save.coins = 29;
-        Assert.IsFalse(save.UpgradeDamage(data));
-        Assert.IsFalse(save.UpgradeReel(data));
-        Assert.IsFalse(save.UpgradeSight(data));
+        Assert.IsFalse(Buy(UpgradeKind.피해));
+        Assert.IsFalse(Buy(UpgradeKind.바늘속도));
+        Assert.IsFalse(Buy(UpgradeKind.판정구간));
         Assert.IsFalse(save.BuyRod(data.rods[1]));
-        Assert.IsFalse(save.UpgradeBucket(data));
+        Assert.IsFalse(Buy(UpgradeKind.양동이));
         Assert.AreEqual(29, save.coins);
         Assert.AreEqual(0, save.damage);
         save.coins = 30;
-        Assert.IsTrue(save.UpgradeDamage(data));
+        Assert.IsTrue(Buy(UpgradeKind.피해));
         Assert.AreEqual(0, save.coins);
         Assert.AreEqual(1, save.damage);
     }
@@ -47,16 +48,16 @@ public class SaveTests
     public void 전부_사면_더_살_수_없고_합계가_계획과_같다()
     {
         save.coins = 1_000_000;
-        while (save.UpgradeDamage(data)) { }
-        while (save.UpgradeReel(data)) { }
-        while (save.UpgradeSight(data)) { }
+        while (Buy(UpgradeKind.피해)) { }
+        while (Buy(UpgradeKind.바늘속도)) { }
+        while (Buy(UpgradeKind.판정구간)) { }
         Assert.AreEqual(12640 + 6130 + 7060, 1_000_000 - save.coins);
         int before = save.coins;
         foreach (var r in data.rods) save.BuyRod(r);
-        while (save.UpgradeBucket(data)) { }
+        while (Buy(UpgradeKind.양동이)) { }
         Assert.AreEqual(6000, before - save.coins);
         Assert.IsFalse(save.BuyRod(data.rods[1]));
-        Assert.AreEqual(30, data.bucketSize[save.bucket]);
+        Assert.AreEqual(30, save.Room(data));
     }
 
     [Test]
@@ -81,7 +82,7 @@ public class SaveTests
         Assert.AreEqual(6, save.coins);
         Assert.IsFalse(save.HasPending);
         save.coins = 150;
-        Assert.IsTrue(save.UpgradeBucket(data));
+        Assert.IsTrue(Buy(UpgradeKind.양동이));
         Assert.IsTrue(save.HasRoom(data));
     }
 
@@ -160,7 +161,61 @@ public class SaveTests
         string fish = string.Join(",", Enumerable.Repeat("{\"fish\":\"carp\",\"tank\":1,\"shown\":true}", 13));
         File.WriteAllText(path, "{\"version\":1,\"coins\":7,\"tanks\":[1,0],\"props\":[\"arch\"],\"kept\":[" + fish + "]}");
         var s = SaveData.Load(path, data);
-        Assert.AreEqual((13, 15, 7), (s.kept.Count, data.bucketSize[s.bucket], s.coins));
+        Assert.AreEqual((13, 15, 7), (s.kept.Count, s.Room(data), s.coins));
+    }
+
+    [Test]
+    public void 월드는_순서대로_골드를_내고_해금한다()
+    {
+        int price = data.worlds[1].price;
+        save.coins = price - 1;
+        Assert.IsFalse(save.UnlockWorld(data));
+        Assert.AreEqual((price - 1, 0), (save.coins, save.unlocked));
+        save.coins = 100_000_000;
+        while (save.UnlockWorld(data)) { }
+        Assert.AreEqual(data.worlds.Length - 1, save.unlocked);
+        Assert.AreEqual(data.worlds.Skip(1).Sum(w => w.price), 100_000_000 - save.coins);
+    }
+
+    [Test]
+    public void 다른_월드의_물고기와_기록은_다시_읽어도_남는다()
+    {
+        var far = data.worlds[^1].fish[0];
+        save.Land(Fish(far.id), DateTime.Today);
+        save.KeepPending(data);
+        save.Write(path);
+        var s = SaveData.Load(path, data);
+        Assert.AreEqual((far.id, 1), (s.kept.Single().fish, s.Record(far).count));
+        File.WriteAllText(path, "{\"version\":1,\"world\":99,\"unlocked\":1}");
+        s = SaveData.Load(path, data);
+        Assert.AreEqual((1, 1), (s.world, s.unlocked));
+    }
+
+    [Test]
+    public void 초기화하면_설정만_남는다()
+    {
+        save.coins = 500;
+        Buy(UpgradeKind.피해);
+        save.unlocked = save.world = 1;
+        save.Land(Fish("carp"), DateTime.Today);
+        save.KeepPending(data);
+        save.Land(Fish("eel"), DateTime.Today);
+        (save.scale, save.volume, save.windowLeft) = (3, 1, 77);
+        save.Reset(data);
+        var want = SaveData.New(data);
+        (want.scale, want.volume, want.windowLeft) = (3, 1, 77);
+        Assert.AreEqual(JsonUtility.ToJson(want), JsonUtility.ToJson(save));
+        Assert.IsFalse(save.HasPending);
+    }
+
+    [Test]
+    public void 월드가_갈수록_물고기가_달라지고_체력이_높아진다()
+    {
+        var all = data.worlds.SelectMany(w => w.fish).ToArray();
+        Assert.AreEqual(all.Length, all.Select(f => f.id).Distinct().Count(), "겹치는 id");
+        for (int i = 1; i < data.worlds.Length; i++)
+            foreach (var (a, b) in data.worlds[i - 1].fish.GroupBy(f => f.grade).Join(data.worlds[i].fish.GroupBy(f => f.grade), g => g.Key, g => g.Key, (a, b) => (a, b)))
+                Assert.Greater(b.Min(f => f.hp), a.Max(f => f.hp), $"{data.worlds[i].title} {a.Key}");
     }
 }
 
@@ -179,8 +234,14 @@ public class SlotTests
     [Test]
     public void 그림과_소리_칸이_비어_있지_않다()
     {
-        var data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/GameData.asset");
-        foreach (var f in data.fish) Assert.IsTrue(f.sprite && f.big, f.name);
+        var data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset");
+        foreach (var w in data.worlds)
+        {
+            Assert.IsTrue(w.ground && w.waterBack && w.waterFront && w.mapIcon && w.mapOutline, w.title);
+            foreach (var s in w.surface.Concat(w.weeds).Concat(w.reeds)) Assert.IsTrue(s, w.title);
+            foreach (var f in w.fish) Assert.IsTrue(f.sprite && f.big, f.name);
+        }
+        foreach (var u in data.upgrades) Assert.IsTrue(u.icon, u.name);
         foreach (var r in data.rods) Assert.IsTrue(r.sprite && r.pulled && r.icon, r.name);
 
         var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenPreviewScene("Assets/Scenes/SampleScene.unity");
@@ -189,7 +250,7 @@ public class SlotTests
             foreach (var part in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MonoBehaviour>(true)))
             {
                 Assert.IsNotNull(part, "스크립트를 찾을 수 없는 컴포넌트");
-                if (part is not (Game or Popup or Popups or CatchCard or Window or SceneLight or Flipbook)) continue;
+                if (part is not (IGameView or Game or Window or SelectEffect or MapNode or Flipbook)) continue;
                 var p = new SerializedObject(part).GetIterator();
                 while (p.NextVisible(true))
                     if (p.propertyType == SerializedPropertyType.ObjectReference)

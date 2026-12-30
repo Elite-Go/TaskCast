@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e3ec2d7530549f4a8345d7eba8da60d, type: 3}
+  m_Name: World4
+  m_EditorClassIdentifier: Assembly-CSharp::WorldData
+  title: "\uBCC4\uBE5B \uC2EC\uD574"
+  description: "\uBCC4\uC774 \uC7A0\uAE34 \uAE4A\uC740 \uBC14\uB2E4"
+  price: 150000
+  mapIcon: {fileID: 21300000, guid: 5aca4ad8e1fcce64cabd82256eacd681, type: 3}
+  mapOutline: {fileID: 21300000, guid: 17a833c8b17ec3d46882669e6eade32b, type: 3}
+  ground: {fileID: 21300000, guid: eddf16ed3e8e17d42b3d8136941c9723, type: 3}
+  waterBack: {fileID: 21300000, guid: 0adb44a8296f4234ca83bf123349e9ea, type: 3}
+  waterFront: {fileID: 21300000, guid: e42ebc87b4e2f02498b2941236809796, type: 3}
+  surface:
+  - {fileID: 21300000, guid: 49db19e4d943172438ccacb3ba9cadc6, type: 3}
+  - {fileID: 21300000, guid: 652e9bf5de25fb14a83df5f807dd517b, type: 3}
+  - {fileID: 21300000, guid: 8329c8f84b931c14da6e66b3218b851a, type: 3}
+  - {fileID: 21300000, guid: b67126ddc3c5e264d96c296f4d6b1b2c, type: 3}
+  weeds:
+  - {fileID: 21300000, guid: 6be5f000b68daad41bbf880267bc0619, type: 3}
+  - {fileID: 21300000, guid: 1f627e3160b03624d91406b528706c08, type: 3}
+  - {fileID: 21300000, guid: 0e900cba369bfb3419a925f5404e8ed3, type: 3}
+  - {fileID: 21300000, guid: 3d8e54c30650c8741a31afb010010363, type: 3}
+  reeds:
+  - {fileID: 21300000, guid: 7875f685c8911b24cbe299f2ba9b4f32, type: 3}
+  - {fileID: 21300000, guid: 099659f13ec8f164596a60d0f745ccdf, type: 3}
+  - {fileID: 21300000, guid: 447802fb9f6e26447a984a0d456b0db8, type: 3}
+  - {fileID: 21300000, guid: e080475c0ab7bdc4b84a9365e4cd9ad6, type: 3}
+  fish:
+  - name: "\uC0DB\uBE44\uB298\uCE58"
+    id: lanternfish
+    sprite: {fileID: 21300000, guid: 3711c78e16b6e6747afdfd2e6e2fa633, type: 3}
+    big: {fileID: 21300000, guid: 96b10f96080c90844875c3e8843037b7, type: 3}
+    grade: 0
+    hp: 150
+    limit: 14
+    speed: 220
+    zone: 36
+    price: 170
+    weight: 40
+    minCm: 5
+    maxCm: 15
+  - name: "\uC568\uD241\uC774"
+    id: hatchetfish
+    sprite: {fileID: 21300000, guid: 74bf5fc91ff32324bb4ca1833945037e, type: 3}
+    big: {fileID: 21300000, guid: 731930d59905546499cee6d4427cce5d, type: 3}
+    grade: 1
+    hp: 280
+    limit: 16
+    speed: 265
+    zone: 30
+    price: 360
+    weight: 28
+    minCm: 4
+    maxCm: 12
+  - name: "\uCD08\uB871\uC544\uADC0"
+    id: anglerfish
+    sprite: {fileID: 21300000, guid: 80a3ab889a8609247aefbefdd9d0a668, type: 3}
+    big: {fileID: 21300000, guid: c16f60e1a331b724fb36d2995d205601, type: 3}
+    grade: 2
+    hp: 460
+    limit: 18
+    speed: 305
+    zone: 25
+    price: 780
+    weight: 18
+    minCm: 30
+    maxCm: 100
+  - name: "\uC0B0\uAC08\uCE58"
+    id: oarfish
+    sprite: {fileID: 21300000, guid: d954f7f0e442e074c9188532de9adaf5, type: 3}
+    big: {fileID: 21300000, guid: b4a7b6c5ebc52cb4280681041efd06d4, type: 3}
+    grade: 3
+    hp: 760
+    limit: 20
+    speed: 350
+    zone: 20
+    price: 1800
+    weight: 10
+    minCm: 300
+    maxCm: 800
+  - name: "\uC2EC\uD574\uC6A9"
+    id: abyssdragon
+    sprite: {fileID: 21300000, guid: 666dca597c132d0428cb44b3a9922703, type: 3}
+    big: {fileID: 21300000, guid: 8bc38feeae0b1014bbf5bd109288bc29, type: 3}
+    grade: 4
+    hp: 1200
+    limit: 20
+    speed: 400
+    zone: 16
+    price: 6000
+    weight: 4
+    minCm: 500
+    maxCm: 900

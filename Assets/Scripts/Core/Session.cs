@@ -1,0 +1,93 @@
+using System;
+using UnityEngine;
+
+/// 진행 중인 게임. 데이터, 저장, 낚시 규칙을 묶고 바뀐 것을 신호로 알린다. 화면이 어떻게 생겼는지는 모른다.
+public class Session
+{
+    /// 바늘을 그린 뒤 화면에 보이기까지 걸리는 시간(초). 본 순간에 눌러도 그만큼 늦게 들어오므로 빼 준다.
+    /// 화면을 찍어 잰 값 약 18ms에 모니터가 그리는 시간을 더했다.
+    const double DisplayLag = 0.025;
+
+    public readonly GameData Data;
+    public readonly SaveData Save;
+    public readonly Fishing Fishing;
+    public readonly bool DevMode;
+
+    readonly string path;
+    Phase shown = (Phase)(-1);
+
+    /// 낚시 단계가 바뀌었다. 시작할 때도 한 번 온다.
+    public event Action<Phase> PhaseChanged;
+    /// 저장할 내용(코인, 양동이, 강화, 월드, 설정)이 바뀌었다.
+    public event Action Changed;
+
+    public Session(GameData data, string path, bool devMode)
+    {
+        Data = data;
+        DevMode = devMode;
+        this.path = path;
+        Save = SaveData.Load(path, data);
+        Fishing = new Fishing(data, Save, () => UnityEngine.Random.value, Now);
+        Fishing.Landed += () =>
+        {
+            Save.Land(Fishing.caught, DateTime.Now);
+            Commit();
+        };
+    }
+
+    public static double Now => Time.realtimeSinceStartupAsDouble;
+    public WorldData World => Data.worlds[Save.world];
+    /// 싸우는 중이거나 낚은 물고기를 정하기 전에는 월드를 옮길 수 없다.
+    public bool CanTravel => Fishing.phase is not (Phase.Fight or Phase.Caught);
+
+    public void Tick()
+    {
+        Fishing.Tick(Now);
+        if (shown == Fishing.phase) return;
+        shown = Fishing.phase;
+        PhaseChanged?.Invoke(shown);
+    }
+
+    public void Click(double time) => Fishing.Click(time - DisplayLag);
+
+    /// 저장하고 화면에 알린다. Save를 바꾼 뒤에는 이것을 부른다.
+    public void Commit()
+    {
+        Write();
+        Changed?.Invoke();
+    }
+
+    public void Write() => Save.Write(path);
+
+    public void SellPending()
+    {
+        Save.SellPending(Data);
+        Recast();
+    }
+
+    public void KeepPending()
+    {
+        if (Save.KeepPending(Data)) Recast();
+    }
+
+    public void Travel(int world)
+    {
+        if (!CanTravel || world > Save.unlocked) return;
+        Save.world = world;
+        Recast();
+    }
+
+    /// 처음 상태로 되돌린다. 화면 크기, 소리, 자리는 남긴다. 직전 저장은 옆에 따로 남긴다.
+    public void Reset()
+    {
+        Save.Write(path + ".before-reset");
+        Save.Reset(Data);
+        Recast();
+    }
+
+    void Recast()
+    {
+        Fishing.Resolve(Now);
+        Commit();
+    }
+}
