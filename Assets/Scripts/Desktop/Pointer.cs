@@ -16,7 +16,7 @@ public class Pointer : MonoBehaviour
     readonly List<RaycastResult> hits = new();
     InputAction button;
     PointerEventData data;
-    GameObject pressed, dragged;
+    GameObject pressed, dragged, hovered;
 
     void OnEnable()
     {
@@ -40,6 +40,7 @@ public class Pointer : MonoBehaviour
         var top = hits.Count > 0 ? hits[0].gameObject : null;
         data.pointerCurrentRaycast = hits.Count > 0 ? hits[0] : default;
 
+        Hover(top);
         // 놓기보다 먼저 처리해야 마지막 이동이 빠지지 않는다.
         if (dragged && data.delta != Vector2.zero) ExecuteEvents.Execute(dragged, data, ExecuteEvents.dragHandler);
         while (edges.TryDequeue(out var e))
@@ -51,9 +52,22 @@ public class Pointer : MonoBehaviour
         DesktopWindow.SetClickThrough(!top && !pressed);
     }
 
+    void Hover(GameObject top)
+    {
+        // 누르고 있는 동안에는 다른 단추에 반응하지 않는다
+        var next = pressed ? hovered : ExecuteEvents.GetEventHandler<IPointerEnterHandler>(top);
+        if (next == hovered) return;
+        if (hovered) ExecuteEvents.Execute(hovered, data, ExecuteEvents.pointerExitHandler);
+        if (next) ExecuteEvents.Execute(next, data, ExecuteEvents.pointerEnterHandler);
+        hovered = next;
+    }
+
     void Press(GameObject top)
     {
         if (!top) return;
+        // 창 안의 단추나 칸을 눌러도 그 창이 맨 앞으로 온다
+        var window = top.GetComponentInParent<Window>();
+        if (window) window.transform.SetAsLastSibling();
         data.pressPosition = data.position;
         data.pointerPressRaycast = data.pointerCurrentRaycast;
         pressed = top;

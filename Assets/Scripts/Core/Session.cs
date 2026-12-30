@@ -70,6 +70,12 @@ public class Session
         if (Save.KeepPending(Data)) Recast();
     }
 
+    /// 싸우던 물고기를 놓아주고 바로 다시 던진다.
+    public void GiveUp()
+    {
+        if (Fishing.phase == Phase.Fight) Fishing.Resolve(Now);
+    }
+
     public void Travel(int world)
     {
         if (!CanTravel || world > Save.unlocked) return;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,8 +16,21 @@ public class DexPopup : Popup
     [SerializeField] GameObject record;
     [SerializeField] Text title, grade, size, count, first;
 
-    int world;
+    readonly List<LabelButton> tabButtons = new();
+    readonly List<DexCell> cells = new();
+    int world, shown = -1;
     string picked;
+
+    public override void Bind(Session session)
+    {
+        base.Bind(session);
+        for (int i = 0; i < Data.worlds.Length; i++)
+        {
+            int n = i;
+            tabButtons.Add(Instantiate(tabPrefab, tabs));
+            tabButtons[i].OnClick(() => { world = n; picked = null; Refresh(); });
+        }
+    }
 
     protected override void Opened() => world = Save.world;
 
@@ -24,18 +38,17 @@ public class DexPopup : Popup
     {
         world = Mathf.Min(world, Save.unlocked);
         found.text = $"발견 {Save.dex.Count} / {Data.worlds.Sum(w => w.fish.Length)}";
-        Ui.Clear(tabs);
-        for (int i = 0; i < Data.worlds.Length; i++)
+        for (int i = 0; i < tabButtons.Count; i++)
         {
-            int n = i;
             bool open = i <= Save.unlocked;
-            var tab = Instantiate(tabPrefab, tabs);
-            tab.Show(open ? Data.worlds[i].title : "???", i == world ? LabelButton.State.Selected : open ? LabelButton.State.Normal : LabelButton.State.Disabled);
-            tab.OnClick(() => { world = n; picked = null; Refresh(); });
+            tabButtons[i].Show(open ? Data.worlds[i].title : "???", i == world ? LabelButton.State.Selected : open ? LabelButton.State.Normal : LabelButton.State.Disabled);
         }
-        Ui.Clear(list);
-        foreach (var f in Data.worlds[world].fish)
-            Instantiate(cellPrefab, list).Show(f, Save.Record(f) != null, Data.gradeColor[(int)f.grade], () => { picked = f.id; Refresh(); });
+        if (shown != world) BuildCells();
+        for (int i = 0; i < cells.Count; i++)
+        {
+            var f = Data.worlds[world].fish[i];
+            cells[i].Show(f, Save.Record(f) != null, Data.gradeColor[(int)f.grade], f.id == picked);
+        }
 
         var fish = picked == null ? null : Data.Fish(picked);
         var entry = fish == null ? null : Save.Record(fish);
@@ -48,5 +61,19 @@ public class DexPopup : Popup
         size.text = $"최대 크기  {entry.maxCm:0.0} cm";
         count.text = $"잡은 수  {entry.count} 마리";
         first.text = $"첫 기록  {entry.first}";
+    }
+
+    /// 월드가 바뀔 때만 칸을 새로 만든다. 고를 때마다 만들면 선택 효과가 끊긴다.
+    void BuildCells()
+    {
+        shown = world;
+        Ui.Clear(list);
+        cells.Clear();
+        foreach (var f in Data.worlds[world].fish)
+        {
+            var cell = Instantiate(cellPrefab, list);
+            cell.OnClick(() => { picked = f.id; Refresh(); });
+            cells.Add(cell);
+        }
     }
 }

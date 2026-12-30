@@ -19,9 +19,9 @@ public class GameEditor : Editor
         ("낚시꾼", "자세 그림, 낚싯대 자리", typeof(AnglerView), null),
         ("연못", "찌, 줄, 물고기 그림자, 물 튐, 말풍선", typeof(PondView), null),
         ("양동이 (선착장)", "담긴 양에 따른 그림", typeof(BucketView), null),
-        ("싸움 HUD", "고리, 체력, 시간, 판정 글자와 색", typeof(FightHud), null),
+        ("싸움 HUD", "고리, 체력, 시간, 판정 글자, 튀는 피해 숫자, 포기 깃발", typeof(FightHud), null),
         ("메뉴 단추", "단추와 열리는 창의 짝", typeof(MenuBar), null),
-        ("지도 창", "월드 칸의 자리, 고를 때의 외곽선과 크기", typeof(MapPopup), null),
+        ("지도 창", "월드 칸의 자리, 올리고 고를 때의 효과", typeof(MapPopup), null),
         ("상점 창", "상품 목록의 배치", typeof(ShopPopup), null),
         ("도감 창", "월드 탭, 물고기 칸, 기록", typeof(DexPopup), null),
         ("양동이 창", "보관 칸, 고른 물고기 정보", typeof(BucketPopup), null),
@@ -102,7 +102,7 @@ public class GameEditor : Editor
         Active(pond, !fight && !caught, "line");
         Active(pond, !caught, "bobber");
         Active(pond, false, "splashes");
-        Active(new SerializedObject(All<FightHud>()[0]), fight, "fight", "verdict", "damage", "gain");
+        Active(new SerializedObject(All<FightHud>()[0]), fight, "fight", "verdict", "damage");
         SetActive(All<CatchCard>()[0].gameObject, caught);
         ShowPopup(null);
 

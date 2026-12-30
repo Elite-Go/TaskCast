@@ -32,8 +32,6 @@ public class Fishing
     public float speed { get; private set; }
     /// 판정 구간의 각도.
     public float zone { get; private set; }
-    /// 마지막 타격으로 늘어난 시간.
-    public double gained { get; private set; }
     public double zoneFrom { get; private set; }
     public double zoneTo { get; private set; }
     public double restUntil { get; private set; }
@@ -156,9 +154,7 @@ public class Fishing
         if (perfect) perfects++;
         hp = Math.Max(0, hp - damage);
         // 남은 시간은 처음 제한 시간을 넘지 않는다.
-        double extended = Math.Min(until + (perfect ? data.perfectTime : data.goodTime), last + fish.limit);
-        gained = Math.Max(0, extended - until);
-        until += gained;
+        until = Math.Max(until, Math.Min(until + (perfect ? data.perfectTime : data.goodTime), last + fish.limit));
         if (hp > 0) NewZone();
         Judged?.Invoke(perfect ? Judge.Perfect : Judge.Good, damage);
         if (hp == 0) Land();

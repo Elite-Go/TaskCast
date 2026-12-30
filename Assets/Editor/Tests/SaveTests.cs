@@ -220,6 +220,19 @@ public class SaveTests
 }
 
 /// 인스펙터의 칸을 비워 두면 재생 중에야 드러나므로 미리 찾는다.
+public class WindowTests
+{
+    static readonly Rect Other = new(100, 100, 200, 150);
+
+    [TestCase(304, 120, 300, 120, TestName = "오른쪽에 나란히")]
+    [TestCase(47, 104, 50, 100, TestName = "왼쪽에 붙고 아래 끝을 맞춤")]
+    [TestCase(103, 246, 100, 250, TestName = "위에 붙고 왼쪽 끝을 맞춤")]
+    [TestCase(310, 120, 310, 120, TestName = "멀면 그대로")]
+    [TestCase(302, 400, 302, 400, TestName = "세로로 떨어져 있으면 그대로")]
+    public void 창은_가까운_테두리에_달라붙는다(float x, float y, float wantX, float wantY) =>
+        Assert.AreEqual(new Vector2(wantX, wantY), Window.Snap(new Rect(x, y, 50, 40), new[] { Other }, 6));
+}
+
 public class SlotTests
 {
     [Test]

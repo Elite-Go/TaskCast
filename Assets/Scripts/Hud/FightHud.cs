@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// 싸움 화면: 판정 고리, 바늘, 체력, 남은 시간, 판정 글자.
+/// 싸움 화면: 판정 고리, 바늘, 체력, 남은 시간, 판정 글자, 포기 깃발.
 public class FightHud : MonoBehaviour, IGameView
 {
     static readonly string[] Words = { "완벽!", "성공", "빗나감" };
@@ -16,7 +16,11 @@ public class FightHud : MonoBehaviour, IGameView
     [SerializeField] Image gradeDot, hpBar, hpLag;
     [Header("판정 글자")]
     [SerializeField] Text verdict;
-    [SerializeField] Text damage, gain;
+    [Tooltip("체력 바 위로 튀어오르는 피해 숫자")] [SerializeField] Text damage;
+    [Tooltip("튀어오르는 높이 (그림 픽셀)")] [SerializeField] float popHeight = 9;
+    [Tooltip("튀어올라 사라질 때까지의 시간(초)")] [SerializeField] float popTime = 0.65f;
+    [Header("포기")]
+    [Tooltip("낚시꾼 머리 위의 흰 깃발")] [SerializeField] Button giveUp;
     [Header("색")]
     [SerializeField] Color perfectText = Color.white;
     [SerializeField] Color timeColor = Color.white, alarmColor = Color.red;
@@ -25,9 +29,9 @@ public class FightHud : MonoBehaviour, IGameView
 
     Session session;
     Fishing fishing;
-    float barWidth, lagWidth, verdictStart, verdictUntil, hitStart = -1;
+    float barWidth, lagWidth, verdictStart, verdictUntil, hitStart = -1, popStart;
     int shownSeconds;
-    Vector2 shake, fightHome, verdictHome;
+    Vector2 shake, fightHome, verdictHome, damageHome;
 
     public void Bind(Session session)
     {
@@ -35,12 +39,14 @@ public class FightHud : MonoBehaviour, IGameView
         fishing = session.Fishing;
         fightHome = fight.anchoredPosition;
         verdictHome = verdict.rectTransform.anchoredPosition;
+        damageHome = damage.rectTransform.anchoredPosition;
         barWidth = hpBar.rectTransform.sizeDelta.x;
-        foreach (var t in new[] { verdict, damage, gain })
+        foreach (var t in new[] { verdict, damage })
         {
             t.gameObject.SetActive(true);
             t.enabled = false;
         }
+        giveUp.onClick.AddListener(session.GiveUp);
         session.PhaseChanged += Show;
         fishing.Judged += OnJudged;
     }
@@ -48,7 +54,7 @@ public class FightHud : MonoBehaviour, IGameView
     void Show(Phase phase)
     {
         fight.gameObject.SetActive(phase == Phase.Fight);
-        if (phase == Phase.Escaped) Say("도망갔다", "", (float)Fishing.EscapeTime);
+        if (phase == Phase.Escaped) Say("도망갔다", (float)Fishing.EscapeTime);
         if (phase != Phase.Fight) return;
         fishName.text = fishing.fish.name;
         gradeDot.color = session.Data.gradeColor[(int)fishing.fish.grade];
@@ -62,19 +68,18 @@ public class FightHud : MonoBehaviour, IGameView
         bool hit = judge != Judge.Miss;
         hitStart = Time.time;
         shake = judge switch { Judge.Perfect => new Vector2(0, 2), Judge.Good => new Vector2(0, 1), _ => new Vector2(2, 0) };
-        Say(Words[(int)judge], hit ? "-" + amount : "", 0.7f);
-        gain.text = $"+{fishing.gained:0.0}초";
-        gain.enabled = hit && fishing.gained >= 0.05;
+        Say(Words[(int)judge], 0.7f);
         if (judge == Judge.Perfect) verdict.color = perfectText;
+        damage.enabled = hit;
+        damage.text = "-" + amount;
+        popStart = Time.time;
     }
 
-    void Say(string word, string number, float duration)
+    void Say(string word, float duration)
     {
         verdict.text = word;
         verdict.color = Color.white;
-        damage.text = number;
-        gain.enabled = false;
-        verdict.enabled = damage.enabled = true;
+        verdict.enabled = true;
         verdictStart = Time.time;
         verdictUntil = Time.time + duration;
     }
@@ -86,10 +91,20 @@ public class FightHud : MonoBehaviour, IGameView
         // 판정은 실제 시각으로 하므로 시간을 멈추는 연출은 쓰지 않는다
         float t = Time.time - hitStart;
         fight.anchoredPosition = fightHome + (hitStart >= 0 && t < 0.2f ? shake * ((int)(t * 25) % 2 == 0 ? 1 : -1) : Vector2.zero);
+        if (damage.enabled) PopDamage((Time.time - popStart) / popTime);
         if (!verdict.enabled) return;
         t = Time.time - verdictStart;
         verdict.rectTransform.anchoredPosition = verdictHome + Vector2.up * (t < 0.05f ? -2 : t < 0.12f ? 1 : 0);
-        if (Time.time > verdictUntil) verdict.enabled = damage.enabled = gain.enabled = false;
+        if (Time.time > verdictUntil) verdict.enabled = false;
+    }
+
+    /// 튀어올랐다가 조금 내려오며 사라진다. t는 0에서 1까지.
+    void PopDamage(float t)
+    {
+        float x = t * 0.8f;
+        damage.rectTransform.anchoredPosition = damageHome + Vector2.up * Mathf.Round(4 * x * (1 - x) * popHeight);
+        damage.color = new Color(damage.color.r, damage.color.g, damage.color.b, Mathf.Clamp01((1 - t) / 0.35f));
+        damage.enabled = t < 1;
     }
 
     void ShowFight()

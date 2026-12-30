@@ -1,25 +1,52 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
-/// 제목 줄을 끌어 화면 어디로든 옮기는 창. 누르면 맨 앞으로 온다.
-public class Window : MonoBehaviour, IPointerDownHandler
+/// 제목 줄을 끌어 화면 어디로든 옮기는 창. 다른 창의 테두리에 가까이 가면 달라붙는다.
+/// 누른 창을 맨 앞으로 가져오는 일은 Pointer가 한다.
+public class Window : MonoBehaviour
 {
     [Tooltip("끌 수 있는 제목 줄")] [SerializeField] DragArea title;
     [SerializeField] ScreenLayout layout;
+    [Tooltip("다른 창이나 화면 끝에 이만큼 가까워지면 달라붙는다 (그림 픽셀)")] [SerializeField] float snapRange = 6;
 
     RectTransform t;
     Vector2 home, start;
     float zoom;
 
+    Rect Area => new(t.anchoredPosition, t.sizeDelta);
+
     void Awake()
     {
         t = (RectTransform)transform;
         home = t.anchoredPosition;
-        title.begin = _ => { start = t.anchoredPosition; transform.SetAsLastSibling(); };
-        title.drag = e => t.anchoredPosition = start + (e.position - e.pressPosition) / t.lossyScale.x;
+        title.begin = _ => start = t.anchoredPosition;
+        // 달라붙기 전의 자리에서 계산하므로 더 끌면 언제든 떨어진다
+        title.drag = e => t.anchoredPosition = Snap(new Rect(start + (e.position - e.pressPosition) / t.lossyScale.x, t.sizeDelta), Edges(), snapRange);
     }
 
-    public void OnPointerDown(PointerEventData e) => transform.SetAsLastSibling();
+    IEnumerable<Rect> Edges()
+    {
+        var screen = new Rect(Vector2.zero, ((RectTransform)t.parent).rect.size);
+        return t.parent.GetComponentsInChildren<Window>().Where(w => w != this).Select(w => w.Area).Append(screen);
+    }
+
+    /// 가까운 테두리에 붙인 자리. 옆에 나란히 붙거나 같은 쪽 끝을 맞춘다. 가로와 세로는 따로 정한다.
+    public static Vector2 Snap(Rect me, IEnumerable<Rect> others, float range)
+    {
+        var move = Vector2.positiveInfinity;
+        foreach (var o in others)
+            for (int a = 0; a < 2; a++)
+            {
+                int b = 1 - a;
+                if (me.min[b] > o.max[b] + range || me.max[b] < o.min[b] - range) continue;
+                foreach (float d in new[] { o.min[a] - me.max[a], o.max[a] - me.min[a], o.min[a] - me.min[a], o.max[a] - me.max[a] })
+                    if (Mathf.Abs(d) <= range && Mathf.Abs(d) < Mathf.Abs(move[a])) move[a] = d;
+            }
+        for (int a = 0; a < 2; a++)
+            if (float.IsInfinity(move[a])) move[a] = 0;
+        return me.position + move;
+    }
 
     /// 씬에서 낚시터 옆에 둔 자리로 옮긴다.
     public void PlaceNearPond()

@@ -67,3 +67,7 @@ island(2,[0xb5855a,0xd2a76c],[0xf4dfa6,0xe6c686,0xfdf2cc],c=>{for(let k=0;k<12;k
 island(3,[0x667995,0x8296ae],[0xeaf5fa,0xcfe2ee,0xffffff],c=>{for(const[x,b,w,h]of[[22,18,7,15],[12,18,5,9]])for(let k=0;k<h;k++){const z=w*(1-k/h);for(let i=-z;i<=z;i++)c.px(x+i,b-k,k>h*.62?(i<0?0xffffff:0xdff0f8):i<-z*.2?0xb9e2f0:0x7fb8d6)}for(let k=0;k<3;k++)c.rect(28-k,14+k*2,3+k*2,2,k?0x4f8a86:0xffffff);c.rect(29,20,1,1,K.wood)});
 island(4,[0x2b2450,0x4a3f80],[0x5a48a0,0x7d68c8,0x7ff0dc],c=>{for(const[x,b,w,h,l]of[[17,18,3,15,-2],[23,19,3,11,2],[11,19,2,7,-1]])for(let k=0;k<h;k++){const z=k>h-4?w*(h-k)/4:w,m=x+l*k/h;for(let i=-z;i<z;i++)c.px(m+i,b-k,i<-z*.3?0x8e7bf0:i<z*.4?0xc9bcff:0x5b48b8)}for(const[x,y]of[[28,8],[7,6],[31,13],[26,3]])for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])c.px(x+a,y+b,a||b?0x9fb0ff:0xffffff);c.rect(28,17,1,3,0xb9aee0);c.rect(27,15,3,2,0x7ff0dc)});
 make('map_here',9,12,c=>{c.rect(1,0,1,12,K.ink);c.rect(2,1,6,5,K.red);c.rect(2,1,6,1,K.redL);c.px(7,3,0,0);c.b.erase(7,3);c.rect(0,11,3,1,K.ink)});
+// 도감 칸의 외곽선 (가운데가 빈 틀)
+make('ui_outline',12,12,c=>{for(let y=0;y<12;y++)for(let x=0;x<12;x++){const u=Math.min(x,11-x),v=Math.min(y,11-y);if(Math.min(u,v)<2&&u+v>0)c.px(x,y,0xffffff)}});
+// 낚시 포기: 낚시꾼 머리 위의 흰 깃발
+make('hud_giveup',12,13,c=>c.art(0,0,['.###........','#oo####.###.','#owwwww#www#','#owwwwwwwww#','#owwwwwwwww#','#owwcccwwww#','#occ###cccc#','#o##...####.','#o#.........','#o#.........','#o#.........','#o#.........','.#..........'],{'#':K.ink,o:K.wood,w:K.white,c:K.cream3}));
