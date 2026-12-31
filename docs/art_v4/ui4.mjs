@@ -88,8 +88,8 @@ for(const[id,lo,mid,hi]of[['bronze',0x7a4527,0xd08850,0xf6c394],['silver',0x6670
 const RAIN=[[0xa8323f,0xff6b6b],[0xb05a1c,0xffa64a],[0xa08a1c,0xffe45c],[0x2f8a44,0x6fe07a],[0x2a6fb0,0x5cc4ff],[0x5a48b0,0x9a8cff],[0xa03f96,0xff8ae0]];
 medal('rainbow',(d,x,y)=>RAIN[Math.floor((x+y)/5.7)%7][d]);
 // 의뢰 교체 단추. 기다리는 동안은 어두운 그림을 쓴다
-const SWAP=['...#.....','..##.....','.########','..##.....','...#.#...','.....##..','########.','.....##..','.....#...'];
-for(const[id,P,k]of[['btn_swap',[K.cream,K.white,K.cream3],K.tealD],['btn_swap_off',[K.lock,K.slotD,K.woodL],K.woodD]])make(id,13,13,c=>{c.rr(0,0,13,13,K.ink,1);c.rect(1,1,11,11,P[0]);c.rect(1,1,11,1,P[1]);c.rect(1,11,11,1,P[2]);c.art(2,2,SWAP,{'#':k})});
+const SWAP=['..#.....','.##.....','########','.##.....','.....##.','########','.....##.','.....#..'];
+for(const[id,P,k]of[['btn_swap',[K.cream,K.white,K.cream3],K.tealD],['btn_swap_off',[K.lock,K.slotD,K.woodL],K.woodD]])make(id,12,12,c=>{c.rr(0,0,12,12,K.ink,1);c.rect(1,1,10,10,P[0]);c.rect(1,1,10,1,P[1]);c.rect(1,10,10,1,P[2]);c.art(2,2,SWAP,{'#':k})});
 // 강화 아이콘: 판매가(동전과 오르는 화살표), 의뢰 칸(게시판)
 icon('icon_sale',c=>{for(let y=0;y<20;y++)for(let x=0;x<20;x++){const d=Math.hypot(x-7.5,y-11.5);if(d<5.8)c.px(x,y,d>4.8?K.ink:d>3.6?K.goldL:K.gold)}c.rect(7,9,2,5,K.goldD);c.art(12,3,['..#..','.###.','#####','.###.','.###.','.###.','.###.'],{'#':K.tealL})});
 icon('icon_board',c=>{c.rect(4,14,2,4,K.woodD);c.rect(14,14,2,4,K.woodD);c.rr(2,3,16,12,K.ink,1);c.rect(3,4,14,10,K.woodL);c.rect(3,4,14,1,K.woodH);for(const[x,y]of[[4,6],[11,5]]){c.rect(x,y,5,7,K.cream);c.rect(x+1,y+3,3,1,K.cream3);c.rect(x+1,y+5,3,1,K.cream3);c.rect(x+2,y,1,2,K.red)}});
