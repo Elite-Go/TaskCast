@@ -26,7 +26,7 @@ public class SaveTests
         Assert.AreEqual(s.Save.coins, earned);
         Assert.Greater(earned, o.reward);
         int before = earned;
-        s.SwapOrder(s.Save.orders[0]);
+        s.SwapOrder(s.Save.orders[1]);
         Assert.AreEqual(before, earned);
     }
 
@@ -46,12 +46,77 @@ public class SaveTests
         save.kept.Add(new Catch { fish = "carp", cm = 50, quality = 0 });
         save.kept.Add(new Catch { fish = "trout", cm = 50, quality = 0 });
         save.kept.Add(new Catch { fish = "carp", cm = 50, quality = 1 });
-        Assert.IsTrue(save.Deliver(data, o, () => 0));
+        Assert.IsTrue(save.Deliver(data, o, 1000));
         Assert.AreEqual(500, save.coins);
         CollectionAssert.AreEqual(new[] { "carp2", "carp0", "trout0" }, save.kept.Select(c => c.fish + c.quality));
         Assert.AreEqual(19, save.kept[1].cm, "작은 것은 그대로");
-        Assert.IsFalse(save.orders.Contains(o), "새 의뢰로 바뀐다");
-        Assert.AreEqual(1, save.orders.Count);
+    }
+
+    [Test]
+    public void 납품하면_1분_뒤에_다음_의뢰가_오고_껐다_켜도_이어진다()
+    {
+        save.FillOrders(data, () => 0, 1000);
+        var o = save.orders[0];
+        for (int i = 0; i < o.count * 2; i++) save.kept.Add(new Catch { fish = o.fish, cm = 999 });
+        Assert.IsTrue(save.Deliver(data, o, 1000));
+        int coins = save.coins;
+        Assert.IsFalse(save.Deliver(data, o, 1001), "두 번 받을 수 없다");
+        Assert.IsFalse(save.SwapOrder(data, o, () => 0, 1001), "기다림을 교체로 건너뛸 수 없다");
+        Assert.IsFalse(save.Wanted(save.kept[0]));
+        Assert.AreEqual(coins, save.coins);
+        save.Write(path);
+        var s = SaveData.Load(path, data);
+        Assert.IsFalse(s.FillOrders(data, () => 0, 1059));
+        Assert.IsTrue(s.orders[0].Done);
+        Assert.IsTrue(s.FillOrders(data, () => 0, 1060));
+        Assert.IsFalse(s.orders[0].Done);
+        Assert.AreEqual(2, s.orders.Count);
+    }
+
+    [Test]
+    public void 의뢰는_무료로_바꾸고_5분_뒤에_다시_바꿀_수_있다()
+    {
+        save.FillOrders(data, () => 0, 1000);
+        var other = save.orders[1];
+        Assert.IsTrue(save.SwapOrder(data, save.orders[0], () => 0, 1000));
+        Assert.AreEqual(0, save.coins);
+        Assert.AreSame(other, save.orders[1]);
+        Assert.IsFalse(save.SwapOrder(data, save.orders[0], () => 0, 1299));
+        Assert.IsTrue(save.SwapOrder(data, other, () => 0, 1000), "칸마다 따로 기다린다");
+        Assert.IsTrue(save.SwapOrder(data, save.orders[0], () => 0, 1300));
+        // 시계를 하루 뒤로 돌려도 5분만 기다리면 된다
+        save.FillOrders(data, () => 0, 1300 - 86400);
+        Assert.IsTrue(save.SwapOrder(data, save.orders[0], () => 0, 1600 - 86400));
+    }
+
+    [Test]
+    public void 의뢰_칸은_강화한_만큼_늘고_잡아_본_물고기가_없어도_채워진다()
+    {
+        for (int level = 0; level < 4; level++)
+        {
+            save.board = level;
+            Assert.IsTrue(save.FillOrders(data, () => 0.5f, 0));
+            Assert.AreEqual(2 + level, save.orders.Count);
+            Assert.IsFalse(save.FillOrders(data, () => 0.5f, 0));
+        }
+        save.board = 0;
+        Assert.IsTrue(save.FillOrders(data, () => 0, 0));
+        Assert.AreEqual(2, save.orders.Count);
+    }
+
+    [Test]
+    public void 판매가_강화는_판매와_의뢰_보상에_함께_붙는다()
+    {
+        var o = Wants("carp", 1);
+        var c = Fish("carp", 2);
+        Assert.AreEqual((42, 500), (save.Price(data, c), save.Reward(data, o)));
+        save.sale = 1;
+        Assert.AreEqual((46, 550), (save.Price(data, c), save.Reward(data, o)));
+        save.sale = 10;
+        Assert.AreEqual((84, 1000), (save.Price(data, c), save.Reward(data, o)));
+        save.kept.Add(c);
+        save.SellKept(data, c);
+        Assert.AreEqual(84, save.coins);
     }
 
     [Test]
@@ -60,15 +125,10 @@ public class SaveTests
         var o = Wants("carp", 1, 20);
         Assert.IsFalse(save.Wanted(new Catch { fish = "carp", cm = 19 }));
         Assert.IsTrue(save.Wanted(new Catch { fish = "carp", cm = 20 }));
-        Assert.IsFalse(save.Deliver(data, o, () => 0));
-        Assert.IsFalse(save.SwapOrder(data, o, () => 0), "코인이 없으면 바꾸지 못한다");
+        Assert.IsFalse(save.Deliver(data, o, 0));
         Assert.AreEqual(0, save.coins);
         save.kept.Add(new Catch { fish = "carp", cm = 20 });
         Assert.IsFalse(save.Wanted(new Catch { fish = "carp", cm = 20 }), "다 모았으면 더 필요 없다");
-        save.coins = 100;
-        Assert.IsTrue(save.SwapOrder(data, o, () => 0));
-        Assert.AreEqual(0, save.coins);
-        Assert.AreEqual(1, save.kept.Count);
     }
 
     [Test]
@@ -80,8 +140,9 @@ public class SaveTests
             var s = SaveData.New(data);
             s.world = s.unlocked = n % data.worlds.Length;
             if (n % 3 == 0) foreach (var w in data.worlds) foreach (var f in w.fish) s.Land(new Catch { fish = f.id }, DateTime.Now);
-            s.FillOrders(data, () => n % 5 == 0 ? 1 : (float)random.NextDouble());
-            Assert.AreEqual(data.orderCount, s.orders.Select(o => o.fish).Distinct().Count());
+            s.sale = n % 11;
+            s.FillOrders(data, () => n % 5 == 0 ? 1 : (float)random.NextDouble(), 0);
+            Assert.AreEqual(2, s.orders.Select(o => o.fish).Distinct().Count());
             foreach (var o in s.orders)
             {
                 var f = data.Fish(o.fish);
@@ -89,7 +150,7 @@ public class SaveTests
                 Assert.LessOrEqual(o.count, data.Upgrade(UpgradeKind.양동이).values[0]);
                 Assert.Greater(o.count, 0);
                 Assert.IsTrue(o.minCm == 0 || o.minCm > f.minCm && o.minCm < f.maxCm, f.name);
-                Assert.Greater(o.reward, o.count * SaveData.Price(data, new Catch { fish = f.id, quality = 2 }), f.name);
+                Assert.Greater(s.Reward(data, o), o.count * s.Price(data, new Catch { fish = f.id, quality = 2 }), f.name);
             }
         }
     }
@@ -103,7 +164,7 @@ public class SaveTests
         Assert.AreEqual(1, first.kept.Count);
         Assert.IsFalse(first.biteMuted);
         Assert.IsFalse(first.overFullscreen);
-        Assert.AreEqual(data.orderCount, first.orders.Count);
+        Assert.AreEqual(2, first.orders.Count);
         Assert.AreEqual(JsonUtility.ToJson(first), JsonUtility.ToJson(new Session(data, path, false).Save));
     }
 
@@ -189,20 +250,20 @@ public class SaveTests
         while (Buy(UpgradeKind.양동이)) { }
         Assert.AreEqual(6000, before - save.coins);
         Assert.IsFalse(save.BuyRod(data.rods[1]));
-        Assert.AreEqual(30, save.Room(data));
+        Assert.AreEqual(20, save.Room(data));
     }
 
     [Test]
     public void 판매가는_품질만큼_오른다()
     {
-        Assert.AreEqual(182, SaveData.Price(data, Fish("salmon", 1)));
-        Assert.AreEqual(1144, SaveData.Price(data, Fish("goldkoi", 2)));
+        Assert.AreEqual(182, save.Price(data, Fish("salmon", 1)));
+        Assert.AreEqual(1144, save.Price(data, Fish("goldkoi", 2)));
     }
 
     [Test]
     public void 양동이가_가득_차면_보관은_막히고_판매는_된다()
     {
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 5; i++)
         {
             save.Land(Fish("minnow"), DateTime.Today);
             Assert.IsTrue(save.KeepPending(data));
@@ -215,7 +276,7 @@ public class SaveTests
         Assert.IsFalse(save.HasPending);
         save.coins = 150;
         Assert.IsTrue(Buy(UpgradeKind.양동이));
-        Assert.IsTrue(save.HasRoom(data));
+        Assert.AreEqual(8, save.Room(data));
     }
 
     [Test]
@@ -293,7 +354,7 @@ public class SaveTests
         string fish = string.Join(",", Enumerable.Repeat("{\"fish\":\"carp\",\"tank\":1,\"shown\":true}", 13));
         File.WriteAllText(path, "{\"version\":1,\"coins\":7,\"tanks\":[1,0],\"props\":[\"arch\"],\"kept\":[" + fish + "]}");
         var s = SaveData.Load(path, data);
-        Assert.AreEqual((13, 15, 7), (s.kept.Count, s.Room(data), s.coins));
+        Assert.AreEqual((13, 14, 7), (s.kept.Count, s.Room(data), s.coins));
     }
 
     [Test]
@@ -406,7 +467,7 @@ public class SlotTests
             foreach (var part in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MonoBehaviour>(true)))
             {
                 Assert.IsNotNull(part, "스크립트를 찾을 수 없는 컴포넌트");
-                if (part is not (IGameView or Game or Window or SelectEffect or MapNode or MapScroll or Flipbook)) continue;
+                if (part is not (IGameView or Game or Window or SelectEffect or MapNode or SideScroll or Flipbook)) continue;
                 var p = new SerializedObject(part).GetIterator();
                 while (p.NextVisible(true))
                     if (p.propertyType == SerializedPropertyType.ObjectReference)

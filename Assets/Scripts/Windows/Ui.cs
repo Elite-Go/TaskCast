@@ -18,6 +18,9 @@ public static class Ui
         return unit == "" ? n.ToString() : (n / tenth / 10m).ToString("0.#", CultureInfo.InvariantCulture) + unit;
     }
 
+    /// 남은 시간을 4:59처럼 쓴다.
+    public static string Clock(long seconds) => $"{seconds / 60}:{seconds % 60:00}";
+
     /// 그림을 원래 크기로 바꿔 끼운다. 가운데를 기준으로 하되 모서리를 정수 픽셀에 맞춘다.
     public static void Put(Image image, Sprite sprite)
     {

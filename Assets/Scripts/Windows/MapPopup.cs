@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class MapPopup : Popup
 {
     [Tooltip("월드 순서대로. 자리는 씬에서 옮기면 된다")] [SerializeField] MapNode[] nodes;
-    [SerializeField] MapScroll scroll;
+    [SerializeField] SideScroll scroll;
     [Header("아래쪽 설명")]
     [SerializeField] Text title;
     [SerializeField] Text description, progress;

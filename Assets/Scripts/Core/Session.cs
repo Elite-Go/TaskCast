@@ -35,7 +35,7 @@ public class Session
         DevMode = devMode;
         this.path = path;
         Save = SaveData.Load(path, data);
-        if (Save.FillOrders(Data, Random)) Write(); // 다시 켜도 같은 의뢰가 나오도록 바로 저장한다
+        if (Save.FillOrders(Data, Random, Clock)) Write(); // 다시 켜도 같은 의뢰가 나오도록 바로 저장한다
         Fishing = new Fishing(data, Save, Random, Now);
         Fishing.Landed += () =>
         {
@@ -47,6 +47,8 @@ public class Session
     static float Random() => UnityEngine.Random.value;
 
     public static double Now => Time.realtimeSinceStartupAsDouble;
+    /// 게임을 껐다 켜도 이어지는 시각(UTC 초). 의뢰의 기다리는 시간에 쓴다.
+    public static long Clock => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     public WorldData World => Data.worlds[Save.world];
     /// 싸우는 중이거나 낚은 물고기를 정하기 전에는 월드를 옮길 수 없다.
     public bool CanTravel => Fishing.phase is not (Phase.Fight or Phase.Caught);
@@ -54,6 +56,7 @@ public class Session
     public void Tick()
     {
         if (Now >= retryAt) Write();
+        if (Save.FillOrders(Data, Random, Clock)) Commit();
         Fishing.Tick(Now);
         if (shown == Fishing.phase) return;
         shown = Fishing.phase;
@@ -86,7 +89,7 @@ public class Session
 
     public void SellPending()
     {
-        int price = SaveData.Price(Data, Save.pending);
+        int price = Save.Price(Data, Save.pending);
         Save.SellPending(Data);
         Earned?.Invoke(price);
         Recast();
@@ -95,7 +98,7 @@ public class Session
     public void SellKept(Catch c)
     {
         Save.SellKept(Data, c);
-        Earned?.Invoke(SaveData.Price(Data, c));
+        Earned?.Invoke(Save.Price(Data, c));
         Commit();
     }
 
@@ -106,14 +109,14 @@ public class Session
 
     public void Deliver(Order order)
     {
-        if (!Save.Deliver(Data, order, Random)) return;
-        Earned?.Invoke(order.reward);
+        if (!Save.Deliver(Data, order, Clock)) return;
+        Earned?.Invoke(Save.Reward(Data, order));
         Commit();
     }
 
     public void SwapOrder(Order order)
     {
-        if (Save.SwapOrder(Data, order, Random)) Commit();
+        if (Save.SwapOrder(Data, order, Random, Clock)) Commit();
     }
 
     /// 싸우던 물고기를 놓아주고 바로 다시 던진다.
@@ -134,7 +137,7 @@ public class Session
     {
         Save.Write(path + ".before-reset");
         Save.Reset(Data);
-        Save.FillOrders(Data, Random);
+        Save.FillOrders(Data, Random, Clock);
         Recast();
     }
 

@@ -2,10 +2,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
 
-/// 지도를 끌거나 휠로 굴려 좌우로 넘긴다. 목표 자리로 미끄러지듯 따라가고, 멈출 때는 화면 픽셀에 맞춘다.
-public class MapScroll : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IScrollHandler
+/// 지도나 의뢰처럼 창보다 넓은 내용을 끌거나 휠로 굴려 좌우로 넘긴다. 목표 자리로 미끄러지듯 따라가고, 멈출 때는 화면 픽셀에 맞춘다.
+public class SideScroll : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IScrollHandler
 {
-    [Tooltip("좌우로 움직이는 바다. 폭을 늘리면 그만큼 더 넘어간다")] [SerializeField] RectTransform sea;
+    [Tooltip("좌우로 움직이는 내용. 폭을 늘리면 그만큼 더 넘어간다")] [SerializeField] RectTransform content;
     [Tooltip("휠 한 칸에 움직이는 거리 (그림 픽셀)")] [SerializeField] float wheelStep = 60;
     [Tooltip("따라가는 빠르기. 클수록 빨리 멈춘다")] [SerializeField] float follow = 14;
     [Tooltip("놓은 뒤 더 미끄러지는 정도")] [SerializeField] float glide = 2;
@@ -14,7 +14,7 @@ public class MapScroll : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
 
     float Target
     {
-        set => target = Mathf.Clamp(value, ((RectTransform)transform).rect.width - sea.rect.width, 0);
+        set => target = Mathf.Clamp(value, ((RectTransform)transform).rect.width - content.rect.width, 0);
     }
 
     /// 칸이 가운데 오게 한다. 양 끝에서는 갈 수 있는 데까지만 간다.
@@ -37,6 +37,7 @@ public class MapScroll : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
 
     void LateUpdate()
     {
+        Target = target; // 내용의 폭이 줄었으면 그 안으로 돌아온다
         if (x == target) return;
         OnDemandRendering.renderFrameInterval = 1; // 움직이는 동안은 60번 그린다
         float next = Mathf.Lerp(x, target, 1 - Mathf.Exp(-follow * Time.unscaledDeltaTime));
@@ -47,6 +48,6 @@ public class MapScroll : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
     {
         x = at;
         float zoom = transform.lossyScale.x;
-        sea.anchoredPosition = new Vector2(Mathf.Round(x * zoom) / zoom, 0);
+        content.anchoredPosition = new Vector2(Mathf.Round(x * zoom) / zoom, 0);
     }
 }

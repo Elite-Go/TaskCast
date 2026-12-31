@@ -31,7 +31,9 @@ public class BucketPopup : Popup
         int room = Save.Room(Data);
         counter.text = $"{Save.kept.Count}/{room}";
         Ui.Clear(list);
-        for (int i = 0; i < Data.Upgrade(UpgradeKind.양동이).values.Last(); i++)
+        // 용량을 줄이기 전에 담아 둔 물고기가 더 많으면 모두 보여 준다
+        int cells = Mathf.Max((int)Data.Upgrade(UpgradeKind.양동이).values.Last(), Save.kept.Count);
+        for (int i = 0; i < cells; i++)
         {
             var c = i < Save.kept.Count ? Save.kept[i] : null;
             Instantiate(cellPrefab, list).Show(c == null ? null : Data.Fish(c.fish).sprite, i < room, c != null && c == picked, () => { picked = c; Refresh(); });
@@ -44,6 +46,6 @@ public class BucketPopup : Popup
         grade.text = f.grade.ToString();
         gradeBadge.color = Data.gradeColor[(int)f.grade];
         stats.text = $"{picked.cm:0.0} cm  {SaveData.QualityName[picked.quality]}";
-        sell.Show($"판매 {Ui.Coins(SaveData.Price(Data, picked))}", true);
+        sell.Show($"판매 {Ui.Coins(Save.Price(Data, picked))}", true);
     }
 }

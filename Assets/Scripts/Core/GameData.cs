@@ -12,7 +12,7 @@ public class ItemDef
     [Tooltip("상점에 나오는 그림")] public Sprite icon;
 }
 
-public enum UpgradeKind { 피해, 바늘속도, 판정구간, 양동이 }
+public enum UpgradeKind { 피해, 바늘속도, 판정구간, 양동이, 판매가, 의뢰 }
 
 [Serializable]
 public class UpgradeDef
@@ -60,10 +60,10 @@ public class GameData : ScriptableObject
     [Tooltip("우수가 나올 확률. 나머지는 보통이다")] [Range(0, 1)] public float goodChance = 0.45f;
 
     [Header("의뢰")]
-    [Tooltip("한 번에 걸려 있는 의뢰 수. 창에 세 칸이 들어간다")] [Range(1, 3)] public int orderCount = 3;
     [Tooltip("보상은 기본 판매가의 몇 배인지. 최상 품질의 판매가(2.2배)보다 커야 납품할 이유가 있다")] public float orderReward = 2.5f;
     [Tooltip("크기 조건이 붙은 의뢰의 보상 배수")] public float bigOrderReward = 3.5f;
-    [Tooltip("의뢰를 바꾸는 값. 보상에 대한 비율")] [Range(0, 1)] public float orderSwap = 0.2f;
+    [Tooltip("납품한 뒤 다음 의뢰가 올 때까지(초)")] public int orderWait = 60;
+    [Tooltip("의뢰를 바꾼 뒤 다시 바꿀 수 있을 때까지(초)")] public int orderSwapWait = 300;
 
     [Header("도감")]
     [Tooltip("적은 횟수부터 순서대로. 닿은 것 중 마지막 테두리가 보인다")] public MedalDef[] medals;

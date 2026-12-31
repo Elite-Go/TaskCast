@@ -27,10 +27,10 @@ MonoBehaviour:
   perfectTime: 1
   bestChance: 0.35
   goodChance: 0.45
-  orderCount: 3
   orderReward: 2.5
   bigOrderReward: 3.5
-  orderSwap: 0.2
+  orderWait: 60
+  orderSwapWait: 300
   medals:
   - name: "\uB3D9"
     count: 10
@@ -116,13 +116,46 @@ MonoBehaviour:
     format: 0
     suffix: "\uB9C8\uB9AC"
     values:
-    - 6
-    - 10
-    - 15
+    - 5
+    - 8
+    - 11
+    - 14
+    - 17
     - 20
-    - 25
-    - 30
     costs: 00000000960000009001000020030000b0040000a4060000i
+    worldMax: 
+  - name: "\uD765\uC815 \uC19C\uC528"
+    kind: 4
+    icon: {fileID: 21300000, guid: c5749741ef1a9924b9a43193154fc1ef, type: 3}
+    prefix: "\uD310\uB9E4 "
+    format: 0%
+    suffix: 
+    values:
+    - 1
+    - 1.1
+    - 1.2
+    - 1.3
+    - 1.4
+    - 1.5
+    - 1.6
+    - 1.7
+    - 1.8
+    - 1.9
+    - 2
+    costs: 00000000640000002c0100002003000008070000941100004c1d000050460000606d0000d8d6000080380100i
+    worldMax: 0400000006000000080000000a000000i
+  - name: "\uC758\uB8B0 \uAC8C\uC2DC\uD310"
+    kind: 5
+    icon: {fileID: 21300000, guid: 16f70b44d5b13464487de468a6da44c1, type: 3}
+    prefix: "\uC758\uB8B0 "
+    format: 0
+    suffix: "\uAC1C"
+    values:
+    - 2
+    - 3
+    - 4
+    - 5
+    costs: 0000000058020000b80b0000e02e0000i
     worldMax: 
   rods:
   - name: "\uB300\uB098\uBB34 \uB09A\uC2EF\uB300"

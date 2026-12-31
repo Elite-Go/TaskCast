@@ -17,6 +17,7 @@ public class Pointer : MonoBehaviour
     InputAction button;
     PointerEventData data;
     GameObject pressed, dragged, hovered;
+    Popup[] popups;
 
     void OnEnable()
     {
@@ -26,6 +27,7 @@ public class Pointer : MonoBehaviour
         button.started += c => edges.Enqueue((true, c.time));
         button.canceled += c => edges.Enqueue((false, c.time));
         button.Enable();
+        popups = FindObjectsByType<Popup>(FindObjectsInactive.Include);
     }
 
     void OnDisable() => button.Dispose();
@@ -52,6 +54,16 @@ public class Pointer : MonoBehaviour
             else Release(top);
         }
         DesktopWindow.SetClickThrough(!top && !pressed);
+        CloseByEscape(top || pressed);
+    }
+
+    /// 마지막으로 만진 것이 게임이면 Esc로 맨 앞 창부터 닫는다. 낚은 카드는 고르기 전에는 닫을 수 없다.
+    void CloseByEscape(bool onGame)
+    {
+        Popup front = null;
+        foreach (var p in popups)
+            if (p.gameObject.activeSelf && (!front || p.transform.GetSiblingIndex() > front.transform.GetSiblingIndex())) front = p;
+        if (EscapeKey.Pressed(onGame, front && DesktopWindow.Visible)) front.Toggle();
     }
 
     void Hover(GameObject top)
@@ -67,6 +79,7 @@ public class Pointer : MonoBehaviour
     void Press(GameObject top)
     {
         if (!top) return;
+        EscapeKey.Arm();
         // 창 안의 단추나 칸을 눌러도 그 창이 맨 앞으로 온다
         var window = top.GetComponentInParent<Window>();
         if (window) window.transform.SetAsLastSibling();

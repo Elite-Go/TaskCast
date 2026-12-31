@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WorldData
   title: "\uC0B0\uD638 \uBC14\uB2E4"
   description: "\uB530\uB73B\uD55C \uBAA8\uB798\uC640 \uC54C\uB85D\uB2EC\uB85D\uD55C \uC0B0\uD638"
-  price: 8000
+  price: 5000
   mapIcon: {fileID: 21300000, guid: 1b7da316541e59c40b24509a16db237a, type: 3}
   mapOutline: {fileID: 21300000, guid: d418800258ddf6a4ca568075be29f113, type: 3}
   ground: {fileID: 21300000, guid: 42b447ea72d7c3f428db163d2b890eb4, type: 3}

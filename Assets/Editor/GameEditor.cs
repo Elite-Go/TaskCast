@@ -25,7 +25,7 @@ public class GameEditor : Editor
         ("코인 효과", "팔거나 납품할 때 퍼졌다 모이는 코인", typeof(CoinBurst), null),
         ("지도 창", "월드 칸의 자리, 올리고 고를 때의 효과", typeof(MapPopup), null),
         ("상점 창", "상품 목록의 배치", typeof(ShopPopup), null),
-        ("의뢰 창", "의뢰 목록의 배치. 보상 배수는 강화·낚싯대·보상에", typeof(OrderPopup), null),
+        ("의뢰 창", "의뢰 카드의 배치. 보상 배수와 기다리는 시간은 강화·낚싯대·보상에", typeof(OrderPopup), null),
         ("도감 창", "월드 탭, 물고기 칸, 기록", typeof(DexPopup), null),
         ("양동이 창", "보관 칸, 고른 물고기 정보", typeof(BucketPopup), null),
         ("설정 창", "크기, 소리, 초기화, 종료", typeof(SettingsPopup), null),

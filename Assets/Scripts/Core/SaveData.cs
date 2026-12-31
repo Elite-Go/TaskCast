@@ -28,9 +28,15 @@ public class Order
     public int count;
     /// 이보다 커야 한다. 0이면 크기를 따지지 않는다.
     public float minCm;
+    /// 판매가 강화를 곱하기 전의 보상. 받는 값은 SaveData.Reward로 구한다.
     public int reward;
+    /// 납품을 마쳐 다음 의뢰가 오는 시각. 0이면 아직 진행 중이다. 시각은 게임을 꺼도 흐르는 UTC 초.
+    public long nextAt;
+    /// 다시 바꿀 수 있는 시각.
+    public long swapAt;
 
-    public bool Accepts(Catch c) => c.fish == fish && c.cm >= minCm;
+    public bool Done => nextAt > 0;
+    public bool Accepts(Catch c) => !Done && c.fish == fish && c.cm >= minCm;
 }
 
 [Serializable]
@@ -42,7 +48,7 @@ public class SaveData
     public int version;
     public int coins;
     /// 강화 단계. Level로 읽고 쓴다.
-    public int damage, reel, sight, bucket;
+    public int damage, reel, sight, bucket, sale, board;
     /// 지금 있는 월드와, 가장 멀리 해금한 월드 (GameData의 순서).
     public int world, unlocked;
     public string rod;
@@ -80,7 +86,10 @@ public class SaveData
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(fresh), this);
     }
 
-    public static int Price(GameData d, Catch c) => (d.Fish(c.fish).price * QualityPercent[c.quality] + 50) / 100;
+    public int Price(GameData d, Catch c) => Markup(d, d.Fish(c.fish).price * QualityPercent[c.quality]);
+    public int Reward(GameData d, Order o) => Markup(d, o.reward * 100);
+    /// 판매가 강화를 곱한다. percent는 100배 한 값.
+    int Markup(GameData d, int percent) => (int)(percent * (double)d.Value(UpgradeKind.판매가, this) / 100 + 0.5);
 
     // ---- 상점. 살 수 없으면 아무것도 바꾸지 않고 false.
 
@@ -92,6 +101,8 @@ public class SaveData
             case UpgradeKind.바늘속도: return ref reel;
             case UpgradeKind.판정구간: return ref sight;
             case UpgradeKind.양동이: return ref bucket;
+            case UpgradeKind.판매가: return ref sale;
+            case UpgradeKind.의뢰: return ref board;
             default: throw new ArgumentOutOfRangeException(nameof(kind));
         }
     }
@@ -170,31 +181,44 @@ public class SaveData
     /// 이 물고기를 보관하면 아직 덜 모은 의뢰에 쓸 수 있는가.
     public bool Wanted(Catch c) => orders.Exists(o => o.Accepts(c) && Held(o) < o.count);
 
-    public int SwapPrice(GameData d, Order o) => Mathf.CeilToInt(o.reward * d.orderSwap);
-
     /// 조건에 맞는 물고기 중 싼 것부터 내고 보상을 받는다.
-    public bool Deliver(GameData d, Order o, Func<float> random)
+    public bool Deliver(GameData d, Order o, long now)
     {
-        if (Held(o) < o.count) return false;
+        if (o.Done || Held(o) < o.count) return false;
         foreach (var c in kept.Where(o.Accepts).OrderBy(c => Price(d, c)).Take(o.count).ToList()) kept.Remove(c);
-        coins += o.reward;
-        orders[orders.IndexOf(o)] = NewOrder(d, random);
+        coins += Reward(d, o);
+        o.nextAt = now + d.orderWait;
         return true;
     }
 
-    public bool SwapOrder(GameData d, Order o, Func<float> random)
+    public bool SwapOrder(GameData d, Order o, Func<float> random, long now)
     {
-        if (!Pay(SwapPrice(d, o))) return false;
-        orders[orders.IndexOf(o)] = NewOrder(d, random);
+        if (o.Done || now < o.swapAt) return false;
+        var next = NewOrder(d, random);
+        next.swapAt = now + d.orderSwapWait;
+        orders[orders.IndexOf(o)] = next;
         return true;
     }
 
-    /// 빈 자리를 새 의뢰로 채운다. 채운 것이 있으면 true.
-    public bool FillOrders(GameData d, Func<float> random)
+    /// 의뢰 칸의 수를 강화 단계에 맞추고, 기다림이 끝난 칸에 새 의뢰를 건다. 바뀐 것이 있으면 true.
+    public bool FillOrders(GameData d, Func<float> random, long now)
     {
-        bool added = false;
-        for (; orders.Count < d.orderCount; added = true) orders.Add(NewOrder(d, random));
-        return added;
+        int slots = (int)d.Value(UpgradeKind.의뢰, this);
+        bool changed = orders.Count != slots;
+        if (orders.Count > slots) orders.RemoveRange(slots, orders.Count - slots);
+        while (orders.Count < slots) orders.Add(NewOrder(d, random));
+        for (int i = 0; i < slots; i++)
+        {
+            var o = orders[i];
+            // PC 시계를 뒤로 돌려도 정해진 시간보다 오래 기다리지 않는다
+            o.swapAt = Math.Min(o.swapAt, now + d.orderSwapWait);
+            o.nextAt = Math.Min(o.nextAt, now + d.orderWait);
+            if (!o.Done || now < o.nextAt) continue;
+            orders[i] = NewOrder(d, random);
+            orders[i].swapAt = o.swapAt;
+            changed = true;
+        }
+        return changed;
     }
 
     /// 지금 월드에서 잡을 수 있는 물고기만 부탁한다: 일반이거나, 잡아 본 희귀까지. 이미 걸린 물고기는 뺀다.
@@ -203,6 +227,8 @@ public class SaveData
         List<FishDef> pool = null;
         for (int w = world; w >= 0 && pool is not { Count: > 0 }; w--)
             pool = d.worlds[w].fish.Where(f => (f.grade == Grade.일반 || f.grade <= Grade.희귀 && Record(f) != null) && !orders.Exists(o => o.fish == f.id)).ToList();
+        // 칸이 많고 잡아 본 물고기가 적으면 모두 걸려 있을 수 있다. 그때는 겹쳐도 된다
+        if (pool.Count == 0) pool = d.worlds[0].fish.Where(f => f.grade == Grade.일반).ToList();
         var fish = WorldData.Roll(pool, random());
         // 일반 2~4마리, 고급 1~3마리, 희귀 1~2마리
         int least = fish.grade == Grade.일반 ? 2 : 1, most = 4 - (int)fish.grade;
