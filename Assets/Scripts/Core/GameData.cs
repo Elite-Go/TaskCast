@@ -59,6 +59,10 @@ public class GameData : ScriptableObject
     [Tooltip("모두 완벽으로 맞혔을 때 최상이 나올 확률. 완벽이 절반이면 이 확률도 절반이다")] [Range(0, 1)] public float bestChance = 0.35f;
     [Tooltip("우수가 나올 확률. 나머지는 보통이다")] [Range(0, 1)] public float goodChance = 0.45f;
 
+    [Header("저절로 낚기: 입질에 손대지 않았을 때")]
+    [Tooltip("낚을 확률은 (이 값 x 챔질의 피해 / 물고기 체력). 1이 넘으면 반드시 낚는다")] public float autoPower = 8;
+    [Tooltip("양동이가 가득 차 저절로 팔 때 받는 값. 0.5면 판매가의 절반")] [Range(0, 1)] public float autoSell = 0.5f;
+
     [Header("의뢰")]
     [Tooltip("보상은 기본 판매가의 몇 배인지. 최상 품질의 판매가(2.2배)보다 커야 납품할 이유가 있다")] public float orderReward = 2.5f;
     [Tooltip("크기 조건이 붙은 의뢰의 보상 배수")] public float bigOrderReward = 3.5f;

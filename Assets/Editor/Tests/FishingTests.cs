@@ -254,13 +254,42 @@ public class FishingTests
     }
 
     [Test]
-    public void 입질을_놓치면_벌칙_없이_다시_던진다()
+    public void 입질을_두면_저절로_보통_품질로_낚고_다시_던진다()
     {
+        int landed = 0;
+        game.Landed += () => landed++;
         game.Tick(1);
         game.Tick(20);
         game.Tick(26.01);
+        Assert.AreEqual((Phase.Stowed, true, 1), (game.phase, game.auto, landed));
+        Assert.AreEqual(("minnow", 0), (game.caught.fish, game.caught.quality));
+        game.Click(26.5);
+        Assert.AreEqual(Phase.Stowed, game.phase, "담는 동안의 클릭은 무시");
+        game.Tick(27.6);
         Assert.AreEqual(Phase.Cast, game.phase);
-        Assert.AreEqual(0, save.coins);
+        // 다음 물고기를 직접 낚으면 저절로 낚은 것이 아니다
+        game.Tick(30);
+        game.Tick(40);
+        game.Click(40);
+        Assert.AreEqual((Phase.Fight, false), (game.phase, game.auto));
+    }
+
+    [Test]
+    public void 힘이_모자란_물고기는_저절로_낚지_못하고_강화하면_낚는다()
+    {
+        var whale = data.Fish("moonwhale");
+        foreach (var (level, r, want) in new[] { (0, 0.5f, Phase.Escaped), (0, 0.01f, Phase.Stowed), (18, 0.99f, Phase.Stowed) })
+        {
+            save.damage = level;
+            game = Start();
+            game.Bite(whale);
+            roll = r;
+            game.Tick(Fishing.BiteTime + 0.01);
+            Assert.AreEqual(want, game.phase, $"챔질 {level}, 난수 {r}");
+        }
+        // 처음부터 첫 월드의 일반 물고기는 놓치지 않는다
+        save.damage = 0;
+        foreach (var f in data.worlds[0].fish.Where(f => f.hp <= 8)) Assert.GreaterOrEqual(Fishing.AutoChance(data, save, f), 1, f.name);
     }
 
     [Test]

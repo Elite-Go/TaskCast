@@ -20,9 +20,9 @@ public class AnglerView : MonoBehaviour, IGameView
     void Refresh()
     {
         var phase = session.Fishing.phase;
-        angler.sprite = phase == Phase.Caught ? anglerHappy : phase == Phase.Fight ? anglerPull : anglerIdle;
+        angler.sprite = phase is Phase.Caught or Phase.Stowed ? anglerHappy : phase == Phase.Fight ? anglerPull : anglerIdle;
         var item = session.Data.Rod(session.Save.rod);
         rod.sprite = phase == Phase.Fight ? item.pulled : item.sprite;
-        rod.enabled = phase != Phase.Caught; // 낚은 자세는 낚싯대를 잡고 있지 않다
+        rod.enabled = phase is not (Phase.Caught or Phase.Stowed); // 낚은 자세는 낚싯대를 잡고 있지 않다
     }
 }

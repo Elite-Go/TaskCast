@@ -169,6 +169,22 @@ public class SaveData
         return true;
     }
 
+    /// 저절로 낚은 물고기를 담는다. 가득 찼으면 싸게 판다.
+    public void Stow(GameData d)
+    {
+        // 의뢰에 필요한 물고기면, 의뢰에 쓰지 않는 보통 품질 중 가장 싼 것을 대신 팔아 자리를 만든다
+        if (!HasRoom(d) && Wanted(pending))
+        {
+            var spare = kept.Where(c => c.quality == 0 && orders.TrueForAll(o => !o.Accepts(c) || Held(o) > o.count)).OrderBy(c => Price(d, c)).FirstOrDefault();
+            if (spare != null && kept.Remove(spare)) coins += AutoPrice(d, spare);
+        }
+        if (KeepPending(d)) return;
+        coins += AutoPrice(d, pending);
+        pending = new Catch();
+    }
+
+    int AutoPrice(GameData d, Catch c) => Mathf.RoundToInt(Price(d, c) * d.autoSell);
+
     public void SellKept(GameData d, Catch c)
     {
         if (kept.Remove(c)) coins += Price(d, c);

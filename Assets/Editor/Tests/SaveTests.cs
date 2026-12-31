@@ -279,6 +279,41 @@ public class SaveTests
         Assert.AreEqual(8, save.Room(data));
     }
 
+    /// 저절로 낚아 담는다.
+    void Stow(string fish, float cm = 20)
+    {
+        save.Land(new Catch { fish = fish, cm = cm }, DateTime.Now);
+        save.Stow(data);
+        Assert.IsFalse(save.HasPending);
+    }
+
+    [Test]
+    public void 저절로_낚은_물고기는_담고_가득_차면_절반_값에_판다()
+    {
+        save.orders.Clear();
+        for (int i = 0; i < 5; i++) Stow("carp");
+        Assert.AreEqual((5, 0), (save.kept.Count, save.coins));
+        Stow("salmon");
+        Assert.AreEqual((5, 65), (save.kept.Count, save.coins));
+        Assert.IsTrue(save.kept.All(c => c.fish == "carp"), "담아 둔 것은 건드리지 않는다");
+    }
+
+    [Test]
+    public void 가득_차도_의뢰_물고기는_쓸데없는_것과_바꿔_담는다()
+    {
+        save.orders.Clear();
+        save.orders.Add(new Order { fish = "trout", count = 1, reward = 1 });
+        save.orders.Add(new Order { fish = "minnow", count = 1, reward = 1 });
+        save.kept.Add(new Catch { fish = "crucian", cm = 10, quality = 2 });
+        for (int i = 0; i < 4; i++) Stow("minnow");
+        Stow("trout");
+        // 남는 피라미 하나가 3코인에 팔리고, 품질이 좋은 붕어는 남는다
+        CollectionAssert.AreEquivalent(new[] { "crucian", "minnow", "minnow", "minnow", "trout" }, save.kept.Select(c => c.fish));
+        Assert.AreEqual(3, save.coins);
+        Stow("trout"); // 다 모았으면 바꾸지 않는다
+        Assert.AreEqual((1, 3 + 18), (save.kept.Count(c => c.fish == "trout"), save.coins));
+    }
+
     [Test]
     public void 도감은_최대_크기와_첫_기록을_남긴다()
     {

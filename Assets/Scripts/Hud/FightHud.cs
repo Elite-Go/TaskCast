@@ -16,6 +16,7 @@ public class FightHud : MonoBehaviour, IGameView
     [SerializeField] Image gradeDot, hpBar, hpLag;
     [Header("판정 글자")]
     [SerializeField] Text verdict;
+    [Tooltip("저절로 낚거나 놓쳤을 때는 화면을 가리지 않게 글자를 이만큼 내려 연못 위에 띄운다 (그림 픽셀)")] [SerializeField] float autoDrop = 66;
     [Tooltip("체력 바 위로 튀어오르는 피해 숫자")] [SerializeField] Text damage;
     [Tooltip("튀어오르는 높이 (그림 픽셀)")] [SerializeField] float popHeight = 9;
     [Tooltip("튀어올라 사라질 때까지의 시간(초)")] [SerializeField] float popTime = 0.65f;
@@ -57,6 +58,7 @@ public class FightHud : MonoBehaviour, IGameView
         giveUp.gameObject.SetActive(phase == Phase.Fight);
         verdict.enabled = damage.enabled = false; // 싸움이 끝나면 앞의 판정 글자도 함께 사라진다
         if (phase == Phase.Escaped) Say("도망갔다", (float)Fishing.EscapeTime);
+        if (phase == Phase.Stowed) Say(fishing.fish.name, (float)Fishing.StowTime);
         if (phase != Phase.Fight) return;
         fishName.text = fishing.fish.name;
         gradeDot.color = session.Data.gradeColor[(int)fishing.fish.grade];
@@ -97,7 +99,7 @@ public class FightHud : MonoBehaviour, IGameView
         if (damage.enabled) PopDamage((Time.time - popStart) / popTime);
         if (!verdict.enabled) return;
         t = Time.time - verdictStart;
-        verdict.rectTransform.anchoredPosition = verdictHome + Vector2.up * (t < 0.05f ? -2 : t < 0.12f ? 1 : 0);
+        verdict.rectTransform.anchoredPosition = verdictHome + Vector2.up * ((t < 0.05f ? -2 : t < 0.12f ? 1 : 0) - (fishing.auto ? autoDrop : 0));
         if (Time.time > verdictUntil) verdict.enabled = false;
     }
 

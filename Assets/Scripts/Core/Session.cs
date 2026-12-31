@@ -40,6 +40,7 @@ public class Session
         Fishing.Landed += () =>
         {
             Save.Land(Fishing.caught, DateTime.Now);
+            if (Fishing.auto) Save.Stow(Data);
             Commit();
         };
     }
@@ -53,11 +54,22 @@ public class Session
     /// 싸우는 중이거나 낚은 물고기를 정하기 전에는 월드를 옮길 수 없다.
     public bool CanTravel => Fishing.phase is not (Phase.Fight or Phase.Caught);
 
+    /// 지금 알리는 변화가 플레이어가 누른 것이 아니라 시간이 지나 일어난 것이다. 이때는 소리를 내지 않는다.
+    public bool Idle { get; private set; }
+
     public void Tick()
     {
+        Idle = true;
         if (Now >= retryAt) Write();
         if (Save.FillOrders(Data, Random, Clock)) Commit();
         Fishing.Tick(Now);
+        if (Fishing.phase == Phase.Caught && Now >= Fishing.until)
+        {
+            // 직접 낚은 것이므로 자리가 없어도 제값에 판다
+            if (!Save.KeepPending(Data)) Save.SellPending(Data);
+            Recast();
+        }
+        Idle = false;
         if (shown == Fishing.phase) return;
         shown = Fishing.phase;
         PhaseChanged?.Invoke(shown);

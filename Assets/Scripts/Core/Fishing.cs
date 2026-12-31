@@ -1,12 +1,15 @@
 using System;
 
-public enum Phase { Cast, Wait, Bite, Fight, Caught, Escaped }
+/// Caught는 직접 낚아 카드가 떠 있는 동안, Stowed는 저절로 낚아 양동이에 담은 직후.
+public enum Phase { Cast, Wait, Bite, Fight, Caught, Escaped, Stowed }
 public enum Judge { Perfect, Good, Miss }
 
 /// 낚시 규칙. 화면을 모르며, 모든 시각은 밖에서 넣어 준다.
 public class Fishing
 {
-    public const double CastTime = 0.6, BiteTime = 6, RestTime = 0.8, EscapeTime = 1.2;
+    public const double CastTime = 0.6, BiteTime = 6, RestTime = 0.8, EscapeTime = 1.2, StowTime = 1.5;
+    /// 낚은 카드에서 고르지 않으면 이만큼 뒤에 Session이 대신 정하고 낚시를 이어 간다.
+    public const double CardTime = 15;
     const double LeadMin = 0.75, LeadMax = 1.25;
     /// 바늘에 두께가 있어, 그림이 구간에 닿아 보이면 맞은 것으로 친다. 바늘 두께의 절반(도).
     public const double NeedleHalf = 4;
@@ -25,6 +28,8 @@ public class Fishing
     public double until { get; private set; }
     public FishDef fish { get; private set; }
     public Catch caught { get; private set; }
+    /// 입질에 손대지 않아 저절로 낚았거나 놓쳤다.
+    public bool auto { get; private set; }
 
     public int hp { get; private set; }
     public int perfects { get; private set; }
@@ -49,7 +54,7 @@ public class Fishing
         last = now;
         if (save.HasPending)
         {
-            phase = Phase.Caught;
+            Enter(Phase.Caught, CardTime);
             caught = save.pending;
             fish = data.Fish(caught.fish);
         }
@@ -78,7 +83,11 @@ public class Fishing
                 Bite(data.worlds[save.world].Roll(random()));
                 break;
             case Phase.Bite when last > until:
-            case Phase.Escaped when last >= until:
+                auto = true;
+                if (random() < AutoChance(data, save, fish)) Land();
+                else Enter(Phase.Escaped, EscapeTime);
+                break;
+            case Phase.Escaped or Phase.Stowed when last >= until:
                 Enter(Phase.Cast, CastTime);
                 break;
             case Phase.Fight when last > until + Grace:
@@ -123,6 +132,7 @@ public class Fishing
 
     void StartFight()
     {
+        auto = false;
         Enter(Phase.Fight, fish.limit);
         fightStart = last;
         speed = fish.speed * data.Value(UpgradeKind.바늘속도, save);
@@ -169,16 +179,22 @@ public class Fishing
 
     void Land()
     {
-        phase = Phase.Caught;
+        if (auto) Enter(Phase.Stowed, StowTime);
+        else Enter(Phase.Caught, CardTime);
         caught = new Catch
         {
             fish = fish.id,
             cm = (float)Math.Round(fish.minCm + (fish.maxCm - fish.minCm) * random(), 1),
+            // 저절로 낚은 것은 늘 보통이다. 품질은 직접 낚은 보람으로 남긴다.
             // 한 번도 치지 않고 낚으면(개발자 모드) 모두 완벽인 것으로 친다
-            quality = Quality(data, judged == 0 ? 1 : (float)perfects / judged, random()),
+            quality = auto ? 0 : Quality(data, judged == 0 ? 1 : (float)perfects / judged, random()),
         };
         Landed?.Invoke();
     }
+
+    /// 손대지 않아도 낚을 확률. 챔질이 물고기의 체력에 가까울수록 높다.
+    public static float AutoChance(GameData data, SaveData save, FishDef fish) =>
+        data.autoPower * data.Value(UpgradeKind.피해, save) / fish.hp;
 
     public static int Damage(int power, bool perfect) => power * (perfect ? 2 : 1);
 

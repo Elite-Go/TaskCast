@@ -35,7 +35,7 @@ public class PondView : MonoBehaviour, IGameView
 
     void Show(Phase phase)
     {
-        if (phase is Phase.Wait or Phase.Bite or Phase.Escaped) splashStart = Time.time;
+        if (phase is Phase.Wait or Phase.Bite or Phase.Escaped or Phase.Stowed) splashStart = Time.time;
         bool cast = phase is Phase.Wait or Phase.Bite or Phase.Fight;
         bobber.gameObject.SetActive(cast);
         line.SetActive(cast && phase != Phase.Fight);

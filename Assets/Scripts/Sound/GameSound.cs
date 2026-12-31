@@ -15,15 +15,18 @@ public class GameSound : MonoBehaviour, IGameView
         save = session.Save;
         (coins, volume) = (save.coins, save.volume);
         session.Fishing.Judged += (judge, _) => Play(judge switch { Judge.Perfect => perfectSound, Judge.Good => goodSound, _ => missSound });
-        session.Fishing.Landed += () => Play(catchSound);
+        session.Fishing.Landed += () =>
+        {
+            if (!session.Fishing.auto) Play(catchSound);
+        };
         session.PhaseChanged += phase =>
         {
             if (phase == Phase.Bite && !save.biteMuted) Play(biteSound);
-            if (phase == Phase.Escaped) Play(escapeSound);
+            if (phase == Phase.Escaped && !session.Fishing.auto) Play(escapeSound);
         };
         session.Changed += () =>
         {
-            if (save.coins != coins) Play(coinSound);
+            if (save.coins != coins && !session.Idle) Play(coinSound);
             if (save.volume != volume) Play(goodSound); // 새 크기를 들려준다
             (coins, volume) = (save.coins, save.volume);
         };

@@ -27,6 +27,8 @@ MonoBehaviour:
   perfectTime: 1
   bestChance: 0.35
   goodChance: 0.45
+  autoPower: 8
+  autoSell: 0.5
   orderReward: 2.5
   bigOrderReward: 3.5
   orderWait: 60
