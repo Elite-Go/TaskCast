@@ -95,3 +95,9 @@ icon('icon_sale',c=>{for(let y=0;y<20;y++)for(let x=0;x<20;x++){const d=Math.hyp
 icon('icon_board',c=>{c.rect(4,14,2,4,K.woodD);c.rect(14,14,2,4,K.woodD);c.rr(2,3,16,12,K.ink,1);c.rect(3,4,14,10,K.woodL);c.rect(3,4,14,1,K.woodH);for(const[x,y]of[[4,6],[11,5]]){c.rect(x,y,5,7,K.cream);c.rect(x+1,y+3,3,1,K.cream3);c.rect(x+1,y+5,3,1,K.cream3);c.rect(x+2,y,1,2,K.red)}});
 // 강화 아이콘: 입질 시간(찌와 시계)
 icon('icon_bait',c=>{c.rect(6,2,1,4,K.white);for(let y=0;y<20;y++)for(let x=0;x<20;x++){const d=Math.hypot(x-6.5,y-9);if(d<4.6)c.px(x,y,d>3.7?K.ink:y>9?K.white:x<6&&y<8?K.redL:K.red)}c.rect(6,14,1,3,K.ink);for(let y=0;y<20;y++)for(let x=0;x<20;x++){const d=Math.hypot(x-13,y-13);if(d<4.7)c.px(x,y,d>3.8?K.ink:K.cream)}c.rect(13,10,1,4,K.ink);c.rect(13,13,3,1,K.red)});
+// ---- 소리 슬라이드 바의 손잡이
+make('slider_knob',7,11,c=>{c.rr(0,0,7,11,K.ink,1);c.rect(1,1,5,9,K.cream2);c.rect(1,1,5,1,K.white);c.rect(1,8,5,2,K.cream3);c.rect(3,3,1,4,K.wood)});
+// ---- 월드 이동의 물결. 가운데 160은 낚시터(140)보다 거품 두께만큼 넓고 양 끝 14가 이빨이다. wipe는 지우는 모양, wipe_crest는 그 가장자리의 거품
+{const T=14,W=160+2*T,H=96,L=[14,9,13,7,14,10];const reach=y=>{const p=16,i=Math.floor(y/p),f=(y%p+.5)/p;return Math.round(L[i%6]*(1-Math.abs(2*f-1)))};
+make('wipe',W,H,c=>{for(let y=0;y<H;y++){const r=reach(y);c.rect(T-r,y,160+2*r,1,0xffffff)}});
+make('wipe_crest',W,H,c=>{for(let y=0;y<H;y++){const r=reach(y);for(let k=0;k<10;k++){const q=k<3?0xf4fdff:k<7?0x8fd6e8:0x3f8fb4;c.px(T-r+k,y,q);c.px(W-1-T+r-k,y,q)}}})}

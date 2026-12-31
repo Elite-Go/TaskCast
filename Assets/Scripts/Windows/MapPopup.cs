@@ -7,6 +7,7 @@ public class MapPopup : Popup
 {
     [Tooltip("월드 순서대로. 자리는 씬에서 옮기면 된다")] [SerializeField] MapNode[] nodes;
     [SerializeField] SideScroll scroll;
+    [Tooltip("월드를 옮길 때 낚시터를 지나가는 물결")] [SerializeField] WorldWipe wipe;
     [Tooltip("해금한 섬 뒤에서 터지는 색종이")] [SerializeField] Confetti confetti;
     [Header("아래쪽 설명")]
     [SerializeField] Text title;
@@ -57,7 +58,11 @@ public class MapPopup : Popup
 
     void Act()
     {
-        if (picked <= Save.unlocked) session.Travel(picked);
+        if (picked <= Save.unlocked)
+        {
+            int to = picked;
+            wipe.Play(to > Save.world ? 1 : -1, () => session.Travel(to));
+        }
         else if (Save.UnlockWorld(Data))
         {
             session.Commit();

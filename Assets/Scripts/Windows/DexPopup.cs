@@ -49,7 +49,7 @@ public class DexPopup : Popup
         {
             var f = Data.worlds[world].fish[i];
             var caught = Save.Record(f);
-            cells[i].Show(f, caught != null, Data.Medal(caught?.count ?? 0)?.frame, f.id == picked);
+            cells[i].Show(f, caught != null, Data.Medal(caught?.ByHand ?? 0)?.frame, f.id == picked);
         }
 
         var fish = picked == null ? null : Data.Fish(picked);
@@ -62,7 +62,7 @@ public class DexPopup : Popup
         grade.text = fish.grade.ToString();
         grade.color = gradeText[(int)fish.grade];
         size.text = $"최대 크기  {entry.maxCm:0.0} cm";
-        count.text = $"잡은 수  {entry.count} 마리";
+        count.text = $"잡은 수  {entry.count} (직접 {entry.ByHand})";
         first.text = $"첫 기록  {entry.first}";
     }
 

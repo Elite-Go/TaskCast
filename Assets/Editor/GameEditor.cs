@@ -24,6 +24,7 @@ public class GameEditor : Editor
         ("코인 숫자", "낚시터의 코인. 숫자가 차오르는 시간", typeof(CoinLabel), null),
         ("코인 효과", "팔거나 납품할 때 퍼졌다 모이는 코인", typeof(CoinBurst), null),
         ("축하 효과", "월드를 해금할 때 지도의 섬 뒤에서 터지는 색종이", typeof(Confetti), null),
+        ("이동 효과", "월드를 옮길 때 지나가는 뾰족한 물결", typeof(WorldWipe), null),
         ("지도 창", "월드 칸의 자리, 올리고 고를 때의 효과", typeof(MapPopup), null),
         ("상점 창", "상품 목록의 배치", typeof(ShopPopup), null),
         ("의뢰 창", "의뢰 카드의 배치. 보상 배수와 기다리는 시간은 강화·낚싯대·보상에", typeof(OrderPopup), null),

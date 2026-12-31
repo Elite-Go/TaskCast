@@ -20,6 +20,10 @@ public class DexEntry
     public string fish, first;
     public float maxCm;
     public int count;
+    /// count 중 저절로 낚은 수.
+    public int auto;
+
+    public int ByHand => count - auto;
 }
 
 /// 의뢰. 조건에 맞는 물고기를 양동이에서 납품하면 보상을 받는다.
@@ -62,7 +66,9 @@ public class SaveData
     public Catch pending = new();
     /// 화면 크기(1 작게, 2 보통, 3 크게). 0이면 화면에 맞춰 고른다.
     public int scale;
-    /// 소리 크기 0(끔)~3. 이 값이 없던 저장 파일은 기본값으로 열린다.
+    /// 소리 크기 0(끔)~100. -1이면 아직 정하지 않아 volume에서 옮긴다.
+    public int sound = -1;
+    /// 소리를 네 단계로 고르던 때의 값 0~3. 옛 저장 파일을 읽을 때만 쓴다.
     public int volume = 2;
     /// 입질 소리만 끈다.
     public bool biteMuted;
@@ -86,7 +92,7 @@ public class SaveData
     public void Reset(GameData d)
     {
         var fresh = New(d);
-        (fresh.scale, fresh.volume, fresh.biteMuted, fresh.musicMuted, fresh.overFullscreen, fresh.windowLeft) = (scale, volume, biteMuted, musicMuted, overFullscreen, windowLeft);
+        (fresh.scale, fresh.sound, fresh.biteMuted, fresh.musicMuted, fresh.overFullscreen, fresh.windowLeft) = (scale, sound, biteMuted, musicMuted, overFullscreen, windowLeft);
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(fresh), this);
     }
 
@@ -157,6 +163,7 @@ public class SaveData
         var e = dex.Find(x => x.fish == c.fish);
         if (e == null) dex.Add(e = new DexEntry { fish = c.fish, first = today.ToString("yy.MM.dd") });
         e.count++;
+        if (c.auto) e.auto++;
         e.maxCm = Mathf.Max(e.maxCm, c.cm);
     }
 
@@ -301,7 +308,8 @@ public class SaveData
     {
         coins = Mathf.Max(0, coins);
         scale = Mathf.Clamp(scale, 0, 3);
-        volume = Mathf.Clamp(volume, 0, 3);
+        if (sound < 0) sound = new[] { 0, 25, 55, 100 }[Mathf.Clamp(volume, 0, 3)];
+        sound = Mathf.Min(sound, 100);
         unlocked = Mathf.Clamp(unlocked, 0, d.worlds.Length - 1);
         world = Mathf.Clamp(world, 0, unlocked);
         foreach (var u in d.upgrades) Level(u.kind) = Mathf.Clamp(Level(u.kind), 0, u.Max);

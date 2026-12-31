@@ -15,7 +15,7 @@ public class Pointer : MonoBehaviour
     public static double EventTime { get; private set; }
 
     /// 누를 수 있는 단추에 마우스를 올렸을 때와 눌렀을 때.
-    public event Action Hovered, Clicked;
+    public event Action<GameObject> Hovered, Clicked;
 
     readonly Queue<(bool down, double time)> edges = new();
     readonly List<RaycastResult> hits = new();
@@ -83,7 +83,7 @@ public class Pointer : MonoBehaviour
         if (next) ExecuteEvents.Execute(next, data, ExecuteEvents.pointerEnterHandler);
         hovered = next;
         // 마우스가 멈춰 있는데 창이 열리거나 닫혀 밑에 온 단추도 세지 않는다
-        if (!redrawn && data.delta != Vector2.zero && CanPress(next)) Hovered?.Invoke();
+        if (!redrawn && data.delta != Vector2.zero && CanPress(next)) Hovered?.Invoke(next);
     }
 
     static bool CanPress(GameObject g) => g && g.TryGetComponent<Button>(out var b) && b.IsInteractable();
@@ -115,7 +115,7 @@ public class Pointer : MonoBehaviour
             {
                 bool sound = CanPress(click); // 누르고 나면 사라지는 단추도 있다
                 ExecuteEvents.Execute(click, data, ExecuteEvents.pointerClickHandler);
-                if (sound) Clicked?.Invoke();
+                if (sound) Clicked?.Invoke(click);
             }
         }
         if (dragged) ExecuteEvents.Execute(dragged, data, ExecuteEvents.endDragHandler);

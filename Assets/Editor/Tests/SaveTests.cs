@@ -344,6 +344,16 @@ public class SaveTests
     }
 
     [Test]
+    public void 도감_테두리는_직접_낚은_것만_센다()
+    {
+        for (int i = 0; i < 12; i++) save.Land(new Catch { fish = "carp", auto = i % 4 == 0 }, DateTime.Today);
+        save.Write(path);
+        var e = SaveData.Load(path, data).dex.Single();
+        Assert.AreEqual((12, 9), (e.count, e.ByHand));
+        Assert.IsNull(data.Medal(e.ByHand));
+    }
+
+    [Test]
     public void 저장하고_다시_읽는다()
     {
         save.coins = 77;
@@ -372,14 +382,17 @@ public class SaveTests
         Assert.AreEqual(0, SaveData.Load(path, data).coins);
     }
 
-    [TestCase("", 2)]
+    [TestCase("", 55)]
     [TestCase(",\"volume\":0", 0)]
-    [TestCase(",\"volume\":9", 3)]
-    public void 소리_크기가_없던_저장은_기본값으로_열린다(string field, int expected)
+    [TestCase(",\"volume\":1", 25)]
+    [TestCase(",\"volume\":9", 100)]
+    [TestCase(",\"volume\":1,\"sound\":40", 40)]
+    [TestCase(",\"sound\":999", 100)]
+    public void 옛_저장의_소리_크기를_퍼센트로_옮긴다(string field, int expected)
     {
         File.WriteAllText(path, "{\"version\":1,\"coins\":5" + field + "}");
         var s = SaveData.Load(path, data);
-        Assert.AreEqual((5, expected), (s.coins, s.volume));
+        Assert.AreEqual((5, expected), (s.coins, s.sound));
     }
 
     [TestCase(0, Daylight.Day), TestCase(200, Daylight.Day), TestCase(345, Daylight.Dusk), TestCase(500, Daylight.Night), TestCase(600, Daylight.Day), TestCase(1100, Daylight.Night)]
@@ -460,10 +473,10 @@ public class SaveTests
         save.Land(Fish("carp"), DateTime.Today);
         save.KeepPending(data);
         save.Land(Fish("eel"), DateTime.Today);
-        (save.scale, save.volume, save.biteMuted, save.musicMuted, save.overFullscreen, save.windowLeft) = (3, 1, true, true, true, 77);
+        (save.scale, save.sound, save.biteMuted, save.musicMuted, save.overFullscreen, save.windowLeft) = (3, 1, true, true, true, 77);
         save.Reset(data);
         var want = SaveData.New(data);
-        (want.scale, want.volume, want.biteMuted, want.musicMuted, want.overFullscreen, want.windowLeft) = (3, 1, true, true, true, 77);
+        (want.scale, want.sound, want.biteMuted, want.musicMuted, want.overFullscreen, want.windowLeft) = (3, 1, true, true, true, 77);
         Assert.AreEqual(JsonUtility.ToJson(want), JsonUtility.ToJson(save));
         Assert.IsFalse(save.HasPending);
     }

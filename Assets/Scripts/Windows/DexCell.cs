@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public class DexCell : MonoBehaviour
 {
     [SerializeField] Image slot, fish;
-    [Tooltip("낚은 횟수에 따라 씌우는 테두리. 그림과 횟수는 GameData에 있다")] [SerializeField] Image medal;
+    [Tooltip("직접 낚은 횟수에 따라 씌우는 테두리. 그림과 횟수는 GameData에 있다")] [SerializeField] Image medal;
     [Tooltip("칸 바탕")] [SerializeField] Sprite normal, selected;
     [Tooltip("못 잡은 물고기의 실루엣 색")] [SerializeField] Color unknown;
 

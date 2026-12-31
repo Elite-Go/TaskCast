@@ -5,9 +5,14 @@ using UnityEngine;
 public class GameSound : MonoBehaviour, IGameView
 {
     [Tooltip("비워 두면 그 일에는 소리가 나지 않는다")] [SerializeField] AudioClip biteSound, goodSound, perfectSound, missSound, escapeSound, catchSound, coinSound;
-    [Tooltip("설정의 끔, 1, 2, 3에 해당하는 크기")] [SerializeField] float[] volumes = { 0, 0.25f, 0.55f, 1 };
+
+    [Header("월드 이동")]
+    [SerializeField] AudioClip waveSound;
+    [SerializeField] [Range(0, 1)] float waveVolume = 0.6f;
+    [SerializeField] WorldWipe wipe;
 
     [Header("단추")]
+    [Tooltip("이 안의 단추에서만 소리가 난다")] [SerializeField] RectTransform buttons;
     [SerializeField] AudioClip hoverSound;
     [SerializeField] AudioClip clickSound;
     [SerializeField] [Range(0, 1)] float hoverVolume = 0.35f, clickVolume = 0.8f;
@@ -27,12 +32,17 @@ public class GameSound : MonoBehaviour, IGameView
         save = session.Save;
         coins = save.coins;
         var pointer = FindAnyObjectByType<Pointer>();
-        pointer.Hovered += () =>
+        pointer.Hovered += button =>
         {
+            if (!button.transform.IsChildOf(buttons)) return;
             hoverSource.pitch = Random.Range(hoverPitch.x, hoverPitch.y);
             hoverSource.PlayOneShot(hoverSound, hoverVolume);
         };
-        pointer.Clicked += () => Play(clickSound, clickVolume);
+        pointer.Clicked += button =>
+        {
+            if (button.transform.IsChildOf(buttons)) Play(clickSound, clickVolume);
+        };
+        wipe.Began += () => Play(waveSound, waveVolume);
         session.Fishing.Judged += (judge, _) => Play(judge switch { Judge.Perfect => perfectSound, Judge.Good => goodSound, _ => missSound });
         session.Fishing.Landed += () =>
         {
@@ -52,13 +62,13 @@ public class GameSound : MonoBehaviour, IGameView
 
     void Update()
     {
-        AudioListener.volume = DesktopWindow.Visible ? volumes[save.volume] : 0;
+        AudioListener.volume = DesktopWindow.Visible ? save.sound / 100f : 0;
         music.volume = Mathf.MoveTowards(music.volume, save.musicMuted ? 0 : musicVolume, musicVolume * Time.unscaledDeltaTime / musicFade);
     }
 
     void Play(AudioClip clip, float scale = 1)
     {
-        AudioListener.volume = volumes[save.volume];
+        AudioListener.volume = save.sound / 100f;
         if (clip) GetComponent<AudioSource>().PlayOneShot(clip, scale);
     }
 }
