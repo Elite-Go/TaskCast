@@ -9587,6 +9587,8 @@ MonoBehaviour:
   - {fileID: 1982317350}
   - {fileID: 1353640620}
   flicker: 0.06
+  dayLength: 600
+  sunArc: 8
   day:
     ambient: {r: 0.8235294, g: 0.8627451, b: 0.9647059, a: 1}
     ambientIntensity: 0.74
@@ -13326,6 +13328,8 @@ MonoBehaviour:
   hpBar: {fileID: 229214288}
   hpLag: {fileID: 1397605524}
   verdict: {fileID: 1912098324}
+  wave: {fileID: 1912098326}
+  autoDrop: 66
   damage: {fileID: 2058037115}
   popHeight: 9
   popTime: 0.65
@@ -19348,6 +19352,7 @@ GameObject:
   - component: {fileID: 1912098322}
   - component: {fileID: 1912098325}
   - component: {fileID: 1912098324}
+  - component: {fileID: 1912098326}
   - component: {fileID: 1912098323}
   m_Layer: 0
   m_Name: verdict
@@ -19433,6 +19438,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1912098321}
   m_CullTransparentMesh: 1
+--- !u!114 &1912098326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1912098321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14a97453c90520648ab394d276ef29e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TextWave
+  height: 4
+  hop: 0.35
+  delay: 0.09
 --- !u!1 &1912131520
 GameObject:
   m_ObjectHideFlags: 0
