@@ -140,7 +140,7 @@ public class FightHud : MonoBehaviour, IGameView
         SetWidth(hpLag, Mathf.Ceil(lagWidth));
 
         float remain = Mathf.Max(0, (float)(fishing.until - now));
-        timeDial.fillAmount = remain / fishing.fish.limit;
+        timeDial.fillAmount = remain / (float)fishing.limit;
         if (shownSeconds != Mathf.CeilToInt(remain)) seconds.text = (shownSeconds = Mathf.CeilToInt(remain)).ToString();
         bool urgent = remain <= alarmTime;
         timeDial.color = urgent ? alarmColor : timeColor;

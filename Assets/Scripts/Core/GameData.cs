@@ -72,7 +72,7 @@ public class GameData : ScriptableObject
     [Header("의뢰")]
     [Tooltip("보상은 기본 판매가의 몇 배인지. 최상 품질의 판매가(2.2배)보다 커야 납품할 이유가 있다")] public float orderReward = 2.5f;
     [Tooltip("크기 조건이 붙은 의뢰의 보상 배수")] public float bigOrderReward = 3.5f;
-    [Tooltip("납품한 뒤 다음 의뢰가 올 때까지(초)")] public int orderWait = 60;
+    [Tooltip("납품한 뒤 다음 의뢰가 올 때까지(초)")] public int orderWait = 180;
     [Tooltip("의뢰를 바꾼 뒤 다시 바꿀 수 있을 때까지(초)")] public int orderSwapWait = 300;
 
     [Header("도감")]

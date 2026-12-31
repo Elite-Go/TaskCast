@@ -35,7 +35,7 @@ MonoBehaviour:
   autoSell: 0.5
   orderReward: 2.5
   bigOrderReward: 3.5
-  orderWait: 60
+  orderWait: 180
   orderSwapWait: 300
   medals:
   - name: "\uB3D9"
@@ -167,14 +167,17 @@ MonoBehaviour:
     kind: 6
     icon: {fileID: 21300000, guid: 873b56eb22e63f54ca3705d62dac3453, type: 3}
     prefix: "\uC785\uC9C8 "
-    format: 0
+    format: 0.#
     suffix: "\uCD08"
     values:
     - 7
+    - 7.5
     - 8
+    - 8.5
     - 9
+    - 9.5
     - 10
-    costs: 00000000c8000000e8030000a00f0000i
+    costs: 0000000064000000c800000090010000840300007805000098080000i
     worldMax: 
   rods:
   - name: "\uB300\uB098\uBB34 \uB09A\uC2EF\uB300"

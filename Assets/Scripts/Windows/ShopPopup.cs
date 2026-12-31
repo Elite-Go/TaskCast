@@ -1,11 +1,12 @@
 using System;
 using UnityEngine;
 
-/// 상점. 강화와 낚싯대의 목록은 GameData에 있고, 칸의 모양은 ShopCell 프리팹에 있다.
+/// 상점. 칸이 창보다 많으면 위아래로 넘긴다. 강화와 낚싯대의 목록은 GameData에 있고, 칸의 모양은 ShopCell 프리팹에 있다.
 public class ShopPopup : Popup
 {
     [Tooltip("강화, 낚싯대")] [SerializeField] LabelButton[] tabs;
     [Tooltip("상품 칸이 들어가는 곳. 칸 크기와 간격은 Grid Layout Group에서 바꾼다")] [SerializeField] RectTransform list;
+    [SerializeField] SideScroll scroll;
     [SerializeField] ShopCell cellPrefab;
     int tab;
 
@@ -15,7 +16,7 @@ public class ShopPopup : Popup
         for (int i = 0; i < tabs.Length; i++)
         {
             int n = i;
-            tabs[i].OnClick(() => { tab = n; Refresh(); });
+            tabs[i].OnClick(() => { tab = n; scroll.Rewind(); Refresh(); });
         }
     }
 

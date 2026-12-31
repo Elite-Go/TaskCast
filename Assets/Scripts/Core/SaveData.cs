@@ -54,7 +54,11 @@ public class SaveData
     public int version;
     public int coins;
     /// 강화 단계. Level로 읽고 쓴다.
-    public int damage, reel, sight, bucket, sale, board, bait;
+    public int damage, reel, sight, bucket, sale, board;
+    /// 입질 시간 강화의 단계. -1이면 아직 정하지 않아 bait에서 옮긴다.
+    public int fightTime = -1;
+    /// 입질 시간이 1초씩 세 단계였던 때의 값. 옛 저장 파일을 읽을 때만 쓴다.
+    public int bait;
     /// 지금 있는 월드와, 가장 멀리 해금한 월드 (GameData의 순서).
     public int world, unlocked;
     public string rod;
@@ -113,7 +117,7 @@ public class SaveData
             case UpgradeKind.양동이: return ref bucket;
             case UpgradeKind.판매가: return ref sale;
             case UpgradeKind.의뢰: return ref board;
-            case UpgradeKind.입질시간: return ref bait;
+            case UpgradeKind.입질시간: return ref fightTime;
             default: throw new ArgumentOutOfRangeException(nameof(kind));
         }
     }
@@ -312,6 +316,7 @@ public class SaveData
         sound = Mathf.Min(sound, 100);
         unlocked = Mathf.Clamp(unlocked, 0, d.worlds.Length - 1);
         world = Mathf.Clamp(world, 0, unlocked);
+        if (fightTime < 0) fightTime = bait * 2;
         foreach (var u in d.upgrades) Level(u.kind) = Mathf.Clamp(Level(u.kind), 0, u.Max);
         rods.RemoveAll(id => !Array.Exists(d.rods, r => r.id == id));
         if (!rods.Contains(d.rods[0].id)) rods.Insert(0, d.rods[0].id);

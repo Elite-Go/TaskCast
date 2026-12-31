@@ -53,7 +53,7 @@ public class SaveTests
     }
 
     [Test]
-    public void 납품하면_1분_뒤에_다음_의뢰가_오고_껐다_켜도_이어진다()
+    public void 납품하면_3분_뒤에_다음_의뢰가_오고_껐다_켜도_이어진다()
     {
         save.FillOrders(data, () => 0, 1000);
         var o = save.orders[0];
@@ -66,9 +66,9 @@ public class SaveTests
         Assert.AreEqual(coins, save.coins);
         save.Write(path);
         var s = SaveData.Load(path, data);
-        Assert.IsFalse(s.FillOrders(data, () => 0, 1059));
+        Assert.IsFalse(s.FillOrders(data, () => 0, 1179));
         Assert.IsTrue(s.orders[0].Done);
-        Assert.IsTrue(s.FillOrders(data, () => 0, 1060));
+        Assert.IsTrue(s.FillOrders(data, () => 0, 1180));
         Assert.IsFalse(s.orders[0].Done);
         Assert.AreEqual(2, s.orders.Count);
     }
@@ -380,6 +380,16 @@ public class SaveTests
         Assert.AreEqual(broken, File.ReadAllText(path + ".corrupt"));
         File.WriteAllText(path + ".bak", broken);
         Assert.AreEqual(0, SaveData.Load(path, data).coins);
+    }
+
+    [TestCase("", 0)]
+    [TestCase(",\"bait\":1", 2)]
+    [TestCase(",\"bait\":3", 6)]
+    [TestCase(",\"bait\":3,\"fightTime\":4", 4)]
+    public void 옛_저장의_입질_시간_강화는_같은_초로_옮긴다(string field, int expected)
+    {
+        File.WriteAllText(path, "{\"version\":1" + field + "}");
+        Assert.AreEqual(expected, SaveData.Load(path, data).fightTime);
     }
 
     [TestCase("", 55)]

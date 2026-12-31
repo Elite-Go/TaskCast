@@ -48,7 +48,6 @@ MonoBehaviour:
     big: {fileID: 21300000, guid: 5476c2fa862ab2a46b236a3c53edc2bd, type: 3}
     grade: 0
     hp: 60
-    limit: 14
     speed: 190
     zone: 44
     price: 250
@@ -61,7 +60,6 @@ MonoBehaviour:
     big: {fileID: 21300000, guid: c867f760bc49359418a1531215bbd6f9, type: 3}
     grade: 1
     hp: 140
-    limit: 16
     speed: 235
     zone: 37
     price: 525
@@ -74,7 +72,6 @@ MonoBehaviour:
     big: {fileID: 21300000, guid: 83f3eb8a39d246b438d13d7783addefb, type: 3}
     grade: 2
     hp: 330
-    limit: 18
     speed: 270
     zone: 31
     price: 1150
@@ -87,7 +84,6 @@ MonoBehaviour:
     big: {fileID: 21300000, guid: c0a4f665e9ce0eb4cab3a548f0af7f4e, type: 3}
     grade: 3
     hp: 640
-    limit: 20
     speed: 315
     zone: 26
     price: 2800
@@ -100,7 +96,6 @@ MonoBehaviour:
     big: {fileID: 21300000, guid: b26ad1f88c43a2a469236b66cae386f4, type: 3}
     grade: 4
     hp: 2000
-    limit: 20
     speed: 365
     zone: 22
     price: 9500

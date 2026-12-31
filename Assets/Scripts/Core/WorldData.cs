@@ -16,7 +16,6 @@ public class FishDef
     [Tooltip("낚았을 때 카드에 나오는 큰 그림")] public Sprite big;
     public Grade grade;
     [Tooltip("체력")] public int hp;
-    [Tooltip("제한 시간(초)")] public float limit;
     [Tooltip("바늘 속도(도/초)")] public float speed;
     [Tooltip("판정 구간(도)")] public float zone;
     [Tooltip("기본 판매가")] public int price;

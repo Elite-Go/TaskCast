@@ -31,6 +31,8 @@ public class Fishing
     /// 입질에 손대지 않아 저절로 낚았거나 놓쳤다.
     public bool auto { get; private set; }
 
+    /// 이번 싸움의 제한 시간(초). 물고기와 상관없이 강화로만 늘어난다.
+    public double limit { get; private set; }
     public int hp { get; private set; }
     public int perfects { get; private set; }
     public int judged { get; private set; }
@@ -133,7 +135,8 @@ public class Fishing
     void StartFight()
     {
         auto = false;
-        Enter(Phase.Fight, fish.limit);
+        limit = data.Value(UpgradeKind.입질시간, save);
+        Enter(Phase.Fight, limit);
         fightStart = last;
         speed = fish.speed * data.Value(UpgradeKind.바늘속도, save);
         zone = fish.zone * data.Value(UpgradeKind.판정구간, save);
@@ -164,7 +167,7 @@ public class Fishing
         if (perfect) perfects++;
         hp = Math.Max(0, hp - damage);
         // 남은 시간은 처음 제한 시간을 넘지 않는다.
-        until = Math.Max(until, Math.Min(until + (perfect ? data.perfectTime : data.goodTime), last + fish.limit));
+        until = Math.Max(until, Math.Min(until + (perfect ? data.perfectTime : data.goodTime), last + limit));
         if (hp > 0) NewZone();
         Judged?.Invoke(perfect ? Judge.Perfect : Judge.Good, damage);
         if (hp == 0) Land();

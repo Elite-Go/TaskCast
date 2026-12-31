@@ -49,11 +49,11 @@ public class FishingTests
         return 20;
     }
 
-    [TestCase(0, 45, 0, 7), TestCase(1, 90, 0, 7), TestCase(0, 45, 3, 10)]
-    public void 입질은_45초에서_90초_사이에_오고_7초에서_10초까지_기다린다(float r, double wait, int bait, double bite)
+    [TestCase(0, 45, 0, 7), TestCase(1, 90, 0, 7), TestCase(0, 45, 1, 7.5), TestCase(0, 45, 6, 10)]
+    public void 입질은_45초에서_90초_사이에_오고_7초에서_10초까지_기다린다(float r, double wait, int level, double bite)
     {
         data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset");
-        save.bait = bait;
+        save.fightTime = level;
         game = Start();
         roll = r;
         game.Tick(Fishing.CastTime);
@@ -65,6 +65,18 @@ public class FishingTests
         Assert.AreEqual(Phase.Bite, game.phase);
         game.Tick(Fishing.CastTime + wait + bite + 0.1);
         Assert.AreNotEqual(Phase.Bite, game.phase);
+    }
+
+    [TestCase(0, "smelt", 7), TestCase(1, "smelt", 7.5), TestCase(6, "smelt", 10), TestCase(6, "moonwhale", 10)]
+    public void 싸움_시간은_물고기와_상관없이_강화_값이다(int level, string id, double limit)
+    {
+        data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset");
+        save.fightTime = level;
+        game = Start();
+        game.Tick(Fishing.CastTime);
+        game.Bite(data.Fish(id));
+        game.Click(1);
+        Assert.AreEqual((Phase.Fight, limit), (game.phase, game.until - 1));
     }
 
     double Mid => (game.zoneFrom + game.zoneTo) / 2;
@@ -146,7 +158,7 @@ public class FishingTests
         {
             double t = Mid;
             game.Click(t);
-            Assert.LessOrEqual(game.until - t, game.fish.limit + 1e-9);
+            Assert.LessOrEqual(game.until - t, game.limit + 1e-9);
         }
     }
 
@@ -269,7 +281,7 @@ public class FishingTests
         double t = Hook("carp");
         for (; t < 40 && game.phase == Phase.Fight; t += 0.05) game.Tick(t);
         Assert.AreEqual(Phase.Escaped, game.phase);
-        Assert.AreEqual(34, t, 0.2);
+        Assert.AreEqual(20 + data.Value(UpgradeKind.입질시간, save), t, 0.2);
         game.Tick(t + 1.3);
         Assert.AreEqual(Phase.Cast, game.phase);
     }
