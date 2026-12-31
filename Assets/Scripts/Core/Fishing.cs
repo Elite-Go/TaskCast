@@ -77,7 +77,7 @@ public class Fishing
         switch (phase)
         {
             case Phase.Cast when last >= until:
-                Enter(Phase.Wait, 4 + 8 * random());
+                Enter(Phase.Wait, data.waitMin + (data.waitMax - data.waitMin) * random());
                 break;
             case Phase.Wait when last >= until:
                 Bite(data.worlds[save.world].Roll(random()));

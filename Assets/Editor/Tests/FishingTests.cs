@@ -16,7 +16,9 @@ public class FishingTests
     [SetUp]
     public void SetUp()
     {
-        data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset");
+        // 규칙의 시각을 보는 시험이라 기다림은 짧게 고정한다. 에셋의 값은 따로 확인한다
+        data = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset"));
+        (data.waitMin, data.waitMax) = (4, 12);
         save = SaveData.New(data);
         roll = 0; // 피라미, 대기 4초, 구간은 0.75초 뒤
         game = Start();
@@ -44,6 +46,19 @@ public class FishingTests
         Assert.AreEqual(Phase.Fight, game.phase);
         Assert.AreEqual(id, game.fish.id);
         return 20;
+    }
+
+    [TestCase(0, 60), TestCase(1, 120)]
+    public void 입질은_1분에서_2분_사이에_온다(float r, double wait)
+    {
+        data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset");
+        game = Start();
+        roll = r;
+        game.Tick(Fishing.CastTime);
+        game.Tick(Fishing.CastTime + wait - 0.01);
+        Assert.AreEqual(Phase.Wait, game.phase);
+        game.Tick(Fishing.CastTime + wait + 0.01);
+        Assert.AreEqual(Phase.Bite, game.phase);
     }
 
     double Mid => (game.zoneFrom + game.zoneTo) / 2;

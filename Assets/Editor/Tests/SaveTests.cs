@@ -109,14 +109,14 @@ public class SaveTests
     {
         var o = Wants("carp", 1);
         var c = Fish("carp", 2);
-        Assert.AreEqual((42, 500), (save.Price(data, c), save.Reward(data, o)));
+        Assert.AreEqual((209, 500), (save.Price(data, c), save.Reward(data, o)));
         save.sale = 1;
-        Assert.AreEqual((46, 550), (save.Price(data, c), save.Reward(data, o)));
+        Assert.AreEqual((230, 550), (save.Price(data, c), save.Reward(data, o)));
         save.sale = 10;
-        Assert.AreEqual((84, 1000), (save.Price(data, c), save.Reward(data, o)));
+        Assert.AreEqual((418, 1000), (save.Price(data, c), save.Reward(data, o)));
         save.kept.Add(c);
         save.SellKept(data, c);
-        Assert.AreEqual(84, save.coins);
+        Assert.AreEqual(418, save.coins);
     }
 
     [Test]
@@ -256,8 +256,8 @@ public class SaveTests
     [Test]
     public void 판매가는_품질만큼_오른다()
     {
-        Assert.AreEqual(182, save.Price(data, Fish("salmon", 1)));
-        Assert.AreEqual(1144, save.Price(data, Fish("goldkoi", 2)));
+        Assert.AreEqual(910, save.Price(data, Fish("salmon", 1)));
+        Assert.AreEqual(5720, save.Price(data, Fish("goldkoi", 2)));
     }
 
     [Test]
@@ -272,11 +272,22 @@ public class SaveTests
         Assert.IsFalse(save.KeepPending(data));
         Assert.IsTrue(save.HasPending);
         save.SellPending(data);
-        Assert.AreEqual(6, save.coins);
+        Assert.AreEqual(30, save.coins);
         Assert.IsFalse(save.HasPending);
         save.coins = 150;
         Assert.IsTrue(Buy(UpgradeKind.양동이));
         Assert.AreEqual(8, save.Room(data));
+    }
+
+    [Test]
+    public void 값이_오르기_전에_걸린_의뢰도_파는_것보다_낫다()
+    {
+        string path = Path.GetTempFileName();
+        File.WriteAllText(path, "{\"version\":1,\"orders\":[{\"fish\":\"trout\",\"count\":2,\"reward\":180},{\"fish\":\"carp\",\"count\":1,\"minCm\":50,\"reward\":67}]}");
+        var s = SaveData.Load(path, data);
+        File.Delete(path);
+        Assert.AreEqual(2, s.orders.Count);
+        foreach (var o in s.orders) Assert.Greater(s.Reward(data, o), o.count * s.Price(data, Fish(o.fish, 2)), o.fish);
     }
 
     /// 저절로 낚아 담는다.
@@ -294,7 +305,7 @@ public class SaveTests
         for (int i = 0; i < 5; i++) Stow("carp");
         Assert.AreEqual((5, 0), (save.kept.Count, save.coins));
         Stow("salmon");
-        Assert.AreEqual((5, 65), (save.kept.Count, save.coins));
+        Assert.AreEqual((5, 325), (save.kept.Count, save.coins));
         Assert.IsTrue(save.kept.All(c => c.fish == "carp"), "담아 둔 것은 건드리지 않는다");
     }
 
@@ -307,11 +318,11 @@ public class SaveTests
         save.kept.Add(new Catch { fish = "crucian", cm = 10, quality = 2 });
         for (int i = 0; i < 4; i++) Stow("minnow");
         Stow("trout");
-        // 남는 피라미 하나가 3코인에 팔리고, 품질이 좋은 붕어는 남는다
+        // 남는 피라미 하나가 15코인에 팔리고, 품질이 좋은 붕어는 남는다
         CollectionAssert.AreEquivalent(new[] { "crucian", "minnow", "minnow", "minnow", "trout" }, save.kept.Select(c => c.fish));
-        Assert.AreEqual(3, save.coins);
+        Assert.AreEqual(15, save.coins);
         Stow("trout"); // 다 모았으면 바꾸지 않는다
-        Assert.AreEqual((1, 3 + 18), (save.kept.Count(c => c.fish == "trout"), save.coins));
+        Assert.AreEqual((1, 15 + 90), (save.kept.Count(c => c.fish == "trout"), save.coins));
     }
 
     [Test]

@@ -45,7 +45,7 @@ MonoBehaviour:
     limit: 12
     speed: 150
     zone: 54
-    price: 6
+    price: 30
     weight: 23
     minCm: 8
     maxCm: 17
@@ -58,7 +58,7 @@ MonoBehaviour:
     limit: 12
     speed: 160
     zone: 52
-    price: 9
+    price: 45
     weight: 20
     minCm: 15
     maxCm: 38
@@ -71,7 +71,7 @@ MonoBehaviour:
     limit: 12
     speed: 175
     zone: 50
-    price: 12
+    price: 60
     weight: 17
     minCm: 12
     maxCm: 26
@@ -84,7 +84,7 @@ MonoBehaviour:
     limit: 14
     speed: 185
     zone: 48
-    price: 19
+    price: 95
     weight: 13
     minCm: 40
     maxCm: 85
@@ -97,7 +97,7 @@ MonoBehaviour:
     limit: 14
     speed: 215
     zone: 44
-    price: 36
+    price: 180
     weight: 8.5
     minCm: 30
     maxCm: 65
@@ -110,7 +110,7 @@ MonoBehaviour:
     limit: 16
     speed: 205
     zone: 42
-    price: 55
+    price: 275
     weight: 6.7
     minCm: 35
     maxCm: 95
@@ -123,7 +123,7 @@ MonoBehaviour:
     limit: 15
     speed: 235
     zone: 40
-    price: 80
+    price: 400
     weight: 4.8
     minCm: 25
     maxCm: 55
@@ -136,7 +136,7 @@ MonoBehaviour:
     limit: 16
     speed: 265
     zone: 36
-    price: 130
+    price: 650
     weight: 3
     minCm: 60
     maxCm: 100
@@ -149,7 +149,7 @@ MonoBehaviour:
     limit: 16
     speed: 285
     zone: 36
-    price: 170
+    price: 850
     weight: 2
     minCm: 50
     maxCm: 110
@@ -162,7 +162,7 @@ MonoBehaviour:
     limit: 20
     speed: 300
     zone: 32
-    price: 300
+    price: 1500
     weight: 1
     minCm: 100
     maxCm: 190
@@ -175,7 +175,7 @@ MonoBehaviour:
     limit: 18
     speed: 330
     zone: 30
-    price: 520
+    price: 2600
     weight: 0.6
     minCm: 50
     maxCm: 90
@@ -188,7 +188,7 @@ MonoBehaviour:
     limit: 24
     speed: 360
     zone: 28
-    price: 1200
+    price: 6000
     weight: 0.4
     minCm: 180
     maxCm: 260

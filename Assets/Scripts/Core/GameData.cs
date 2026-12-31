@@ -51,6 +51,10 @@ public class GameData : ScriptableObject
     [Tooltip("해금 순서대로. 저장 파일이 순서로 기억하므로 새 월드는 끝에 넣는다")] public WorldData[] worlds;
     [Tooltip("일반, 고급, 희귀, 에픽, 전설 순서")] public Color[] gradeColor;
 
+    [Header("입질: 던진 뒤 물 때까지 기다리는 시간(초)")]
+    [Tooltip("가장 짧을 때. 줄이면 자주 물고, 그만큼 돈도 빨리 모인다")] public float waitMin = 60;
+    [Tooltip("가장 길 때")] public float waitMax = 120;
+
     [Header("싸움: 맞힐 때마다 늘어나는 시간(초)")]
     public float goodTime = 0.6f;
     public float perfectTime = 1;

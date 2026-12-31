@@ -45,7 +45,7 @@ MonoBehaviour:
     limit: 14
     speed: 205
     zone: 40
-    price: 95
+    price: 475
     weight: 50
     minCm: 8
     maxCm: 16
@@ -58,7 +58,7 @@ MonoBehaviour:
     limit: 16
     speed: 250
     zone: 34
-    price: 200
+    price: 1000
     weight: 27
     minCm: 50
     maxCm: 120
@@ -71,7 +71,7 @@ MonoBehaviour:
     limit: 18
     speed: 290
     zone: 28
-    price: 430
+    price: 2150
     weight: 14.5
     minCm: 40
     maxCm: 90
@@ -84,7 +84,7 @@ MonoBehaviour:
     limit: 20
     speed: 335
     zone: 23
-    price: 1000
+    price: 5000
     weight: 6
     minCm: 30
     maxCm: 60
@@ -97,7 +97,7 @@ MonoBehaviour:
     limit: 20
     speed: 380
     zone: 19
-    price: 3300
+    price: 16500
     weight: 2.5
     minCm: 380
     maxCm: 540

@@ -255,9 +255,12 @@ public class SaveData
             fish = fish.id,
             count = count,
             minCm = big ? Mathf.Round(Mathf.Lerp(fish.minCm, fish.maxCm, 0.4f)) : 0,
-            reward = Mathf.RoundToInt(fish.price * count * (big ? d.bigOrderReward : d.orderReward)),
+            reward = BaseReward(d, fish, count, big),
         };
     }
+
+    static int BaseReward(GameData d, FishDef fish, int count, bool big) =>
+        Mathf.RoundToInt(fish.price * count * (big ? d.bigOrderReward : d.orderReward));
 
     // ---- 파일
 
@@ -303,6 +306,8 @@ public class SaveData
         dex.RemoveAll(e => d.Fish(e.fish) == null);
         kept.RemoveAll(c => d.Fish(c.fish) == null);
         orders.RemoveAll(o => d.Fish(o.fish) == null || o.count <= 0);
+        // 물고기 값이 바뀐 뒤에도 걸려 있던 의뢰가 파는 것보다 손해가 되지 않게 한다
+        foreach (var o in orders) o.reward = BaseReward(d, d.Fish(o.fish), o.count, o.minCm > 0);
         foreach (var c in kept) c.quality = Mathf.Clamp(c.quality, 0, 2);
         // 수조가 있던 때의 저장 파일은 물고기가 더 많을 수 있다. 모두 담기는 단계까지 양동이를 넓혀 준다.
         while (bucket < d.Upgrade(UpgradeKind.양동이).Max && kept.Count > Room(d)) bucket++;
