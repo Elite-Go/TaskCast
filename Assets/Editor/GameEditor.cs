@@ -34,7 +34,7 @@ public class GameEditor : Editor
         ("낚은 카드", "낚았을 때 뜨는 창", typeof(CatchCard), null),
         ("조명", "시간대별 해, 등불, 전체 빛", typeof(SceneLight), null),
         ("떠다니는 것", "반딧불이, 물방울, 눈, 반짝이의 움직임. 종류와 수는 월드·물고기에", typeof(MoodView), null),
-        ("소리", "일마다 나는 효과음, 배경음, 크기", typeof(GameSound), null),
+        ("소리", "일마다 나는 효과음, 단추 소리, 배경음, 크기", typeof(GameSound), null),
         ("화면 배치", "낚시터의 자리와 크기", typeof(ScreenLayout), null),
         ("반복되는 칸", "상점·의뢰·도감·양동이·개발자 창의 한 칸 (프리팹)", null, "Assets/Prefabs"),
     };

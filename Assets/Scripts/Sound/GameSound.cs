@@ -7,18 +7,32 @@ public class GameSound : MonoBehaviour, IGameView
     [SerializeField] AudioClip biteSound, goodSound, perfectSound, missSound, escapeSound, catchSound, coinSound;
     [Tooltip("설정의 끔, 1, 2, 3에 해당하는 크기")] [SerializeField] float[] volumes = { 0, 0.25f, 0.55f, 1 };
 
+    [Header("단추")]
+    [SerializeField] AudioClip hoverSound;
+    [SerializeField] AudioClip clickSound;
+    [SerializeField] [Range(0, 1)] float hoverVolume = 0.35f, clickVolume = 0.8f;
+    [Tooltip("올릴 때마다 이 사이에서 음높이를 고른다. 1이 원래 소리, 둘 다 1이면 늘 같다")] [SerializeField] Vector2 hoverPitch = new(0.88f, 1.14f);
+    [Tooltip("음높이를 바꿔도 다른 소리가 따라 변하지 않게 따로 둔다")] [SerializeField] AudioSource hoverSource;
+
     [Header("배경음")]
     [Tooltip("되풀이해 트는 곳. 곡은 이 오디오 소스에서 바꾼다")] [SerializeField] AudioSource music;
     [Tooltip("효과음에 견준 크기")] [SerializeField] [Range(0, 1)] float musicVolume = 0.35f;
     [Tooltip("켜고 끌 때 서서히 바뀌는 시간(초)")] [SerializeField] float musicFade = 2;
 
     SaveData save;
-    int coins, volume;
+    int coins;
 
     public void Bind(Session session)
     {
         save = session.Save;
-        (coins, volume) = (save.coins, save.volume);
+        coins = save.coins;
+        var pointer = FindAnyObjectByType<Pointer>();
+        pointer.Hovered += () =>
+        {
+            hoverSource.pitch = Random.Range(hoverPitch.x, hoverPitch.y);
+            hoverSource.PlayOneShot(hoverSound, hoverVolume);
+        };
+        pointer.Clicked += () => Play(clickSound, clickVolume);
         session.Fishing.Judged += (judge, _) => Play(judge switch { Judge.Perfect => perfectSound, Judge.Good => goodSound, _ => missSound });
         session.Fishing.Landed += () =>
         {
@@ -32,8 +46,7 @@ public class GameSound : MonoBehaviour, IGameView
         session.Changed += () =>
         {
             if (save.coins != coins && !session.Idle) Play(coinSound);
-            if (save.volume != volume) Play(goodSound); // 새 크기를 들려준다
-            (coins, volume) = (save.coins, save.volume);
+            coins = save.coins;
         };
     }
 
@@ -43,9 +56,9 @@ public class GameSound : MonoBehaviour, IGameView
         music.volume = Mathf.MoveTowards(music.volume, save.musicMuted ? 0 : musicVolume, musicVolume * Time.unscaledDeltaTime / musicFade);
     }
 
-    void Play(AudioClip clip)
+    void Play(AudioClip clip, float scale = 1)
     {
         AudioListener.volume = volumes[save.volume];
-        if (clip) GetComponent<AudioSource>().PlayOneShot(clip);
+        if (clip) GetComponent<AudioSource>().PlayOneShot(clip, scale);
     }
 }
