@@ -515,7 +515,7 @@ public class SlotTests
     }
 
     [Test]
-    public void 그림과_소리_칸이_비어_있지_않다()
+    public void 효과음을_빼고_그림과_부품_칸이_비어_있지_않다()
     {
         var data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset");
         foreach (var w in data.worlds)
@@ -542,7 +542,7 @@ public class SlotTests
                 if (part is not (IGameView or Game or Window or SelectEffect or MapNode or SideScroll or Flipbook)) continue;
                 var p = new SerializedObject(part).GetIterator();
                 while (p.NextVisible(true))
-                    if (p.propertyType == SerializedPropertyType.ObjectReference)
+                    if (p.propertyType == SerializedPropertyType.ObjectReference && p.type != "PPtr<$AudioClip>")
                         Assert.IsTrue(p.objectReferenceValue, $"{part.name}의 {p.displayName}");
             }
             // 조명을 받는 그림에는 모두 노멀맵이 붙어 있어야 한다

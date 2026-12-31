@@ -4,7 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(AudioSource))]
 public class GameSound : MonoBehaviour, IGameView
 {
-    [SerializeField] AudioClip biteSound, goodSound, perfectSound, missSound, escapeSound, catchSound, coinSound;
+    [Tooltip("비워 두면 그 일에는 소리가 나지 않는다")] [SerializeField] AudioClip biteSound, goodSound, perfectSound, missSound, escapeSound, catchSound, coinSound;
     [Tooltip("설정의 끔, 1, 2, 3에 해당하는 크기")] [SerializeField] float[] volumes = { 0, 0.25f, 0.55f, 1 };
 
     [Header("단추")]

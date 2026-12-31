@@ -14610,13 +14610,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f394131b90b340144853004f9f4ad6af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSound
-  biteSound: {fileID: 8300000, guid: 850881033796cce4094eabfdf200564d, type: 3}
-  goodSound: {fileID: 8300000, guid: d840a3f0ca9359247821d41ad8346119, type: 3}
-  perfectSound: {fileID: 8300000, guid: 39ea5b3351847ff4b935e872b5f119e6, type: 3}
-  missSound: {fileID: 8300000, guid: d4f3e2f4449559c46a18007039431b79, type: 3}
-  escapeSound: {fileID: 8300000, guid: 6b39cef4d77259843a9571ae19d33c83, type: 3}
-  catchSound: {fileID: 8300000, guid: 8e01a26537814af4db6459d949291b25, type: 3}
-  coinSound: {fileID: 8300000, guid: 429673950f2b11741bc08140c470a661, type: 3}
+  biteSound: {fileID: 0}
+  goodSound: {fileID: 0}
+  perfectSound: {fileID: 0}
+  missSound: {fileID: 0}
+  escapeSound: {fileID: 0}
+  catchSound: {fileID: 0}
+  coinSound: {fileID: 0}
   volumes:
   - 0
   - 0.25
