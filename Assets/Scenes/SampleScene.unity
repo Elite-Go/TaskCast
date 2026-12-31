@@ -8288,6 +8288,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1443830489}
   - {fileID: 520440295}
   - {fileID: 11276337}
   - {fileID: 1507000085}
@@ -14813,7 +14814,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 606459906}
-  m_Father: {fileID: 1455770886}
+  m_Father: {fileID: 799452097}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -14841,10 +14842,10 @@ MonoBehaviour:
   - {r: 0.9647059, g: 0.90588236, b: 0.78431374, a: 1}
   - {r: 0.56078434, g: 0.4862745, b: 0.9411765, a: 1}
   - {r: 0.9411765, g: 0.5411765, b: 0.65882355, a: 1}
-  count: 160
-  power: 220
-  gravity: 190
-  fall: 45
+  count: 80
+  power: 85
+  gravity: 95
+  fall: 22
   life: 2.6
 --- !u!1 &1445643087
 GameObject:
@@ -15109,7 +15110,6 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1443830489}
   - {fileID: 1781284499}
   - {fileID: 23148618}
   - {fileID: 1673903657}
