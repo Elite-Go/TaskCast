@@ -93,3 +93,5 @@ for(const[id,P,k]of[['btn_swap',[K.cream,K.white,K.cream3],K.tealD],['btn_swap_o
 // 강화 아이콘: 판매가(동전과 오르는 화살표), 의뢰 칸(게시판)
 icon('icon_sale',c=>{for(let y=0;y<20;y++)for(let x=0;x<20;x++){const d=Math.hypot(x-7.5,y-11.5);if(d<5.8)c.px(x,y,d>4.8?K.ink:d>3.6?K.goldL:K.gold)}c.rect(7,9,2,5,K.goldD);c.art(12,3,['..#..','.###.','#####','.###.','.###.','.###.','.###.'],{'#':K.tealL})});
 icon('icon_board',c=>{c.rect(4,14,2,4,K.woodD);c.rect(14,14,2,4,K.woodD);c.rr(2,3,16,12,K.ink,1);c.rect(3,4,14,10,K.woodL);c.rect(3,4,14,1,K.woodH);for(const[x,y]of[[4,6],[11,5]]){c.rect(x,y,5,7,K.cream);c.rect(x+1,y+3,3,1,K.cream3);c.rect(x+1,y+5,3,1,K.cream3);c.rect(x+2,y,1,2,K.red)}});
+// 강화 아이콘: 입질 시간(찌와 시계)
+icon('icon_bait',c=>{c.rect(6,2,1,4,K.white);for(let y=0;y<20;y++)for(let x=0;x<20;x++){const d=Math.hypot(x-6.5,y-9);if(d<4.6)c.px(x,y,d>3.7?K.ink:y>9?K.white:x<6&&y<8?K.redL:K.red)}c.rect(6,14,1,3,K.ink);for(let y=0;y<20;y++)for(let x=0;x<20;x++){const d=Math.hypot(x-13,y-13);if(d<4.7)c.px(x,y,d>3.8?K.ink:K.cream)}c.rect(13,10,1,4,K.ink);c.rect(13,13,3,1,K.red)});

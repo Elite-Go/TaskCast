@@ -12,7 +12,7 @@ public class ItemDef
     [Tooltip("상점에 나오는 그림")] public Sprite icon;
 }
 
-public enum UpgradeKind { 피해, 바늘속도, 판정구간, 양동이, 판매가, 의뢰 }
+public enum UpgradeKind { 피해, 바늘속도, 판정구간, 양동이, 판매가, 의뢰, 입질시간 }
 
 [Serializable]
 public class UpgradeDef
@@ -54,7 +54,6 @@ public class GameData : ScriptableObject
     [Header("입질: 던진 뒤 물 때까지 기다리는 시간(초)")]
     [Tooltip("가장 짧을 때. 줄이면 자주 물고, 그만큼 돈도 빨리 모인다")] public float waitMin = 45;
     [Tooltip("가장 길 때")] public float waitMax = 90;
-    [Tooltip("문 뒤 누를 수 있는 시간. 지나면 낚시꾼이 혼자 당긴다")] public float biteTime = 20;
 
     [Header("싸움: 맞힐 때마다 늘어나는 시간(초)")]
     public float goodTime = 0.6f;

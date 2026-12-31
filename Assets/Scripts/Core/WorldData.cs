@@ -4,6 +4,9 @@ using UnityEngine;
 
 public enum Grade { 일반, 고급, 희귀, 에픽, 전설 }
 
+/// 월드에 떠다니는 것. 움직임은 MoodView에 있다.
+public enum Mood { 없음, 반딧불이, 물방울, 눈, 반짝이 }
+
 [Serializable]
 public class FishDef
 {
@@ -39,6 +42,11 @@ public class WorldData : ScriptableObject
     public Sprite waterBack, waterFront;
     [Tooltip("순서대로 되풀이한다")] public Sprite[] surface;
     public Sprite[] weeds, reeds;
+
+    [Header("떠다니는 것")]
+    [Tooltip("반딧불이는 등불이 켜질 때만 보인다")] public Mood mood;
+    [Tooltip("반딧불이와 반짝이는 어두운 것부터 밝은 것 순서. 물방울과 눈은 섞어 쓴다")] public Sprite[] moodSprites;
+    [Tooltip("한 번에 보이는 수")] public int moodCount;
 
     [Header("물고기")]
     public FishDef[] fish;

@@ -35,6 +35,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 6fad859379050694382a5690cf0070b8, type: 3}
   - {fileID: 21300000, guid: 0d8d506c4000abe459c8df167a012c93, type: 3}
   - {fileID: 21300000, guid: 5a9c99547ae5171409a2b5b03d871f2b, type: 3}
+  mood: 2
+  moodSprites:
+  - {fileID: 21300000, guid: 4f9017b0ca8ea3945aaef273268b2ee9, type: 3}
+  - {fileID: 21300000, guid: 28131af857f147e41b02874ac68ed9f5, type: 3}
+  - {fileID: 21300000, guid: 7195de2353e4fb8448ac0abfbc190ad4, type: 3}
+  moodCount: 10
   fish:
   - name: "\uD770\uB3D9\uAC00\uB9AC"
     id: clownfish

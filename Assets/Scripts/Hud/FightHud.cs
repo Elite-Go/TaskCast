@@ -16,8 +16,7 @@ public class FightHud : MonoBehaviour, IGameView
     [SerializeField] Image gradeDot, hpBar, hpLag;
     [Header("판정 글자")]
     [SerializeField] Text verdict;
-    [Tooltip("저절로 낚거나 놓쳤을 때 글자가 한 번 물결친다")] [SerializeField] TextWave wave;
-    [Tooltip("저절로 낚거나 놓쳤을 때는 화면을 가리지 않게 글자를 이만큼 내려 연못 위에 띄운다 (그림 픽셀)")] [SerializeField] float autoDrop = 66;
+    [Tooltip("저절로 낚거나 놓쳤을 때 연못 위에 나오는 작은 글자. 한 번 물결친다")] [SerializeField] Text autoWord;
     [Tooltip("체력 바 위로 튀어오르는 피해 숫자")] [SerializeField] Text damage;
     [Tooltip("튀어오르는 높이 (그림 픽셀)")] [SerializeField] float popHeight = 9;
     [Tooltip("튀어올라 사라질 때까지의 시간(초)")] [SerializeField] float popTime = 0.65f;
@@ -31,7 +30,7 @@ public class FightHud : MonoBehaviour, IGameView
 
     Session session;
     Fishing fishing;
-    float barWidth, lagWidth, verdictStart, verdictUntil, hitStart = -1, popStart;
+    float barWidth, lagWidth, verdictStart, verdictUntil, autoUntil, hitStart = -1, popStart;
     int shownSeconds;
     Vector2 shake, fightHome, verdictHome, damageHome;
 
@@ -43,7 +42,7 @@ public class FightHud : MonoBehaviour, IGameView
         verdictHome = verdict.rectTransform.anchoredPosition;
         damageHome = damage.rectTransform.anchoredPosition;
         barWidth = hpBar.rectTransform.sizeDelta.x;
-        foreach (var t in new[] { verdict, damage })
+        foreach (var t in new[] { verdict, damage, autoWord })
         {
             t.gameObject.SetActive(true);
             t.enabled = false;
@@ -57,9 +56,11 @@ public class FightHud : MonoBehaviour, IGameView
     {
         fight.gameObject.SetActive(phase == Phase.Fight);
         giveUp.gameObject.SetActive(phase == Phase.Fight);
-        verdict.enabled = damage.enabled = false; // 싸움이 끝나면 앞의 판정 글자도 함께 사라진다
-        if (phase == Phase.Escaped) Say("도망갔다", (float)Fishing.EscapeTime);
-        if (phase == Phase.Stowed) Say("잡았다!", (float)Fishing.StowTime);
+        verdict.enabled = damage.enabled = autoWord.enabled = false; // 싸움이 끝나면 앞의 판정 글자도 함께 사라진다
+        if (phase == Phase.Stowed) SayAuto("잡았다\u2009!", (float)Fishing.StowTime); // 작은 글꼴에서 "대"로 보이지 않게 느낌표를 띄운다
+        if (phase == Phase.Escaped)
+            if (fishing.auto) SayAuto("도망갔다", (float)Fishing.EscapeTime);
+            else Say("도망갔다", (float)Fishing.EscapeTime);
         if (phase != Phase.Fight) return;
         fishName.text = fishing.fish.name;
         gradeDot.color = session.Data.gradeColor[(int)fishing.fish.grade];
@@ -88,7 +89,14 @@ public class FightHud : MonoBehaviour, IGameView
         verdict.enabled = true;
         verdictStart = Time.time;
         verdictUntil = Time.time + duration;
-        if (fishing.auto) wave.Play();
+    }
+
+    void SayAuto(string word, float duration)
+    {
+        autoWord.text = word;
+        autoWord.enabled = true;
+        autoWord.GetComponent<TextWave>().Play();
+        autoUntil = Time.time + duration;
     }
 
     void Update()
@@ -99,9 +107,10 @@ public class FightHud : MonoBehaviour, IGameView
         float t = Time.time - hitStart;
         fight.anchoredPosition = fightHome + (hitStart >= 0 && t < 0.2f ? shake * ((int)(t * 25) % 2 == 0 ? 1 : -1) : Vector2.zero);
         if (damage.enabled) PopDamage((Time.time - popStart) / popTime);
+        if (Time.time > autoUntil) autoWord.enabled = false;
         if (!verdict.enabled) return;
         t = Time.time - verdictStart;
-        verdict.rectTransform.anchoredPosition = verdictHome + Vector2.up * (fishing.auto ? -autoDrop : t < 0.05f ? -2 : t < 0.12f ? 1 : 0);
+        verdict.rectTransform.anchoredPosition = verdictHome + Vector2.up * (t < 0.05f ? -2 : t < 0.12f ? 1 : 0);
         if (Time.time > verdictUntil) verdict.enabled = false;
     }
 

@@ -105,7 +105,7 @@ public class Fishing
     public void Bite(FishDef next)
     {
         fish = next;
-        Enter(Phase.Bite, data.biteTime);
+        Enter(Phase.Bite, data.Value(UpgradeKind.입질시간, save));
     }
 
     /// 싸우던 물고기를 바로 낚는다 (개발자 모드).

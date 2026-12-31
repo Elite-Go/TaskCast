@@ -35,6 +35,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 099659f13ec8f164596a60d0f745ccdf, type: 3}
   - {fileID: 21300000, guid: 447802fb9f6e26447a984a0d456b0db8, type: 3}
   - {fileID: 21300000, guid: e080475c0ab7bdc4b84a9365e4cd9ad6, type: 3}
+  mood: 4
+  moodSprites:
+  - {fileID: 21300000, guid: 06a99b13410ddfc47be6df5e429910b9, type: 3}
+  - {fileID: 21300000, guid: 7e28e6a9a37e8004c9aa5fa8fec33294, type: 3}
+  - {fileID: 21300000, guid: f3ebfabdc1a016c43809049e942486ab, type: 3}
+  moodCount: 16
   fish:
   - name: "\uC0DB\uBE44\uB298\uCE58"
     id: lanternfish

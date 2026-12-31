@@ -18,7 +18,8 @@ public class FishingTests
     {
         // 규칙의 시각을 보는 시험이라 기다림은 짧게 고정한다. 에셋의 값은 따로 확인한다
         data = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset"));
-        (data.waitMin, data.waitMax, data.biteTime) = (4, 12, 6);
+        (data.waitMin, data.waitMax) = (4, 12);
+        data.Upgrade(UpgradeKind.입질시간).values[0] = 6;
         save = SaveData.New(data);
         roll = 0; // 피라미, 대기 4초, 구간은 0.75초 뒤
         game = Start();
@@ -48,10 +49,11 @@ public class FishingTests
         return 20;
     }
 
-    [TestCase(0, 45), TestCase(1, 90)]
-    public void 입질은_45초에서_90초_사이에_오고_20초_기다린다(float r, double wait)
+    [TestCase(0, 45, 0, 7), TestCase(1, 90, 0, 7), TestCase(0, 45, 3, 10)]
+    public void 입질은_45초에서_90초_사이에_오고_7초에서_10초까지_기다린다(float r, double wait, int bait, double bite)
     {
         data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset");
+        save.bait = bait;
         game = Start();
         roll = r;
         game.Tick(Fishing.CastTime);
@@ -59,8 +61,10 @@ public class FishingTests
         Assert.AreEqual(Phase.Wait, game.phase);
         game.Tick(Fishing.CastTime + wait + 0.01);
         Assert.AreEqual(Phase.Bite, game.phase);
-        game.Tick(Fishing.CastTime + wait + 19.9);
+        game.Tick(Fishing.CastTime + wait + bite - 0.1);
         Assert.AreEqual(Phase.Bite, game.phase);
+        game.Tick(Fishing.CastTime + wait + bite + 0.1);
+        Assert.AreNotEqual(Phase.Bite, game.phase);
     }
 
     double Mid => (game.zoneFrom + game.zoneTo) / 2;
@@ -301,7 +305,7 @@ public class FishingTests
             game = Start();
             game.Bite(whale);
             roll = r;
-            game.Tick(data.biteTime + 0.01);
+            game.Tick(data.Value(UpgradeKind.입질시간, save) + 0.01);
             Assert.AreEqual(want, game.phase, $"챔질 {level}, 난수 {r}");
         }
         // 첫 월드의 일반 물고기는 처음부터 가장 높은 확률로 낚는다

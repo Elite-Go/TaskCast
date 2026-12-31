@@ -28,6 +28,8 @@ public class SceneLight : MonoBehaviour
     [SerializeField] Look dusk, night;
 
     float strength;
+    /// 등불이 켜진 정도. 낮은 0, 밤은 1.
+    public float Dark => strength / Mathf.Max(dusk.lantern, night.lantern);
     SpriteRenderer[] glow;
     float[] glowAlpha;
 
@@ -71,11 +73,10 @@ public class SceneLight : MonoBehaviour
             var (from, to, mix) = DaylightClock.At(Session.Now, dayLength);
             Blend(from, to, Mathf.SmoothStep(0, 1, mix));
         }
-        float full = Mathf.Max(dusk.lantern, night.lantern);
         for (int i = 0; i < glow.Length; i++)
         {
             var c = glow[i].color;
-            c.a = full > 0 ? glowAlpha[i] * strength / full : 0;
+            c.a = glowAlpha[i] * Dark;
             glow[i].color = c;
         }
         Burn(1 + flicker * (Mathf.PerlinNoise1D(Mathf.Floor(Time.time * 8) * 0.37f) * 2 - 1));

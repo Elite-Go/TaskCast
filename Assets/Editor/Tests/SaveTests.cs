@@ -460,10 +460,10 @@ public class SaveTests
         save.Land(Fish("carp"), DateTime.Today);
         save.KeepPending(data);
         save.Land(Fish("eel"), DateTime.Today);
-        (save.scale, save.volume, save.biteMuted, save.overFullscreen, save.windowLeft) = (3, 1, true, true, 77);
+        (save.scale, save.volume, save.biteMuted, save.musicMuted, save.overFullscreen, save.windowLeft) = (3, 1, true, true, true, 77);
         save.Reset(data);
         var want = SaveData.New(data);
-        (want.scale, want.volume, want.biteMuted, want.overFullscreen, want.windowLeft) = (3, 1, true, true, 77);
+        (want.scale, want.volume, want.biteMuted, want.musicMuted, want.overFullscreen, want.windowLeft) = (3, 1, true, true, true, 77);
         Assert.AreEqual(JsonUtility.ToJson(want), JsonUtility.ToJson(save));
         Assert.IsFalse(save.HasPending);
     }
@@ -525,6 +525,11 @@ public class SlotTests
             foreach (var f in w.fish) Assert.IsTrue(f.sprite && f.big, f.name);
         }
         foreach (var u in data.upgrades) Assert.IsTrue(u.icon, u.name);
+        foreach (var w in data.worlds)
+        {
+            Assert.AreNotEqual(Mood.없음, w.mood, w.title);
+            Assert.IsTrue(w.moodCount > 0 && w.moodSprites.Length > 0 && w.moodSprites.All(x => x), w.title);
+        }
         foreach (var m in data.medals) Assert.IsTrue(m.frame, m.name);
         foreach (var r in data.rods) Assert.IsTrue(r.sprite && r.pulled && r.icon, r.name);
 

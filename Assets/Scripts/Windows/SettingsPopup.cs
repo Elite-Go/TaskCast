@@ -9,6 +9,7 @@ public class SettingsPopup : Popup
     [Tooltip("작게, 보통, 크게")] [SerializeField] LabelButton[] scales;
     [Tooltip("끔, 1, 2, 3")] [SerializeField] LabelButton[] volumes;
     [Tooltip("입질 소리: 켬, 끔")] [SerializeField] LabelButton[] bites;
+    [Tooltip("배경음: 켬, 끔")] [SerializeField] LabelButton[] musics;
     [Tooltip("전체 화면일 때: 보이기, 숨기기")] [SerializeField] LabelButton[] fullscreens;
     [SerializeField] LabelButton reset, quit;
     [Header("개발자 모드 (빌드에 넣을지는 Game에서 정한다)")]
@@ -36,6 +37,11 @@ public class SettingsPopup : Popup
             bool muted = i == 1;
             bites[i].OnClick(() => { Save.biteMuted = muted; session.Commit(); });
         }
+        for (int i = 0; i < musics.Length; i++)
+        {
+            bool muted = i == 1;
+            musics[i].OnClick(() => { Save.musicMuted = muted; session.Commit(); });
+        }
         for (int i = 0; i < fullscreens.Length; i++)
         {
             bool over = i == 0;
@@ -57,6 +63,8 @@ public class SettingsPopup : Popup
             volumes[i].Show(volumes[i].label.text, i == Save.volume ? LabelButton.State.Selected : LabelButton.State.Normal);
         for (int i = 0; i < bites.Length; i++)
             bites[i].Show(bites[i].label.text, i == 1 == Save.biteMuted ? LabelButton.State.Selected : LabelButton.State.Normal);
+        for (int i = 0; i < musics.Length; i++)
+            musics[i].Show(musics[i].label.text, i == 1 == Save.musicMuted ? LabelButton.State.Selected : LabelButton.State.Normal);
         for (int i = 0; i < fullscreens.Length; i++)
             fullscreens[i].Show(fullscreens[i].label.text, i == 0 == Save.overFullscreen ? LabelButton.State.Selected : LabelButton.State.Normal);
     }

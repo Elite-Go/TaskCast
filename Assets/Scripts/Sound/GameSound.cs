@@ -1,11 +1,16 @@
 using UnityEngine;
 
-/// 효과음. 어떤 일에 어떤 소리가 나는지는 모두 여기 있다.
+/// 효과음과 배경음. 어떤 일에 어떤 소리가 나는지는 모두 여기 있다.
 [RequireComponent(typeof(AudioSource))]
 public class GameSound : MonoBehaviour, IGameView
 {
     [SerializeField] AudioClip biteSound, goodSound, perfectSound, missSound, escapeSound, catchSound, coinSound;
     [Tooltip("설정의 끔, 1, 2, 3에 해당하는 크기")] [SerializeField] float[] volumes = { 0, 0.25f, 0.55f, 1 };
+
+    [Header("배경음")]
+    [Tooltip("되풀이해 트는 곳. 곡은 이 오디오 소스에서 바꾼다")] [SerializeField] AudioSource music;
+    [Tooltip("효과음에 견준 크기")] [SerializeField] [Range(0, 1)] float musicVolume = 0.35f;
+    [Tooltip("켜고 끌 때 서서히 바뀌는 시간(초)")] [SerializeField] float musicFade = 2;
 
     SaveData save;
     int coins, volume;
@@ -32,7 +37,11 @@ public class GameSound : MonoBehaviour, IGameView
         };
     }
 
-    void Update() => AudioListener.volume = DesktopWindow.Visible ? volumes[save.volume] : 0;
+    void Update()
+    {
+        AudioListener.volume = DesktopWindow.Visible ? volumes[save.volume] : 0;
+        music.volume = Mathf.MoveTowards(music.volume, save.musicMuted ? 0 : musicVolume, musicVolume * Time.unscaledDeltaTime / musicFade);
+    }
 
     void Play(AudioClip clip)
     {

@@ -35,6 +35,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 6ff30c079188d3e4da19aaec35543a8a, type: 3}
   - {fileID: 21300000, guid: 3fcae21c0f4c33e4cb92e6f129b7404b, type: 3}
   - {fileID: 21300000, guid: 2ab2da2da88bfe14a8e35d9b3e6827d2, type: 3}
+  mood: 1
+  moodSprites:
+  - {fileID: 21300000, guid: a8e1840a1d0617040b2e90d1278922c5, type: 3}
+  - {fileID: 21300000, guid: 852103467cb40bd4da10351f4eb94116, type: 3}
+  - {fileID: 21300000, guid: d954ae27eaa70004780a08182a93bbe7, type: 3}
+  moodCount: 13
   fish:
   - name: "\uD53C\uB77C\uBBF8"
     id: minnow

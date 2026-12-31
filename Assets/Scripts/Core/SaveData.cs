@@ -50,7 +50,7 @@ public class SaveData
     public int version;
     public int coins;
     /// 강화 단계. Level로 읽고 쓴다.
-    public int damage, reel, sight, bucket, sale, board;
+    public int damage, reel, sight, bucket, sale, board, bait;
     /// 지금 있는 월드와, 가장 멀리 해금한 월드 (GameData의 순서).
     public int world, unlocked;
     public string rod;
@@ -66,6 +66,8 @@ public class SaveData
     public int volume = 2;
     /// 입질 소리만 끈다.
     public bool biteMuted;
+    /// 배경음만 끈다.
+    public bool musicMuted;
     /// 전체 화면 영상 위에도 보인다.
     public bool overFullscreen;
     /// 낚시터의 자리. 처음에는 오른쪽 끝.
@@ -84,7 +86,7 @@ public class SaveData
     public void Reset(GameData d)
     {
         var fresh = New(d);
-        (fresh.scale, fresh.volume, fresh.biteMuted, fresh.overFullscreen, fresh.windowLeft) = (scale, volume, biteMuted, overFullscreen, windowLeft);
+        (fresh.scale, fresh.volume, fresh.biteMuted, fresh.musicMuted, fresh.overFullscreen, fresh.windowLeft) = (scale, volume, biteMuted, musicMuted, overFullscreen, windowLeft);
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(fresh), this);
     }
 
@@ -105,6 +107,7 @@ public class SaveData
             case UpgradeKind.양동이: return ref bucket;
             case UpgradeKind.판매가: return ref sale;
             case UpgradeKind.의뢰: return ref board;
+            case UpgradeKind.입질시간: return ref bait;
             default: throw new ArgumentOutOfRangeException(nameof(kind));
         }
     }
