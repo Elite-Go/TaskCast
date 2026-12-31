@@ -7740,7 +7740,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: c37c7d3638a10c94ba591863061ba3e5, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7dd4267e1985c0e49b3a19ce25dda536, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -11877,10 +11877,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Flipbook
   frames:
-  - {fileID: 21300000, guid: efe680d5ed20c484c864b4511e684756, type: 3}
-  - {fileID: 21300000, guid: 6ff30c079188d3e4da19aaec35543a8a, type: 3}
-  - {fileID: 21300000, guid: 3fcae21c0f4c33e4cb92e6f129b7404b, type: 3}
-  - {fileID: 21300000, guid: 2ab2da2da88bfe14a8e35d9b3e6827d2, type: 3}
+  - {fileID: 21300000, guid: f75cc92feb35a08408ff93c2259e64ca, type: 3}
   frameTime: 0.55
 --- !u!212 &1119573041
 SpriteRenderer:
@@ -11931,7 +11928,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: efe680d5ed20c484c864b4511e684756, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f75cc92feb35a08408ff93c2259e64ca, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -13911,10 +13908,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Flipbook
   frames:
-  - {fileID: 21300000, guid: 34de49180553fe54ab610cc905117e53, type: 3}
-  - {fileID: 21300000, guid: 6c3959bb12fff2942bceb791a2afcb74, type: 3}
-  - {fileID: 21300000, guid: 0162fdb4e505c0344a2ab3c5e81734f6, type: 3}
-  - {fileID: 21300000, guid: 447e7c55432c13f4186d21df81afb2ec, type: 3}
+  - {fileID: 21300000, guid: a1b8db5cfc1e8724d8b29144bf461e1d, type: 3}
+  - {fileID: 21300000, guid: a5ac7b960ee517744b73d54df6775f76, type: 3}
+  - {fileID: 21300000, guid: 13a7960cd2c309d43b09c661d7be9978, type: 3}
+  - {fileID: 21300000, guid: 3bedf56d99fb0af458cfd44d78121fe9, type: 3}
   frameTime: 0.4
 --- !u!212 &1311088459
 SpriteRenderer:
@@ -13965,7 +13962,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 34de49180553fe54ab610cc905117e53, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a1b8db5cfc1e8724d8b29144bf461e1d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -17497,10 +17494,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Flipbook
   frames:
-  - {fileID: 21300000, guid: c9e29f87c9dfa8945bc63157478dd045, type: 3}
-  - {fileID: 21300000, guid: f9eb76bb2f348e24ea56050bd1147b3b, type: 3}
-  - {fileID: 21300000, guid: 62294da30d9fb9e42a99702b5ac68124, type: 3}
-  - {fileID: 21300000, guid: d3a5616fa138ce347a1a7d3cd03d19a7, type: 3}
+  - {fileID: 21300000, guid: 12b36b86a7261af4abe4e7cca33719bc, type: 3}
+  - {fileID: 21300000, guid: 81468b7e8f3e1b24ca7df3f32144076f, type: 3}
+  - {fileID: 21300000, guid: f6e2d3bd7c327bd44b63fe101452c621, type: 3}
+  - {fileID: 21300000, guid: c2e77621d71fa8f428712802e3269be1, type: 3}
   frameTime: 0.35
 --- !u!212 &1658588663
 SpriteRenderer:
@@ -17551,7 +17548,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: c9e29f87c9dfa8945bc63157478dd045, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 12b36b86a7261af4abe4e7cca33719bc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -18864,7 +18861,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 7c362de51df092f46a23347a82103e22, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b81297ef2209b7e4c9723f6508843893, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -20394,7 +20391,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 325096efc6e2cd941817821f7a0feca0, type: 3}
+  m_Sprite: {fileID: 21300000, guid: aa55041cc003e614ab24cac7bce346de, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
