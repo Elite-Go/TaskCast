@@ -10,6 +10,8 @@ public class Catch
     public string fish;
     public float cm;
     public int quality;
+    /// 저절로 낚은 것은 조금 싸다.
+    public bool auto;
 }
 
 [Serializable]
@@ -86,7 +88,7 @@ public class SaveData
         JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(fresh), this);
     }
 
-    public int Price(GameData d, Catch c) => Markup(d, d.Fish(c.fish).price * QualityPercent[c.quality]);
+    public int Price(GameData d, Catch c) => Markup(d, Mathf.RoundToInt(d.Fish(c.fish).price * QualityPercent[c.quality] * (c.auto ? d.autoPrice : 1)));
     public int Reward(GameData d, Order o) => Markup(d, o.reward * 100);
     /// 판매가 강화를 곱한다. percent는 100배 한 값.
     int Markup(GameData d, int percent) => (int)(percent * (double)d.Value(UpgradeKind.판매가, this) / 100 + 0.5);

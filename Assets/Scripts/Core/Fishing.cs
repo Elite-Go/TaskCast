@@ -7,7 +7,7 @@ public enum Judge { Perfect, Good, Miss }
 /// 낚시 규칙. 화면을 모르며, 모든 시각은 밖에서 넣어 준다.
 public class Fishing
 {
-    public const double CastTime = 0.6, BiteTime = 6, RestTime = 0.8, EscapeTime = 1.2, StowTime = 1.5;
+    public const double CastTime = 0.6, RestTime = 0.8, EscapeTime = 1.2, StowTime = 1.5;
     /// 낚은 카드에서 고르지 않으면 이만큼 뒤에 Session이 대신 정하고 낚시를 이어 간다.
     public const double CardTime = 15;
     const double LeadMin = 0.75, LeadMax = 1.25;
@@ -105,7 +105,7 @@ public class Fishing
     public void Bite(FishDef next)
     {
         fish = next;
-        Enter(Phase.Bite, BiteTime);
+        Enter(Phase.Bite, data.biteTime);
     }
 
     /// 싸우던 물고기를 바로 낚는다 (개발자 모드).
@@ -187,14 +187,15 @@ public class Fishing
             cm = (float)Math.Round(fish.minCm + (fish.maxCm - fish.minCm) * random(), 1),
             // 저절로 낚은 것은 늘 보통이다. 품질은 직접 낚은 보람으로 남긴다.
             // 한 번도 치지 않고 낚으면(개발자 모드) 모두 완벽인 것으로 친다
+            auto = auto,
             quality = auto ? 0 : Quality(data, judged == 0 ? 1 : (float)perfects / judged, random()),
         };
         Landed?.Invoke();
     }
 
-    /// 손대지 않아도 낚을 확률. 챔질이 물고기의 체력에 가까울수록 높다.
+    /// 손대지 않아도 낚을 확률. 챔질이 물고기의 체력에 가까울수록 높지만, 아무리 강해도 가끔은 놓친다.
     public static float AutoChance(GameData data, SaveData save, FishDef fish) =>
-        data.autoPower * data.Value(UpgradeKind.피해, save) / fish.hp;
+        Math.Min(data.autoBest, data.autoPower * data.Value(UpgradeKind.피해, save) / fish.hp);
 
     public static int Damage(int power, bool perfect) => power * (perfect ? 2 : 1);
 

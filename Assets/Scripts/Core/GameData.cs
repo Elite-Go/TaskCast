@@ -52,8 +52,9 @@ public class GameData : ScriptableObject
     [Tooltip("일반, 고급, 희귀, 에픽, 전설 순서")] public Color[] gradeColor;
 
     [Header("입질: 던진 뒤 물 때까지 기다리는 시간(초)")]
-    [Tooltip("가장 짧을 때. 줄이면 자주 물고, 그만큼 돈도 빨리 모인다")] public float waitMin = 60;
-    [Tooltip("가장 길 때")] public float waitMax = 120;
+    [Tooltip("가장 짧을 때. 줄이면 자주 물고, 그만큼 돈도 빨리 모인다")] public float waitMin = 45;
+    [Tooltip("가장 길 때")] public float waitMax = 90;
+    [Tooltip("문 뒤 누를 수 있는 시간. 지나면 낚시꾼이 혼자 당긴다")] public float biteTime = 20;
 
     [Header("싸움: 맞힐 때마다 늘어나는 시간(초)")]
     public float goodTime = 0.6f;
@@ -64,7 +65,9 @@ public class GameData : ScriptableObject
     [Tooltip("우수가 나올 확률. 나머지는 보통이다")] [Range(0, 1)] public float goodChance = 0.45f;
 
     [Header("저절로 낚기: 입질에 손대지 않았을 때")]
-    [Tooltip("낚을 확률은 (이 값 x 챔질의 피해 / 물고기 체력). 1이 넘으면 반드시 낚는다")] public float autoPower = 8;
+    [Tooltip("낚을 확률은 (이 값 x 챔질의 피해 / 물고기 체력)")] public float autoPower = 8;
+    [Tooltip("아무리 강해도 낚을 확률은 이보다 높지 않다. 0.8이면 다섯 번에 한 번은 놓친다")] [Range(0, 1)] public float autoBest = 0.8f;
+    [Tooltip("저절로 낚은 물고기의 판매가. 0.85면 직접 낚은 것의 85%")] [Range(0, 1)] public float autoPrice = 0.85f;
     [Tooltip("양동이가 가득 차 저절로 팔 때 받는 값. 0.5면 판매가의 절반")] [Range(0, 1)] public float autoSell = 0.5f;
 
     [Header("의뢰")]

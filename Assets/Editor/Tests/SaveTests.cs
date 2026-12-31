@@ -290,6 +290,15 @@ public class SaveTests
         foreach (var o in s.orders) Assert.Greater(s.Reward(data, o), o.count * s.Price(data, Fish(o.fish, 2)), o.fish);
     }
 
+    [Test]
+    public void 저절로_낚은_물고기는_85퍼센트_값이다()
+    {
+        var c = Fish("carp");
+        Assert.AreEqual(95, save.Price(data, c));
+        c.auto = true;
+        Assert.AreEqual(81, save.Price(data, c));
+    }
+
     /// 저절로 낚아 담는다.
     void Stow(string fish, float cm = 20)
     {
@@ -373,14 +382,26 @@ public class SaveTests
         Assert.AreEqual((5, expected), (s.coins, s.volume));
     }
 
-    [TestCase(5, Daylight.Night)]
-    [TestCase(6, Daylight.Day)]
-    [TestCase(16, Daylight.Day)]
-    [TestCase(17, Daylight.Dusk)]
-    [TestCase(18, Daylight.Dusk)]
-    [TestCase(19, Daylight.Night)]
-    [TestCase(0, Daylight.Night)]
-    public void 시간대는_정각에_바뀐다(int hour, Daylight expected) => Assert.AreEqual(expected, DaylightClock.At(hour));
+    [TestCase(0, Daylight.Day), TestCase(200, Daylight.Day), TestCase(345, Daylight.Dusk), TestCase(500, Daylight.Night), TestCase(600, Daylight.Day), TestCase(1100, Daylight.Night)]
+    public void 하루는_10분마다_되풀이된다(double seconds, Daylight expected)
+    {
+        var (from, to, _) = DaylightClock.At(seconds, 600);
+        Assert.AreEqual((expected, expected), (from, to));
+    }
+
+    [Test]
+    public void 시간대는_끊기지_않고_이어진다()
+    {
+        // 시간대마다 그 빛이 차지하는 비중. 0.1초 사이에 크게 바뀌면 화면이 튄다
+        float Share(double s, Daylight d)
+        {
+            var (from, to, mix) = DaylightClock.At(s, 600);
+            return (from == d ? 1 - mix : 0) + (to == d ? mix : 0);
+        }
+        for (double s = 0; s < 1300; s += 0.1)
+            foreach (Daylight d in Enum.GetValues(typeof(Daylight)))
+                Assert.AreEqual(Share(s, d), Share(s + 0.1, d), 0.01f, $"{s}초 {d}");
+    }
 
     [Test]
     public void 범위를_벗어난_값은_바로잡는다()

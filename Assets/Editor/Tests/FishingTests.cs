@@ -18,7 +18,7 @@ public class FishingTests
     {
         // 규칙의 시각을 보는 시험이라 기다림은 짧게 고정한다. 에셋의 값은 따로 확인한다
         data = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset"));
-        (data.waitMin, data.waitMax) = (4, 12);
+        (data.waitMin, data.waitMax, data.biteTime) = (4, 12, 6);
         save = SaveData.New(data);
         roll = 0; // 피라미, 대기 4초, 구간은 0.75초 뒤
         game = Start();
@@ -48,8 +48,8 @@ public class FishingTests
         return 20;
     }
 
-    [TestCase(0, 60), TestCase(1, 120)]
-    public void 입질은_1분에서_2분_사이에_온다(float r, double wait)
+    [TestCase(0, 45), TestCase(1, 90)]
+    public void 입질은_45초에서_90초_사이에_오고_20초_기다린다(float r, double wait)
     {
         data = AssetDatabase.LoadAssetAtPath<GameData>("Assets/Data/GameData.asset");
         game = Start();
@@ -58,6 +58,8 @@ public class FishingTests
         game.Tick(Fishing.CastTime + wait - 0.01);
         Assert.AreEqual(Phase.Wait, game.phase);
         game.Tick(Fishing.CastTime + wait + 0.01);
+        Assert.AreEqual(Phase.Bite, game.phase);
+        game.Tick(Fishing.CastTime + wait + 19.9);
         Assert.AreEqual(Phase.Bite, game.phase);
     }
 
@@ -277,7 +279,7 @@ public class FishingTests
         game.Tick(20);
         game.Tick(26.01);
         Assert.AreEqual((Phase.Stowed, true, 1), (game.phase, game.auto, landed));
-        Assert.AreEqual(("minnow", 0), (game.caught.fish, game.caught.quality));
+        Assert.AreEqual(("minnow", 0, true), (game.caught.fish, game.caught.quality, game.caught.auto));
         game.Click(26.5);
         Assert.AreEqual(Phase.Stowed, game.phase, "담는 동안의 클릭은 무시");
         game.Tick(27.6);
@@ -290,21 +292,21 @@ public class FishingTests
     }
 
     [Test]
-    public void 힘이_모자란_물고기는_저절로_낚지_못하고_강화하면_낚는다()
+    public void 힘이_모자라면_저절로_낚기_어렵고_강해도_다섯_번에_한_번은_놓친다()
     {
         var whale = data.Fish("moonwhale");
-        foreach (var (level, r, want) in new[] { (0, 0.5f, Phase.Escaped), (0, 0.01f, Phase.Stowed), (18, 0.99f, Phase.Stowed) })
+        foreach (var (level, r, want) in new[] { (0, 0.5f, Phase.Escaped), (0, 0.01f, Phase.Stowed), (18, 0.79f, Phase.Stowed), (18, 0.81f, Phase.Escaped) })
         {
             save.damage = level;
             game = Start();
             game.Bite(whale);
             roll = r;
-            game.Tick(Fishing.BiteTime + 0.01);
+            game.Tick(data.biteTime + 0.01);
             Assert.AreEqual(want, game.phase, $"챔질 {level}, 난수 {r}");
         }
-        // 처음부터 첫 월드의 일반 물고기는 놓치지 않는다
+        // 첫 월드의 일반 물고기는 처음부터 가장 높은 확률로 낚는다
         save.damage = 0;
-        foreach (var f in data.worlds[0].fish.Where(f => f.hp <= 8)) Assert.GreaterOrEqual(Fishing.AutoChance(data, save, f), 1, f.name);
+        foreach (var f in data.worlds[0].fish.Where(f => f.hp <= 8)) Assert.AreEqual(0.8f, Fishing.AutoChance(data, save, f), f.name);
     }
 
     [Test]

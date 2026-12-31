@@ -23,13 +23,16 @@ MonoBehaviour:
   - {r: 0.3529412, g: 0.56078434, b: 0.7529412, a: 1}
   - {r: 0.64705884, g: 0.45490196, b: 0.72156864, a: 1}
   - {r: 0.8862745, g: 0.627451, b: 0.22745098, a: 1}
-  waitMin: 60
-  waitMax: 120
+  waitMin: 45
+  waitMax: 90
+  biteTime: 20
   goodTime: 0.6
   perfectTime: 1
   bestChance: 0.35
   goodChance: 0.45
   autoPower: 8
+  autoBest: 0.8
+  autoPrice: 0.85
   autoSell: 0.5
   orderReward: 2.5
   bigOrderReward: 3.5

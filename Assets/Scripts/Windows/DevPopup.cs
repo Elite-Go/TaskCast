@@ -27,7 +27,7 @@ public class DevPopup : Popup
         Add("바로 입질", () => fishing.Bite(session.World.Roll(UnityEngine.Random.value)), session.CanTravel);
         Add("바로 낚기", fishing.Win, fishing.phase == Phase.Fight);
         Add("양동이 비우기", () => Save.kept.Clear());
-        Add("시간: " + (DaylightClock.Forced is { } now ? Times[(int)now] : "시계"), NextTime);
+        Add("시간: " + (DaylightClock.Forced is { } now ? Times[(int)now] : "자동"), NextTime);
     }
 
     void Add(string label, Action act, bool enabled = true)
