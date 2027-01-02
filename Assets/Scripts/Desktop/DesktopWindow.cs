@@ -54,12 +54,15 @@ public static class DesktopWindow
     /// x가 있는 모니터를 덮는다. overFullscreen이면 영상 같은 전체 화면 위에도 남는다.
     public static void Follow(int x, bool overFullscreen)
     {
+        // 바탕 화면도 모니터를 다 덮는 창이라, 누르면 전체 화면 앱처럼 보인다. 이때는 숨거나 작업 표시줄 밑으로 내려가지 않는다.
+        var active = GetForegroundWindow();
+        bool shell = IsShell(active);
         if (Time.unscaledTime >= nextFullscreenCheck)
         {
             nextFullscreenCheck = Time.unscaledTime + 0.5f;
             SHQueryUserNotificationState(out state);
             // 2 테두리 없는 전체 화면(브라우저 영상 등), 3 독점 전체 화면, 4 발표 모드
-            bool hide = state >= (overFullscreen ? 3 : 2) && state <= 4;
+            bool hide = state >= (overFullscreen || shell ? 3 : 2) && state <= 4;
             if (hide != hidden) ShowWindow(hwnd, (hidden = hide) ? 0 : 8);
         }
         if (IsIconic(hwnd)) return;
@@ -68,9 +71,7 @@ public static class DesktopWindow
         GetMonitorInfo(MonitorFromPoint(new Point { x = x, y = (now.t + now.b) / 2 }, 2), ref info);
         // 전체 화면 앱이 작업 표시줄을 가린 동안에는 화면 맨 아래까지 쓴다.
         bool wasCovered = covered;
-        var active = GetForegroundWindow();
-        // 바탕 화면도 모니터를 다 덮는 창이라, 누르면 전체 화면 앱처럼 보인다. 이때는 작업 표시줄이 그대로 있으므로 내려가지 않는다.
-        covered = overFullscreen && state == 2 && !IsShell(active) && GetWindowRect(active, out var front)
+        covered = overFullscreen && state == 2 && !shell && GetWindowRect(active, out var front)
             && front.l <= info.monitor.l && front.t <= info.monitor.t && front.r >= info.monitor.r && front.b >= info.monitor.b;
         var work = covered ? info.monitor : info.work;
         work.t++; // 모니터와 똑같은 크기면 전체 화면 앱으로 오인된다
