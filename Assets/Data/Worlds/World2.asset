@@ -83,7 +83,7 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 8d3de3372347b714ca07edbc7a6782eb, type: 3}
     big: {fileID: 21300000, guid: c0a4f665e9ce0eb4cab3a548f0af7f4e, type: 3}
     grade: 3
-    hp: 640
+    hp: 560
     speed: 315
     zone: 26
     price: 2800
@@ -95,7 +95,7 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 5defb7380a4aa30448dd77c8c8ab2f54, type: 3}
     big: {fileID: 21300000, guid: b26ad1f88c43a2a469236b66cae386f4, type: 3}
     grade: 4
-    hp: 2000
+    hp: 1100
     speed: 365
     zone: 22
     price: 9500
