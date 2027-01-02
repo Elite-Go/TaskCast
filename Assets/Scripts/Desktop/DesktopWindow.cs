@@ -68,7 +68,9 @@ public static class DesktopWindow
         GetMonitorInfo(MonitorFromPoint(new Point { x = x, y = (now.t + now.b) / 2 }, 2), ref info);
         // 전체 화면 앱이 작업 표시줄을 가린 동안에는 화면 맨 아래까지 쓴다.
         bool wasCovered = covered;
-        covered = overFullscreen && state == 2 && GetWindowRect(GetForegroundWindow(), out var front)
+        var active = GetForegroundWindow();
+        // 바탕 화면도 모니터를 다 덮는 창이라, 누르면 전체 화면 앱처럼 보인다. 이때는 작업 표시줄이 그대로 있으므로 내려가지 않는다.
+        covered = overFullscreen && state == 2 && !IsShell(active) && GetWindowRect(active, out var front)
             && front.l <= info.monitor.l && front.t <= info.monitor.t && front.r >= info.monitor.r && front.b >= info.monitor.b;
         var work = covered ? info.monitor : info.work;
         work.t++; // 모니터와 똑같은 크기면 전체 화면 앱으로 오인된다
@@ -81,6 +83,16 @@ public static class DesktopWindow
         if (reframe != 0 || !topmost || covered && !wasCovered || now.l != work.l || now.t != work.t || now.Width != work.Width || now.Height != work.Height)
             SetWindowPos(hwnd, (IntPtr)(-1), work.l, work.t, work.Width, work.Height, SWP_NOACTIVATE | reframe);
         reframe = 0;
+    }
+
+    /// 바탕 화면, 작업 표시줄, 작업 보기처럼 Windows 셸(탐색기)이 띄운 창인지.
+    static bool IsShell(IntPtr h)
+    {
+        var desktop = GetShellWindow();
+        if (desktop == IntPtr.Zero) return false;
+        GetWindowThreadProcessId(desktop, out uint shell);
+        GetWindowThreadProcessId(h, out uint owner);
+        return owner == shell;
     }
 
     public static void Minimize() => ShowWindow(hwnd, 6);
@@ -119,6 +131,8 @@ public static class DesktopWindow
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hh, uint flags);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect4 r);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint process);
     [DllImport("user32.dll")] static extern bool GetCursorPos(out Point p);
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);

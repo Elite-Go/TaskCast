@@ -80,6 +80,8 @@ public class SaveData
     public bool musicMuted;
     /// 전체 화면 영상 위에도 보인다.
     public bool overFullscreen;
+    /// 읽은 가이드 항목. 항목의 순서대로 한 비트씩 쓴다.
+    public int guideRead;
     /// 낚시터의 자리. 처음에는 오른쪽 끝.
     public int windowLeft = 1_000_000;
 

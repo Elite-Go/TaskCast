@@ -15,7 +15,7 @@ public class ScreenLayout : MonoBehaviour, IGameView
 
     [SerializeField] Camera pondCamera;
     [SerializeField] CanvasScaler scaler;
-    [Tooltip("낚시터를 따라다니는 UI")] [SerializeField] RectTransform hud;
+    [Tooltip("낚시터를 따라다니는 UI. 씬에 놓인 높이만큼 아래에 손잡이 띠가 보인다")] [SerializeField] RectTransform hud;
 
     Session session;
     Vector2 hudHome;
@@ -52,7 +52,7 @@ public class ScreenLayout : MonoBehaviour, IGameView
         if (now == shown) return;
         shown = now;
         scaler.scaleFactor = scaler.GetComponent<Canvas>().scaleFactor = Zoom;
-        hud.anchoredPosition = new Vector2(now.Item1, now.Lift) / Zoom;
+        hud.anchoredPosition = new Vector2(now.Item1, now.Lift) / Zoom + Vector2.up * hudHome.y;
         pondCamera.pixelRect = new Rect(now.Item1, now.Lift, PondWidth * Zoom, ViewHeight * Zoom);
     }
 

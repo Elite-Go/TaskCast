@@ -31,13 +31,14 @@ public class GameEditor : Editor
         ("도감 창", "월드 탭, 물고기 칸, 기록", typeof(DexPopup), null),
         ("양동이 창", "보관 칸, 고른 물고기 정보", typeof(BucketPopup), null),
         ("설정 창", "크기, 소리, 초기화, 종료", typeof(SettingsPopup), null),
+        ("가이드 창", "항목의 제목과 설명, 빨간 느낌표가 가리키는 자리", typeof(GuidePopup), null),
         ("개발자 창", "시험용 기능", typeof(DevPopup), null),
         ("낚은 카드", "낚았을 때 뜨는 창", typeof(CatchCard), null),
         ("조명", "시간대별 해, 등불, 전체 빛", typeof(SceneLight), null),
         ("떠다니는 것", "반딧불이, 물방울, 눈, 반짝이의 움직임. 종류와 수는 월드·물고기에", typeof(MoodView), null),
         ("소리", "일마다 나는 효과음, 단추 소리, 배경음, 크기", typeof(GameSound), null),
         ("화면 배치", "낚시터의 자리와 크기", typeof(ScreenLayout), null),
-        ("반복되는 칸", "상점·의뢰·도감·양동이·개발자 창의 한 칸 (프리팹)", null, "Assets/Prefabs"),
+        ("반복되는 칸", "상점·의뢰·도감·양동이·가이드·개발자 창의 한 칸 (프리팹)", null, "Assets/Prefabs"),
     };
 
     static readonly (string label, string path)[] Folders =
